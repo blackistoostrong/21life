@@ -14,4 +14,6 @@ The CI debug package supplies a synthetic Firebase client for the nonexistent de
 
 ## Verification status
 
+Local emulator regression on28Nov: the complete live flow passed on Expo Go57.0.9 against disposable Supabase Dev fixtures, including damage39, rotation, process termination/reopening and finalization. Archive and restore writes also completed, but returning to the profile exposed a genuinely stale catalog: its independently mounted hook only fetched on mount. The catalog now refreshes on route focus and cancels its pending read on blur, using the installed Expo Router focus lifecycle instead of a second mount fetch. The original archive flow is retained as the regression; its full rerun and the final database oracle are still required. Fixture cleanup after the failing run was verified. This Go result does not certify the standalone CI APK.
+
 Initial local checks:19 tooling/preflight contracts pass, including four CI isolation cases; workflow/flow YAML parses; JS lint, native typecheck and feature boundaries pass. Full APK compilation and three successful emulator runs are still required before this work can be called verified or integrated. Local Expo Go57.0.9 startup/login evidence is useful for the renderer but does not substitute for that APK gate.

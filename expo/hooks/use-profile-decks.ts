@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { apiPost } from '@/lib/api';
 import { isImportedDeckSource } from '@/lib/deck-importers';
 import { prefetchEdhrecStats } from '@/lib/edhrec-client';
@@ -78,10 +79,10 @@ export function useProfileDecks(userId: string | undefined) {
       if (current()) { setDecks([]);setCatalogError(true);setMetricsStatus('error'); }
     } finally { if (current()) setLoading(false); }
   },[userId]);
-  useEffect(()=>{
+  useFocusEffect(useCallback(()=>{
     void refresh();
     return ()=>{requestRef.current?.abort();};
-  },[refresh]);
+  },[refresh]));
 
   const deleteDeck = useCallback(async (deckId: string) => {
     const { error } = await supabase.from('decks').delete().eq('id', deckId);
