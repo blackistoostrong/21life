@@ -93,3 +93,5 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Promozione9.3.0: migrazioni20261120074242 e20261120080129 per save_arena_match_v1 verificate SOLO Dev. Prima della produzione servono autorizzazione PM e test invoker/RLS, binding actor, rollback header/partecipanti/notifiche e replay esatto; conflitti logici HTTP409/PT409, nessun fallback client alle scritture multiple. Migrazioni applicate immutabili; i client vanno collegati e verificati prima di chiudere la tranche. Nessuna applicazione produzione attestata.
 
 - [ ] Branch dipendente da PR squashed: confrontare ancestry/delta prima del riallineamento. Conflitti documentali si risolvono per hunk preservando le aggiunte; verificare identità runtime prima di riutilizzare prove del candidato precedente. Incidente28Nov PR283.
+
+- [ ] Android prebuild richiede anche il plugin custom with-push-configuration: Firebase client obbligatorio nel progetto, pure in debug. CI isolato usa solo fixture sintetica validata e cloud auto-init spento; non usare secret Dev e non certificare push con questa fixture.

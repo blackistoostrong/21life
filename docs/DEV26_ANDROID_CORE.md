@@ -10,7 +10,7 @@ The live flow covers real keyboard input, explicit two-player selection, scrolli
 
 Maestro2.13.0 is pinned with the official release ZIP SHA-256. No app dependency or database migration was added. The player-count controls expose a meaningful accessible label/selection state, avoiding the decorative step/preview numbers that confused the old test.
 
-The CI debug package does not configure Firebase and does not certify push delivery. It is neither a production build nor an Obtainium release. The separately configured release workflow remains responsible for release signing and Firebase configuration.
+The CI debug package supplies a synthetic Firebase client for the nonexistent demo project, validated by the unchanged project prebuild guard. Messaging/analytics cloud auto-init are disabled only in the generated CI manifest and notification permission is denied in these flows. This does not certify push delivery. It is neither a production build nor an Obtainium release. The separately configured release workflow remains responsible for release signing and Firebase configuration.
 
 ## Verification status
 

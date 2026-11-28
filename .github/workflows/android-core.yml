@@ -45,6 +45,8 @@ jobs:
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          echo "::add-mask::$ANON_KEY"
           {
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
@@ -64,9 +66,13 @@ jobs:
           cat .agents/MERGE_FAILURES.md .agents/RELEASE_PREBUILD_CHECKLIST.md
           git diff --exit-code
       - run: npm run build
+      - name: Configure synthetic Firebase client for CI only
+        run: node scripts/configure-native-ci-firebase.mjs
       - name: Generate isolated Dev Android sources
         run: npx --no-install expo prebuild --platform android --no-install
         working-directory: expo
+      - name: Disable Firebase cloud auto-init in the generated CI manifest
+        run: node scripts/configure-native-ci-firebase.mjs --disable-cloud-init
       - name: Compile Dev debug APK for the emulator
         run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --max-workers=2 --no-daemon --console=plain
         working-directory: expo/android

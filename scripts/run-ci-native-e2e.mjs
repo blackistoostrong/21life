@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { nativeCiConfiguration } from './native-ci-config.mjs';
-import { runMaestro } from '../expo/scripts/maestro-command.mjs';
+import { runMaestroAsync } from '../expo/scripts/maestro-command.mjs';
 import { assertStagingBackendReachable, assertStagingPreviewReachable } from './staging-backend-preflight.mjs';
 
 const config = nativeCiConfiguration(process.env);
@@ -64,8 +64,8 @@ for (const attempt of [1, 2, 3]) {
       MAESTRO_PLAYER_1: users[0].username, MAESTRO_PLAYER_2: users[1].username,
       MAESTRO_METRO_URL: '', MAESTRO_RESUME_URL: `phyrexianarena-dev://table/${groupId}/play` };
     for (const flow of ['authenticated-live-game', 'authenticated-archive']) {
-      const result = runMaestro(['test', '--debug-output', join(debug, flow), resolve(`expo/e2e/${flow}.yaml`)], { env, stdio: 'inherit' });
-      if (result.error || result.status !== 0) throw Error(`Native CI attempt ${attempt} failed: ${flow}`);
+      const status = await runMaestroAsync(['test', '--debug-output', join(debug, flow), resolve(`expo/e2e/${flow}.yaml`)], { env, stdio: 'inherit' });
+      if (status !== 0) throw Error(`Native CI attempt ${attempt} failed: ${flow}`);
     }
     const matches = await admin.from('matches').select('id,is_draw,match_participants(user_id,is_winner)').eq('group_id', groupId);
     check(matches);

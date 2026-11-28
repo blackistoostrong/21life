@@ -134,3 +134,10 @@ L'avanzamento dei task resta in `PROJECT_CHECKLIST.md`.
 - Merge origin/Dev2ae5d50c in fix/dev26-statistics-context9280a594: exit1 soltanto PROJECT_CHECKLIST e code map workflow. Il ramo deriva dal precedente head5e900f91, poi squashed su Dev; append statistiche e aggiornamento descrizioni incontrano le precedenti versioni documentali. Nessuna compilazione/test dipendente avviata dopo il fallimento.
 - REST PR283 confermata CLOSED/merged=true, head5e900f91 e merge2ae5d50c prima del recupero. Conflitti ispezionati per hunk: mantenuta nuova voce07 (incoming vuoto) e descrizioni verificate recap/rematch; nessuna informazione entrante nuova scartata. File risolti identici a9280a594 verificati con git diff, nessuna scelta ours/theirs dell'intero file.
 - Prevenzione: per branch dipendenti da una PR poi squashed, verificare ancestry e delta; preferire nuovo branch dal merge Dev e riportare soltanto il delta successivo, oppure riconciliare gli hunk documentali e provare identità runtime prima di riutilizzare build/test.
+
+## 2026-11-28 — Primo prebuild Android del nucleo CI
+
+- Run46139262064/headf4f94ced: job android-core/core fermato a Generate isolated Dev Android sources, errore withAndroidDangerousBaseMod: Missing Firebase Android client configuration. Nessun APK o tre esecuzioni attestati; nessun merge PR285.
+- Causa verificata: expo/plugins/with-push-configuration.js richiede un client Firebase valido per package anche in debug. Il comportamento opzionale del plugin standard Expo non basta per questo progetto.
+- Recupero candidato: client sintetico soltanto nel CI isolato, validato dal guard originale; nessun private_key/service_account/secret Dev. Auto-init cloud disabilitato nel solo manifest generato e permesso notifiche negato nei flussi; push resta fuori certificazione. Richiedere nuovo prebuild/build/nucleo positivo prima integrazione.
+- Prevenzione: controllare sempre i plugin custom oltre alle regole SDK generiche e predisporre il client test prima di prebuild; nessuna rimozione o deroga al guard di rilascio.

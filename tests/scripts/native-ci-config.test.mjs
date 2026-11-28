@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nativeCiConfiguration } from '../../scripts/native-ci-config.mjs';
+import { nativeCiConfiguration, nativeCiFirebaseConfiguration } from '../../scripts/native-ci-config.mjs';
+import { createRequire } from 'node:module';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 const environment = () => ({ CI: 'true', NATIVE_CI: '1', APP_VARIANT: 'dev',
   SUPABASE_URL: 'http://127.0.0.1:54321', NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
@@ -32,4 +35,22 @@ test('native CI rejects missing, privileged-public and inconsistent keys', () =>
   }
   assert.throws(() => nativeCiConfiguration({ ...environment(), EXPO_PUBLIC_SUPABASE_ANON_KEY: 'local-service' }), /keys missing or inconsistent/);
   assert.throws(() => nativeCiConfiguration({ ...environment(), SUPABASE_SERVICE_ROLE_KEY: 'local-anon' }), /keys missing or inconsistent/);
+});
+
+test('synthetic Firebase client passes the actual project guard without private or service credentials', () => {
+  const fixture = nativeCiFirebaseConfiguration(environment());
+  const folder = mkdtempSync(resolve('artifacts', 'native-ci-firebase-'));
+  const file = join(folder, 'google-services.json');
+  writeFileSync(file, JSON.stringify(fixture));
+  const require = createRequire(import.meta.url);
+  const { validatePushConfiguration } = require('../../expo/plugins/with-push-configuration.js');
+  assert.doesNotThrow(() => validatePushConfiguration(file, 'com.phyrexianarena.app.dev'));
+  assert.throws(() => validatePushConfiguration(file, 'com.phyrexianarena.app'), /package mismatch/);
+  assert.equal(fixture.project_info.project_id, 'demo-21life-ci');
+  assert(!JSON.stringify(fixture).includes('local-service'));
+  assert(!JSON.stringify(fixture).includes('private_key'));
+});
+test('synthetic Firebase configuration cannot be generated outside the isolated CI target', () => {
+  assert.throws(() => nativeCiFirebaseConfiguration({ ...environment(), NATIVE_CI: '' }), /Explicit isolated/);
+  assert.throws(() => nativeCiFirebaseConfiguration({ ...environment(), EXPO_PUBLIC_SUPABASE_URL: 'https://supabase-dev.21life.win' }), /origin mismatch/);
 });

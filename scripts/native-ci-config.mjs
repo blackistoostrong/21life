@@ -22,3 +22,18 @@ export function nativeCiConfiguration(env) {
   }
   return { url: expected.SUPABASE_URL, anonKey, serviceKey };
 }
+
+/** Nonexistent Firebase project: validates native client wiring without cloud credentials. */
+export function nativeCiFirebaseConfiguration(env) {
+  nativeCiConfiguration(env);
+  return {
+    project_info: { project_number: '123456789012', project_id: 'demo-21life-ci', storage_bucket: 'demo-21life-ci.invalid' },
+    client: [{
+      client_info: { mobilesdk_app_id: '1:123456789012:android:0000000000000000000000',
+        android_client_info: { package_name: 'com.phyrexianarena.app.dev' } },
+      oauth_client: [], api_key: [{ current_key: 'AIzaSy000000000000000000000000000000000' }],
+      services: { appinvite_service: { other_platform_oauth_client: [] } },
+    }],
+    configuration_version: '1',
+  };
+}

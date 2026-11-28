@@ -5,6 +5,8 @@ env:
 ---
 - launchApp:
     clearState: true
+    permissions:
+      notifications: deny
 - runFlow:
     when:
       true: ${METRO_URL != ""}
@@ -50,7 +52,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 1:.*"
 - tapOn: ${MAESTRO_PLAYER_1}
-- tapOn: "(Choose deck|Scegli mazzo): IMP synthetic deck 1"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1"
 - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
@@ -58,7 +60,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 2:.*"
 - tapOn: ${MAESTRO_PLAYER_2}
-- tapOn: "(Choose deck|Scegli mazzo): IMP synthetic deck 2"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2"
 - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:

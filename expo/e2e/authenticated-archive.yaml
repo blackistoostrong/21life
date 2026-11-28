@@ -4,6 +4,8 @@ env:
 ---
 - launchApp:
     clearState: true
+    permissions:
+      notifications: deny
 - runFlow:
     when:
       true: ${METRO_URL != ""}
