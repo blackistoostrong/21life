@@ -1,5 +1,4 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
@@ -7,13 +6,12 @@ import { nativeCiConfiguration } from './native-ci-config.mjs';
 import { runMaestroAsync } from '../expo/scripts/maestro-command.mjs';
 import { assertStagingBackendReachable, assertStagingPreviewReachable } from './staging-backend-preflight.mjs';
 import { runNodeCommand } from './qa-command.mjs';
+import { assertNativeCiSource } from './native-ci-source.mjs';
 
 const config = nativeCiConfiguration(process.env);
+const sha = assertNativeCiSource(process.cwd(), process.env.GITHUB_SHA);
 await assertStagingBackendReachable(config.url, config.serviceKey);
 await assertStagingPreviewReachable(process.env.NEXT_PUBLIC_SITE_URL);
-const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-if (!process.env.GITHUB_SHA || sha !== process.env.GITHUB_SHA) throw Error('Native CI source SHA mismatch');
-execFileSync('git', ['diff', '--exit-code'], { stdio: 'inherit' });
 if (await runNodeCommand(['expo/scripts/e2e-android-preflight.mjs']) !== 0) throw Error('Native CI device preflight failed');
 const apk = resolve('expo/android/app/build/outputs/apk/debug/app-debug.apk');
 const apkSha256 = createHash('sha256').update(readFileSync(apk)).digest('hex');
