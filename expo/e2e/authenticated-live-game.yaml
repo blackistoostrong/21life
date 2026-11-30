@@ -9,9 +9,13 @@ env:
       notifications: deny
 - runFlow:
     when:
-      true: ${METRO_URL != ""}
+      true: ${typeof MAESTRO_METRO_URL === "string" && MAESTRO_METRO_URL.length > 0}
     commands:
       - openLink: ${METRO_URL}
+- extendedWaitUntil:
+    visible:
+      id: login-identifier
+    timeout: 60000
 - tapOn:
     id: login-identifier
 - inputText:
