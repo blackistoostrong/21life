@@ -57,23 +57,48 @@ env:
     visible: "IMP synthetic playgroup"
     timeout: 20000
 - tapOn: "IMP synthetic playgroup"
+- runFlow:
+    when:
+      visible:
+        text: "Open debugger to view warnings\\."
+    commands:
+      - tapOn:
+          text: "!, Open debugger to view warnings\\."
+          point: "93%,50%"
 - tapOn: "Play [Gg]ame|Gioca partita"
+- scrollUntilVisible:
+    element:
+      text: "(Number of players|Numero di giocatori): 2"
+    direction: DOWN
+    centerElement: true
 - tapOn: "(Number of players|Numero di giocatori): 2"
+- assertVisible:
+    text: "(Number of players|Numero di giocatori): 2"
+    selected: true
 - scrollUntilVisible:
     element:
       text: "Next|Avanti"
     direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Starting life|Vita iniziale"
+    timeout: 10000
 - scrollUntilVisible:
     element:
       text: "Next|Avanti"
     direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Table layout|Disposizione del tavolo"
+    timeout: 10000
 - scrollUntilVisible:
     element:
       text: "Next|Avanti"
     direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Assign seats|Assegna i posti"
+    timeout: 10000
 - scrollUntilVisible:
     element:
       text: "(Seat|Posto) 1:.*"
@@ -115,6 +140,14 @@ env:
 - extendedWaitUntil:
     visible: "End game|Fine partita|Your Playgroups|I tuoi [Pp]laygroup"
     timeout: 60000
+- runFlow:
+    when:
+      visible:
+        text: "Open debugger to view warnings\\."
+    commands:
+      - tapOn:
+          text: "!, Open debugger to view warnings\\."
+          point: "93%,50%"
 - openLink: ${RESUME_URL}
 - extendedWaitUntil:
     visible: "End game|Fine partita"

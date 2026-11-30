@@ -55,7 +55,18 @@ env:
 - extendedWaitUntil:
     visible: "Profile|Profilo"
     timeout: 20000
+- runFlow:
+    when:
+      visible:
+        text: "Open debugger to view warnings\\."
+    commands:
+      - tapOn:
+          text: "!, Open debugger to view warnings\\."
+          point: "93%,50%"
 - tapOn: "Profile|Profilo"
+- assertVisible:
+    text: "Profile|Profilo"
+    selected: true
 - scrollUntilVisible:
     element:
       text: "More deck actions|Altre azioni mazzo"
