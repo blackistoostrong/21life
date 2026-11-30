@@ -183,7 +183,7 @@ try {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = resolve(directory, entry.name);
       if (entry.isDirectory()) redact(path);
-      else if (/\.(md|txt|json)$/.test(entry.name)) {
+      else if (/\.(md|txt|json|log|xml|yaml|yml)$/.test(entry.name)) {
         const original = readFileSync(path, 'utf8');
         writeFileSync(path, [password,process.env.E2E_ACCESS_TOKEN].filter(Boolean).reduce((value,secret)=>value.replaceAll(secret,'[redacted]'),original));
       }

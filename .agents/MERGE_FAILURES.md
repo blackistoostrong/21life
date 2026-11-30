@@ -155,3 +155,6 @@ CI46376817591/headd1290e2d skipped the empty Metro link correctly, reached login
 ## 2026-11-30 — PR285 login Android
 
 Run46379746809/head68be346c conferma scroll e tap submit, poi alert generico Invalid credentials. Cleanup verificato. La causa precisa resta da misurare: il messaggio copre anche errori di rete o di sessione. Il nuovo probe usa le stesse credenziali sintetiche sulla stessa API e confronta Auth diretto solo se l'API rifiuta. Il server isolato registra esclusivamente codici HTTP per il POST di login. Nessun merge tentato.
+## 2026-11-30 — PR285 diagnosed on retained APK
+
+Local reproduction on the existing CI APK confirmed password focus was lost beneath the keyboard at320x640. Corrected focus/scroll sequencing passes exact input comparison at a synthetic HTTP receiver. The complete Dev run then exposed and handled the notification permission dialog and bootstrap timing before the recovery link. Both live/archive flows, SDK match oracle and fixture cleanup passed before the combined push. No local APK compilation. The next CI verifies the combined correction.
