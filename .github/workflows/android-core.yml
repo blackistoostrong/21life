@@ -99,7 +99,7 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            PORT=3000 HOSTNAME=127.0.0.1 node scripts/start-standalone.mjs > "$RUNNER_TEMP/native-api.log" 2>&1 &
+            PORT=3000 HOSTNAME=127.0.0.1 node --import ./scripts/native-ci-login-status.mjs scripts/start-standalone.mjs > "$RUNNER_TEMP/native-api.log" 2>&1 &
             (cd expo && npx --no-install expo start --offline --port 8081 --max-workers 2) > "$RUNNER_TEMP/native-metro.log" 2>&1 &
             for attempt in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/auth/login >/dev/null && break || sleep 2; done
             curl -fsS http://127.0.0.1:3000/auth/login >/dev/null

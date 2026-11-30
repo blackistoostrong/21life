@@ -59,6 +59,22 @@ for (const attempt of [1, 2, 3]) {
         source_type: 'manual', name: `IMP synthetic deck ${index + 1}`, commander: 'E2E Commander' }));
       decks.push(id);
     }
+    console.log(`Native CI attempt ${attempt}: checking fixture login through the app API.`);
+    const login = await fetch(new URL('/api/auth/login', process.env.EXPO_PUBLIC_API_BASE_URL), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: users[0].email, password }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (login.status !== 200) {
+      await login.body?.cancel();
+      const client = createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error } = await client.auth.signInWithPassword({ email: users[0].email, password });
+      throw Error(`Native CI fixture login failed: API HTTP ${login.status}, backend password authentication ${error ? 'failed' : 'passed'}`);
+    }
+    const session = await login.json();
+    if (!session?.accessToken || !session.refreshToken) throw Error('Native CI login API did not return a session');
     const env = { ...process.env, MAESTRO_E2E_USERNAME: users[0].email, MAESTRO_E2E_PASSWORD: password,
       MAESTRO_PLAYER_1: users[0].username, MAESTRO_PLAYER_2: users[1].username,
       MAESTRO_METRO_URL: '', MAESTRO_RESUME_URL: `phyrexianarena-dev://table/${groupId}/play` };
