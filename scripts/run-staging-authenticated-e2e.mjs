@@ -7,7 +7,7 @@ import nextEnv from '@next/env';
 import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { runMaestro } from '../expo/scripts/maestro-command.mjs';
+import { runMaestroAsync } from '../expo/scripts/maestro-command.mjs';
 
 const envRoot = resolve(process.env.E2E_ENV_ROOT || '.');
 const driver = process.env.E2E_DRIVER || 'playwright';
@@ -105,11 +105,12 @@ try {
   exitCode = 0;
   if (driver === 'maestro') {
     for (const flow of ['authenticated-live-game', 'authenticated-archive']) {
-      const result = runMaestro(['test', '--debug-output', resolve(`artifacts/e2e/maestro/${flow}`), resolve(`expo/e2e/${flow}.yaml`)], {
+      const status = await runMaestroAsync(['test', '--debug-output', resolve(`artifacts/e2e/maestro/${flow}`), resolve(`expo/e2e/${flow}.yaml`)], {
         stdio: 'inherit', env: { ...process.env, MAESTRO_E2E_USERNAME: email, MAESTRO_E2E_PASSWORD: password,
-          MAESTRO_PLAYER_1: usernames[0], MAESTRO_PLAYER_2: usernames[1], MAESTRO_METRO_URL: process.env.E2E_METRO_URL || '' },
+          MAESTRO_PLAYER_1: usernames[0], MAESTRO_PLAYER_2: usernames[1], MAESTRO_METRO_URL: process.env.E2E_METRO_URL || '',
+          MAESTRO_RESUME_URL: `phyrexianarena-dev://table/${groupId}/play` },
       });
-      if ((result.status ?? 1) !== 0) { exitCode = result.status ?? 1; break; }
+      if (status !== 0) { exitCode = status; break; }
     }
     if (exitCode === 0) {
       const { count, error } = await supabase.from('matches').select('id', { count: 'exact', head: true }).eq('group_id', groupId);
@@ -182,7 +183,7 @@ try {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = resolve(directory, entry.name);
       if (entry.isDirectory()) redact(path);
-      else if (/\.(md|txt|json)$/.test(entry.name)) {
+      else if (/\.(md|txt|json|log|xml|yaml|yml)$/.test(entry.name)) {
         const original = readFileSync(path, 'utf8');
         writeFileSync(path, [password,process.env.E2E_ACCESS_TOKEN].filter(Boolean).reduce((value,secret)=>value.replaceAll(secret,'[redacted]'),original));
       }
