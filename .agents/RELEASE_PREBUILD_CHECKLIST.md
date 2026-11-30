@@ -98,3 +98,5 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Native CI post-build: the web build regenerates migration-manifest.json from exact checkout bytes. Preserve the complete pre-build clean-tree gate; after build reject all other tracked/staged changes and require the manifest to equal exact regeneration, without changing SQL/checksums. Local Metro with CI=true disables watch/reload: restart and bind the server to the new SHA before testing a product fix.
 
 - [ ] Maestro optional links: test the original shell parameter in JavaScript, not an inline alias that may remain unevaluated. Verify empty/missing parameters skip openLink and populated parameters preserve it; wait for initial login readiness on a cold debug bundle. ADB device availability alone does not prove emulator boot/driver readiness.
+
+- [ ] Maestro evidence: include hidden .maestro output inside the bounded artifact directory after recursive credential/JWT redaction. Authentication controls can move outside a small viewport after keyboard input: scroll to submit before tapping. A retained failed debug APK targets disposable CI and is never a release/Obtainium build.

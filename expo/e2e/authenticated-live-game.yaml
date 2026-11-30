@@ -27,6 +27,10 @@ env:
     text: ${MAESTRO_E2E_PASSWORD}
     label: Disposable staging password
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: DOWN
 - tapOn:
     id: login-submit
 - extendedWaitUntil:

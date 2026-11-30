@@ -120,7 +120,16 @@ jobs:
             ${{ runner.temp }}/native-api.log
             ${{ runner.temp }}/native-metro.log
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7
+      - name: Retain failed CI debug package for reproduction
+        if: failure()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: isolated-native-debug-apk-not-a-release
+          path: expo/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Remove disposable CI backend
         if: always()
         run: supabase stop --no-backup

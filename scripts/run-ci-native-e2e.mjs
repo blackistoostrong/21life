@@ -95,7 +95,7 @@ for (const attempt of [1, 2, 3]) {
       cleanupVerified = true;
     } finally {
       // Always redact failure artifacts, including failures during cleanup.
-      redact(debug, [password]);
+      redact(debug, [password, config.serviceKey, config.anonKey]);
       outcomes.push({ attempt, passed, cleanupVerified });
       writeFileSync(join(directory, 'proof.json'), JSON.stringify({ sha, apkSha256, package: 'com.phyrexianarena.app.dev', outcomes }, null, 2));
     }
