@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/text';
 import { buildMatchRecord,formatWinRate } from '@/lib/win-rate';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { useCallback, useMemo, useState } from 'react';
@@ -7,7 +8,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { showAppAlert } from '@/lib/app-alert';
@@ -262,7 +262,7 @@ export default function ProfileScreen() {
             <View style={styles.snapshot}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Mazzi' : 'Decks'}</Text><Text style={styles.snapshotValue}>{catalogError ? '—' : activeDecks.length}</Text></View>
           </View>
           <Button label={`${copy('archivedDecks')} (${catalogError ? '—' : decks.length - activeDecks.length})`} icon="archive-outline" variant="ghost" size="sm" onPress={() => router.push('/archived-decks')} />
-          {!metricsLoading && !metricsError && personalSnapshot.favorite ? <Text style={styles.favorite}>{language === 'it' ? 'Preferito' : 'Favorite'} · {personalSnapshot.favorite.name}</Text> : null}
+          {!metricsLoading && !metricsError && personalSnapshot.favorite ? <Text style={styles.favorite}>{language === 'it' ? 'Maggiore maestria' : 'Highest mastery'} · {personalSnapshot.favorite.name}</Text> : null}
         </PhyrexianPanel>
 
         {activeDecks.length > 0 ? (
@@ -297,7 +297,7 @@ export default function ProfileScreen() {
         </View>
 
         {activeDecks.length > 0 ? (
-          <FilterPanel
+          <FilterPanel collapsible disclosureLabel={language === 'it' ? 'Filtri e ordinamento' : 'Filters and sorting'} summary={deckColorFilter.length ? deckColorFilter.join(' · ') : undefined}
             actions={(
               <>
                 <Button

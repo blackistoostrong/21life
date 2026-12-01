@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { parseInlineMarkdown, splitMarkdownLines } from '@/lib/rich-text';
 

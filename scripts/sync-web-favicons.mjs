@@ -23,6 +23,7 @@ function createPngIco(pngBuffers) {
   const headerSize = 6 + pngBuffers.length * 16;
   let offset = headerSize;
   const parts = [Buffer.alloc(6)];
+  const images = [];
 
   parts[0][0] = 0;
   parts[0][1] = 0;
@@ -40,11 +41,11 @@ function createPngIco(pngBuffers) {
     entry.writeUInt32LE(png.length, 8);
     entry.writeUInt32LE(offset, 12);
     parts.push(entry);
-    parts.push(png);
+    images.push(png);
     offset += png.length;
   }
 
-  return Buffer.concat(parts);
+  return Buffer.concat([...parts, ...images]);
 }
 
 for (const { file, size } of outputs) {

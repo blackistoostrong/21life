@@ -1,4 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { awardIcon } from '../../../packages/features/brand-icons/icons';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
@@ -81,7 +84,7 @@ export function TableAwardsTab({ awards, labels }: Props) {
       return <PhyrexianPanel key={leadAward.kind} style={styles.awardGroup}>
         <View style={styles.groupHeader}>
           <View style={[styles.groupIcon, { backgroundColor: visual.backgroundColor, borderColor: visual.color }]}>
-            <Ionicons name={visual.icon} size={17} color={visual.color} />
+            <BrandIcon name={awardIcon(leadAward.kind)} size={17} color={visual.color} />
           </View>
           <View style={styles.groupTitleBlock}>
             <Text style={styles.groupEyebrow}>Top {group.length}/3</Text>

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { DirectArenaInvite } from '@/components/table/direct-arena-invite';
@@ -6,9 +7,9 @@ import { colors } from '@/constants/theme';
 import { getProfileDisplayName } from '@/lib/profile-display';
 import type { ArenaProfile } from '@/lib/types/arena';
 
-type Props = { members: ArenaProfile[]; groupId: string; creatorId: string; userId?: string; canKick: (id: string) => boolean; onKick: (id: string, name: string) => void; labels: { title: string; creator: string; you: string; inviteTitle: string; inviteHint: string; search: string; sent: string; failed: string }; onMessage: (message: string, error?: boolean) => void };
-export function TableUserManagement({ members, groupId, creatorId, userId, canKick, onKick, labels, onMessage }: Props) {
-  return <CollapsiblePanel title={labels.title} meta={`${members.length}`}>
+type Props = { initiallyExpanded?: boolean; members: ArenaProfile[]; groupId: string; creatorId: string; userId?: string; canKick: (id: string) => boolean; onKick: (id: string, name: string) => void; labels: { title: string; creator: string; you: string; inviteTitle: string; inviteHint: string; search: string; sent: string; failed: string }; onMessage: (message: string, error?: boolean) => void };
+export function TableUserManagement({ members, groupId, creatorId, userId, canKick, onKick, labels, onMessage, initiallyExpanded = false }: Props) {
+  return <CollapsiblePanel defaultExpanded={initiallyExpanded} title={labels.title} meta={`${members.length}`}>
     {members.map((member) => <View key={member.id} style={styles.row}>
       <View style={styles.info}><Text style={styles.name}>{getProfileDisplayName(member)}</Text><View style={styles.badges}>
         {member.id === creatorId ? <Text style={styles.badge}>{labels.creator}</Text> : null}

@@ -1,10 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { DeckImage } from '@/components/deck/deck-image';

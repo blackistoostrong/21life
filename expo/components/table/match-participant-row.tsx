@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useLanguage } from '@/contexts/language-context';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DeckImage } from '@/components/deck/deck-image';
 import { DeckCarousel, useDeckCarouselCardWidth } from '@/components/ui/deck-carousel';

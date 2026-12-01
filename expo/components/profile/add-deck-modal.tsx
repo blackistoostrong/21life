@@ -1,10 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';

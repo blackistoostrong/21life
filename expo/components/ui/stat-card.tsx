@@ -1,4 +1,5 @@
-import { StyleSheet, Text, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing, typography } from '@/constants/theme';
 

@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { CommanderArt } from '@/components/deck/commander-art';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

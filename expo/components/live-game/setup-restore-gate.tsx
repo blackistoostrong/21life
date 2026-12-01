@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { colors, spacing } from '@/constants/theme';
 

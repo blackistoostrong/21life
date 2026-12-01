@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { ReportRing } from '@/components/ui/report-ring';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { ManaColorBadge } from '@/components/ui/mana-color-pills';

@@ -1,4 +1,5 @@
-import {ActivityIndicator,Text,View} from 'react-native';
+import { Text } from '@/components/ui/text';
+import {ActivityIndicator,View} from 'react-native';
 import {Button} from '@/components/ui/button';
 import {colors} from '@/constants/theme';
 type Props={loaded:number;total:number|null;loading:boolean;error:string|null;cached:boolean;language:'it'|'en';onRetry:()=>unknown};

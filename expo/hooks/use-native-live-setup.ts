@@ -97,7 +97,7 @@ export function useNativeLiveSetup(groupId: string, user: { id: string } | null,
           decks: getDeckOptions(reference.participantKey), preferredDeckId: reference.deckId});
       }
     }
-    return known.map(participant => ({...participant,
+    return known.sort((a,b) => Number(a.key.startsWith('guest:')) - Number(b.key.startsWith('guest:'))).map(participant => ({...participant,
       name: presetReferences.find(reference => reference.participantKey === participant.key)?.displayName ?? participant.name}));
   }, [getDeckOptions, guests, matches, members, presetReferences]);
   const latestParticipants = useRef(setupParticipants);

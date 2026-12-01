@@ -1,8 +1,8 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, type ReactNode } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
   type StyleProp,

@@ -1,8 +1,8 @@
+import { Text } from '@/components/ui/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type NativeSyntheticEvent,

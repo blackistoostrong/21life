@@ -40,9 +40,9 @@ export function WebCompletedGame({ record, duration, arenaName, journalError, st
     onReselect(previousSetup);
   };
   return (
-    <div className="grid min-h-dvh place-items-center bg-[radial-gradient(circle_at_top,#0a1a0d_0%,#08080e_52%,#000_100%)] p-4 text-foreground">
+    <div className="grid min-h-dvh place-items-center bg-background p-4 text-foreground">
       <WebJournalWarning error={journalError} />
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-emerald-400/30 bg-card/95 shadow-2xl shadow-emerald-950/50 backdrop-blur-xl">
+      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-emerald-400/30 bg-card/95 shadow-2xl shadow-emerald-950/50 ">
         <div className="bg-gradient-to-br from-emerald-600/30 via-teal-600/15 to-transparent p-7 text-center">
           <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500/20 text-emerald-200 shadow-lg">
             <Trophy className="h-8 w-8" />
@@ -64,14 +64,14 @@ export function WebCompletedGame({ record, duration, arenaName, journalError, st
           />
           <Button onClick={() => setConfirmRematch(true)} className="h-14 w-full bg-gradient-to-r from-emerald-600 to-teal-600 font-black">
             <RotateCcw className="mr-2 h-5 w-5" />
-            {copy({ it: 'Nuova partita · stessi mazzi', en: 'New game · same decks' })}
+            {copy({ it: 'Rivincita · stessi mazzi', en: 'Rematch · same decks' })}
           </Button>
           <Button variant="outline" onClick={prepareReselection} className="h-14 w-full font-bold">
             <Swords className="mr-2 h-5 w-5" />
-            {copy({ it: 'Riseleziona giocatori e mazzi', en: 'Reselect players and decks' })}
+            {copy({ it: 'Rivincita · cambia mazzi', en: 'Rematch · change decks' })}
           </Button>
           <Button variant="ghost" onClick={onBack} className="w-full text-muted-foreground">
-            {copy({ it: 'Torna all’Arena', en: 'Back to Arena' })}
+            {copy({ it: 'Torna al Playgroup', en: 'Back to Playgroup' })}
           </Button>
         </div>
       </div>

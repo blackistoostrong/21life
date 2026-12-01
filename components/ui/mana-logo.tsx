@@ -30,7 +30,7 @@ export function ManaLogo({ size = 'md', className, showText = false, layout = 'h
           src="/logo-transparent.png"
           alt={showText ? '' : primaryText}
           fill
-          className="object-contain drop-shadow-lg"
+          className="object-contain"
           sizes={isStacked ? s.stackedImageSizes : s.imageSizes}
           priority
         />
@@ -38,9 +38,9 @@ export function ManaLogo({ size = 'md', className, showText = false, layout = 'h
       {showText && (
         <div className={cn('flex min-w-0 flex-col items-center', isStacked ? 'gap-1' : 'items-start')}>
           <span
-            style={{ fontFamily: 'var(--font-cinzel)' }}
+            style={{ fontFamily: 'Marcellus, serif', fontWeight: 400, fontSynthesis: 'none' }}
             className={cn(
-              'bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text font-bold leading-none tracking-[0.055em] text-transparent drop-shadow-[0_1px_8px_rgba(255,255,255,0.16)]',
+              'leading-none tracking-normal text-foreground',
               isStacked ? s.stackedTitle : s.title,
             )}
           >

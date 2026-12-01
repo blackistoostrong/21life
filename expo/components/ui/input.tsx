@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, touch } from '@/constants/theme';
 import { layout } from '@/lib/layout';
@@ -73,6 +74,7 @@ const styles = StyleSheet.create({
     borderColor: colors.destructive,
   },
   input: {
+    fontFamily: 'Inter_400Regular',
     flex: 1,
     minWidth: 0,
     minHeight: touch.minHeight - 2,

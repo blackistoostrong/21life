@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
-import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LiveGameRecapView } from '@/components/live-game/live-game-recap';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { Modal } from '@/components/ui/modal';

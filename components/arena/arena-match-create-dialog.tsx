@@ -39,7 +39,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
         <ModalOverlay>
           <ModalCard size="xl">
             <CardHeader className="shrink-0 border-b border-border/70">
-              <CardTitle className="text-foreground">{t({ it: 'Registra partita', en: 'Record Battle' })}</CardTitle>
+              <CardTitle className="text-foreground">{t({ it: 'Registra risultato', en: 'Record result' })}</CardTitle>
               <CardDescription className="text-muted-foreground">{t({ it: 'Seleziona partecipanti e vincitore', en: 'Select combatants and the victor' })}</CardDescription>
             </CardHeader>
             <CardContent className="min-h-0 flex-1 overflow-y-auto py-6">
@@ -221,7 +221,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
               <div className="flex gap-3">
                 <Button type="button" variant="outline" onClick={resetMatchForm} disabled={anyOccasionalCreationBusy} className="flex-1 border-border text-foreground">{t({ it: 'Annulla', en: 'Cancel' })}</Button>
                 <Button onClick={handleCreateMatch} disabled={savingMatch || anyOccasionalCreationBusy} className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700">
-                  {savingMatch ? t({ it: 'Registrazione...', en: 'Recording...' }) : t({ it: 'Registra partita', en: 'Record Battle' })}
+                  {savingMatch ? t({ it: 'Registrazione...', en: 'Recording...' }) : t({ it: 'Registra risultato', en: 'Record result' })}
                 </Button>
               </div>
             </div>

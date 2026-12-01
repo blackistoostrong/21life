@@ -1,0 +1,41 @@
+{
+  "approvedSeal": {
+    "source": "artifacts/dev26/uiux-audit/sigillo-study/sigillo-refined.png",
+    "canonical": "public/logo-def.png",
+    "sha256": "2ce8cfbdb0341e4ce5672b1ea9d066da1e3f8c1e4c9571b06ee8b6ed9583a191",
+    "treatment": "Exact opaque approved raster. Derivatives only resize or add transparent padding outside its entire square. Dark background remains part of the artwork. No tint, cutout, glow, or redesign."
+  },
+  "fonts": {
+    "Marcellus": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/marcellus",
+      "native": "expo/assets/fonts/Marcellus-Regular.ttf",
+      "weight": 400,
+      "web": "Approved study assets/fonts/marcellus-400-{latin,latin-ext}.woff2",
+      "license": "Marcellus-OFL.txt"
+    },
+    "Inter": {
+      "source": "https://github.com/google/fonts/blob/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf",
+      "treatment": "Static fontTools instances, optical size14, real weights400/500/600/700; names updated using fontTools instancer. No glyph outline edits.",
+      "native": [
+        "Inter-Regular.ttf",
+        "Inter-Medium.ttf",
+        "Inter-SemiBold.ttf",
+        "Inter-Bold.ttf"
+      ],
+      "web": "Approved study assets/fonts/inter-latin.woff2",
+      "license": "Inter-OFL.txt"
+    }
+  },
+  "icons": {
+    "source": "artifacts/dev26/uiux-audit/brand/assets/icons",
+    "treatment": "Copied approved 24px SVG iconography; canonical arena.svg kept for compatibility; Playgroup is the product term."
+  },
+  "androidAdaptive": {
+    "squareScale": 0.64,
+    "safeCircleDiameter": 0.6111111111111112,
+    "safetyMarginCanvasRadius": 0.012,
+    "measurement": "Source support is max(R,G,B)>18, measured against near-black approved ground. Source normalized artwork radius0.4528708766; threshold24\u201348 radius0.4527121736. Threshold is validation only, never a mask or pixel modification.",
+    "scaleDerivation": "floor(((66/108/2 - .012)/sourceArtworkRadius)*100)/100",
+    "treatment": "Full approved square preserved, resized and centered on transparent canvas. Dark background corners may be clipped by launcher masks; visible seal remains wholly inside guaranteed safe circle."
+  }
+}

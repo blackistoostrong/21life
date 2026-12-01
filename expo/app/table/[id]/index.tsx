@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/text';
 import { useArenaMatchFormCommand } from '@/hooks/use-arena-match-form-command';
 import { getArenaMatchWriteFailureMessage } from '../../../../packages/domain/arena-match-write';
 import {useArenaAnalytics} from '@/hooks/use-arena-analytics';
@@ -16,7 +17,6 @@ import {
   Share,
   StyleSheet,
   Switch,
-  Text,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,6 +29,7 @@ import { MatchDetailsModal } from '@/components/table/match-details-modal';
 import { ArenaInviteQrModal } from '@/components/table/arena-invite-qr-modal';
 import { ArenaFilterPanel } from '@/components/table/arena-filter-panel';
 import { ArenaTabBar } from '@/components/table/arena-tab-bar';
+import { PlaygroupGuide } from '@/components/playgroup-guide';
 import { ArenaCommandPanel } from '@/components/table/arena-command-panel';
 import { ArenaSeasonSettings } from '@/components/table/arena-season-settings';
 import { PreviousSeasonsPanel } from '@/components/table/previous-seasons-panel';
@@ -111,7 +112,7 @@ const DECK_SORT_KEYS: Record<DeckStatsSort, 'deckSortWinRate' | 'deckSortGamesPl
 };
 
 export default function TableScreen() {
-  const { id, matchId } = useLocalSearchParams<{ id: string; matchId?: string }>();
+  const { id, matchId, guide } = useLocalSearchParams<{ id: string; matchId?: string; guide?: string }>();
   const groupId = Array.isArray(id) ? id[0] : id;
   const { user, session } = useAuth();
   const { copy, language } = useLanguage();
@@ -157,6 +158,7 @@ export default function TableScreen() {
   const [guestModalTargetId, setGuestModalTargetId] = useState<string | null>(null);
   const [savingGuest, setSavingGuest] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showPlayersManagement, setShowPlayersManagement] = useState(false);
   const [showGuestsManager, setShowGuestsManager] = useState(false);
   const [guestAlert, setGuestAlert] = useState<Omit<AppAlert, 'id'> | null>(null);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
@@ -607,17 +609,7 @@ export default function TableScreen() {
         </Pressable>
 
         {arenaError?<View style={{gap:10}}><Text accessibilityRole="alert" style={{color:colors.destructive}}>{language==='it'?'Dati del playgroup non aggiornati. Riprova.':'Playgroup data is not current. Retry.'}</Text><Button label={language==='it'?'Riprova':'Retry'} onPress={()=>void refresh()}/></View>:null}
-        {activeLiveGameId ? (
-          <PhyrexianPanel style={styles.resumePanel}>
-            <Text style={styles.resumeTitle}>{copy('gameInProgress')}</Text>
-            <Text style={styles.resumeHint}>{copy('resumeGameHint')}</Text>
-            <Button
-              label={copy('resumeGame')}
-              icon="play"
-              onPress={() => router.push(`/table/${groupId}/play`)}
-            />
-          </PhyrexianPanel>
-        ) : null}
+        {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" initiallyOpen={guide === '1'} onInvite={canManage ? () => setShowPlayersManagement(true) : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => setShowRecordModal(true)} />}
 
         <ArenaCommandPanel
           name={group.name}
@@ -630,7 +622,7 @@ export default function TableScreen() {
           } : undefined}
           labels={{
             invite: copy('invite'),
-            playGame: copy('playGame'),
+            playGame: activeLiveGameId ? copy('resumeGame') : copy('playGame'),
             recordBattle: copy('recordBattle'),
           }}
           onPlayGame={() => router.push(`/table/${groupId}/play`)}
@@ -1240,6 +1232,15 @@ export default function TableScreen() {
 
 
 
+      <Modal visible={showPlayersManagement} onClose={() => setShowPlayersManagement(false)}>
+        <Text style={styles.modalTitle}>{language === 'it' ? 'Giocatori del Playgroup' : 'Playgroup players'}</Text>
+        {canManage && <TableUserManagement initiallyExpanded key={`${user?.id}:${groupId}`} members={members} groupId={group.id} creatorId={group.created_by} userId={user?.id}
+          canKick={(memberId) => canKickArenaMember({actorId:user?.id || '',targetId:memberId,group,isPlatformAdmin:false})} onKick={handleKickMember}
+          labels={{title:copy('users'),creator:copy('creator'),you:copy('you'),inviteTitle:copy('directInviteTitle'),inviteHint:copy('directInviteHint'),search:copy('searchUser'),sent:copy('invitationSent'),failed:copy('invitationFailed')}}
+          onMessage={(message,error)=>error?showAppAlert(copy('error'),message):showToast(message)} />}
+        <Button label={language === 'it' ? 'Qualcuno non ha un account? Gestisci ospiti' : 'Someone has no account? Manage guests'} variant="outline" onPress={() => {setShowPlayersManagement(false);setShowGuestsManager(true);}} />
+        <Button label={copy('close')} variant="ghost" onPress={() => setShowPlayersManagement(false)} />
+      </Modal>
       <Modal visible={showLeaveModal} onClose={() => setShowLeaveModal(false)}>
         <Text style={styles.modalTitle}>{copy('leaveArenaTitle')}</Text>
         <Text style={styles.modalBody}>{copy('leaveArenaHint')}</Text>

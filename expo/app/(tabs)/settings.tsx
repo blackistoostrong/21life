@@ -1,9 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { Link, useRouter } from 'expo-router';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
-import { Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Share, StyleSheet, Switch, View } from 'react-native';
 import { showAppAlert } from '@/lib/app-alert';
 import { isPasswordPolicyValid, PasswordRequirements } from '@/components/auth/password-requirements';
 import { Button } from '@/components/ui/button';

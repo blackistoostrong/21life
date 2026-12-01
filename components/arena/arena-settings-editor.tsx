@@ -169,8 +169,8 @@ export function ArenaSettingsEditor({ group, seasonResetMonth, reloadSeason, onS
               labels={{
                 enabled: t({ it: 'Abilita le season', en: 'Enable seasons' }),
                 enabledHint: t({
-                  it: 'Classifiche e statistiche ripartono ogni anno. Disabilitando, l’Arena usa tutto lo storico.',
-                  en: 'Leaderboards and stats restart yearly. When disabled, the Arena uses its full history.',
+                  it: 'Classifiche e statistiche ripartono ogni anno. Disabilitando, l’Playgroup usa tutto lo storico.',
+                  en: 'Leaderboards and stats restart yearly. When disabled, the Playgroup uses its full history.',
                 }),
                 startMonth: t({ it: 'Mese di inizio season', en: 'Season start month' }),
                 resetHint: t({

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ManaColorPairs, ManaColorReport } from '@/components/arena/mana-color-report';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';

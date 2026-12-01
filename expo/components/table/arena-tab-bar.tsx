@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Text } from '@/components/ui/text';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import type { BrandIconName } from '../../../packages/features/brand-icons/icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
 
@@ -12,18 +14,18 @@ type ArenaTabBarProps = {
 };
 
 const TABS: ArenaTab[] = ['matches', 'players', 'decks', 'awards', 'meta'];
-const TAB_ICONS: Record<ArenaTab, keyof typeof Ionicons.glyphMap> = {
-  matches: 'time-outline',
-  players: 'people-outline',
-  decks: 'layers-outline',
-  awards: 'ribbon-outline',
-  meta: 'analytics-outline',
+const TAB_ICONS: Record<ArenaTab, BrandIconName> = {
+  matches: 'history',
+  players: 'players',
+  decks: 'decks',
+  awards: 'awards',
+  meta: 'stats',
 };
 
 export function ArenaTabBar({ activeTab, labels, onChange }: ArenaTabBarProps) {
   return (
     <PhyrexianPanel variant="inset" padded={false} style={styles.panel}>
-      <View style={styles.row}>
+      <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.row}>
         {TABS.map((tab) => (
           <Pressable
             key={tab}
@@ -32,22 +34,19 @@ export function ArenaTabBar({ activeTab, labels, onChange }: ArenaTabBarProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === tab }}
           >
-            <Ionicons
+            <BrandIcon
               name={TAB_ICONS[tab]}
               size={17}
               color={activeTab === tab ? colors.primaryLight : colors.muted}
             />
             <Text
               style={[styles.label, activeTab === tab && styles.labelActive]}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.82}
             >
               {labels[tab]}
             </Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
     </PhyrexianPanel>
   );
 }
@@ -61,8 +60,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tab: {
-    flex: 1,
-    minHeight: 44,
+    minWidth: 88,
+    paddingHorizontal: 12,
+    minHeight: 48,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,

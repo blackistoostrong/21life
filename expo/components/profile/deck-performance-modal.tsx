@@ -1,7 +1,8 @@
+import { Text } from '@/components/ui/text';
 import {formatWinRate} from '@/lib/win-rate';
 import { ReportRing } from '@/components/ui/report-ring';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { CommanderArt } from '@/components/deck/commander-art';
 import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';

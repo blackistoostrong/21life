@@ -1,4 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { PlaygroupResume } from './playgroup-resume';
+import { BrandIcon } from '@/components/ui/brand-icon';
 import { Ionicons } from '@expo/vector-icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, radii, spacing, touch } from '@/constants/theme';
@@ -6,6 +10,7 @@ import type { ArenaGroup } from '@/lib/types/group';
 
 type ArenaCardProps = {
   group: ArenaGroup;
+  accountId?: string;
   arenaLabel: string;
   playersLabel: string;
   tableLabel: string;
@@ -17,28 +22,20 @@ type ArenaCardProps = {
 };
 
 export function ArenaCard({
-  group,
-  arenaLabel,
-  playersLabel,
-  tableLabel,
-  createdLabel,
+  group, accountId,
   openHint,
   openLabel,
   onOpen,
-  formatDate,
 }: ArenaCardProps) {
-  const playerCount = group.group_members?.length || 0;
+  const router = useRouter();
 
   return (
-    <Pressable onPress={onOpen}>
       <PhyrexianPanel variant="strong">
         <View style={styles.header}>
           <View style={styles.groupMark}>
-            <Ionicons name="people" size={23} color={colors.primaryLight} />
-            <View style={styles.groupMarkDot} />
+            <BrandIcon name="playgroup" size={24} color={colors.primaryLight} />
           </View>
           <View style={styles.headerText}>
-            <Text style={styles.meta}>{arenaLabel}</Text>
             <Text style={styles.title}>{group.name}</Text>
             {group.description ? (
               <Text style={styles.description}>{group.description}</Text>
@@ -46,31 +43,15 @@ export function ArenaCard({
           </View>
         </View>
 
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <View style={styles.statHeading}><Ionicons name="people-outline" size={13} color={colors.primaryMuted} /><Text style={styles.statLabel}>{tableLabel}</Text></View>
-            <View style={styles.statFooter}>
-              <Text style={styles.statValue}>{playerCount}</Text>
-              <Text style={styles.statHint}>{playersLabel}</Text>
-            </View>
-          </View>
-          <View style={styles.stat}>
-            <View style={styles.statHeading}><Ionicons name="calendar-outline" size={13} color={colors.primaryMuted} /><Text style={styles.statLabel}>{createdLabel}</Text></View>
-            <View style={styles.statFooter}>
-              <Text style={styles.statDate}>{formatDate(group.created_at)}</Text>
-            </View>
-          </View>
-        </View>
-
+        {accountId && <PlaygroupResume key={`${accountId}:${group.id}`} accountId={accountId} groupId={group.id} onResume={() => router.push(`/table/${group.id}/play`)} />}
         <View style={styles.footer}>
           <Text style={styles.openHint}>{openHint}</Text>
-          <Pressable style={styles.openButton} onPress={onOpen}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${openLabel}: ${group.name}`} style={styles.openButton} onPress={onOpen}>
             <Text style={styles.openButtonLabel}>{openLabel}</Text>
-            <Ionicons name="arrow-forward" size={16} color="#fff" />
+            <Ionicons name="arrow-forward" size={16} color={colors.foreground} />
           </Pressable>
         </View>
       </PhyrexianPanel>
-    </Pressable>
   );
 }
 
@@ -169,13 +150,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonSecondary,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radii.md,
     minHeight: touch.minHeight,
     paddingHorizontal: spacing.md,
   },
   openButtonLabel: {
-    color: '#fff',
+    color: colors.foreground,
     fontWeight: '700',
     fontSize: 15,
   },

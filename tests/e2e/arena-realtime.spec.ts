@@ -65,7 +65,7 @@ test('arena realtime updates guests and member decks after a real mixed Dev burs
     seeded.forEach(response => expect(response.ok).toBe(true));
     await page.getByRole('tab', { name: /Players/ }).click();
     await expect(page.getByRole('region', { name: guestName, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Record Battle', exact: true }).click();
+    await page.getByRole('button', { name: 'Record result', exact: true }).click();
     await page.getByText('(2 decks)', { exact: true }).click();
     await expect(page.getByText(deckName, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();

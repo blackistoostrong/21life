@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/ui/screen';
 import { useLanguage } from '@/contexts/language-context';
 import { colors } from '@/constants/theme';

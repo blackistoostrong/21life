@@ -1,10 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
   Switch,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';

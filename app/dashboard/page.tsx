@@ -49,6 +49,8 @@ import {
   ServerCog,
 } from 'lucide-react';
 import Link from 'next/link';
+import { PlaygroupGuide } from '@/components/playgroup-guide';
+import { DashboardResume } from '@/components/dashboard-resume';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
 
 interface Group {
@@ -70,6 +72,7 @@ export default function DashboardPage() {
   const { copy: t } = useLanguage();
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
+  const [groupsError, setGroupsError] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -96,9 +99,10 @@ export default function DashboardPage() {
   const fetchGroups = useCallback(async () => {
     if (!user) return;
 
+    setGroupsError(false);
     try {
       if (adminMode) {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('groups')
           .select(`
             *,
@@ -107,16 +111,18 @@ export default function DashboardPage() {
           `)
           .order('created_at', { ascending: false });
 
+        if (error) throw error;
         setGroups(data as unknown as Group[] || []);
         setLoading(false);
         return;
       }
 
-      const { data: memberData } = await supabase
+      const { data: memberData, error: memberError } = await supabase
         .from('group_members')
         .select('group_id')
         .eq('user_id', user!.id);
 
+      if (memberError) throw memberError;
       if (!memberData || memberData.length === 0) {
         setLoading(false);
         return;
@@ -124,7 +130,7 @@ export default function DashboardPage() {
 
       const groupIds = (memberData as { group_id: string }[]).map((m) => m.group_id);
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('groups')
         .select(`
           *,
@@ -134,8 +140,10 @@ export default function DashboardPage() {
         .in('id', groupIds)
         .order('created_at', { ascending: false });
 
+      if (error) throw error;
       setGroups(data as unknown as Group[] || []);
     } catch (error) {
+      setGroupsError(true);
       console.error('Error fetching groups:', error);
     } finally {
       setLoading(false);
@@ -174,7 +182,7 @@ export default function DashboardPage() {
         description: t({ it: 'Condividi il codice invito con il tuo gruppo', en: 'Share the invite code with your playgroup' }),
       });
 
-      fetchGroups();
+      router.push(`/table/${data.id}?guide=1`);
     } catch (error: unknown) {
       console.error('Create group error:', error);
       const message =
@@ -367,11 +375,13 @@ export default function DashboardPage() {
           <p className="text-muted-foreground">{t({ it: 'Crea o entra in un playgroup per tracciare le partite', en: 'Create or join a playgroup to track your battles' })}</p>
         </PanelWithActions>
 
+        {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations onAccepted={() => void fetchGroups()} />
 
+        {groupsError && <div role="alert" className="web-flow-help"><p>{t({it:'Elenco Playgroup non aggiornato. Riprova prima di creare un nuovo gruppo.',en:'Playgroup list is not current. Retry before creating a new group.'})}</p><Button variant="outline" onClick={() => void fetchGroups()}>{t({it:'Riprova',en:'Retry'})}</Button></div>}
         <div className="dashboard-overview">
         <section className="min-w-0" aria-label={t({ it: 'Playgroup', en: 'Playgroups' })}>
-        {groups.length === 0 ? (
+        {groups.length === 0 && !groupsError ? (
           <Card className="bg-card/50 border-border">
             <CardContent className="py-12 text-center">
               <Skull className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -432,6 +442,7 @@ export default function DashboardPage() {
                     )}
                   </CardHeader>
                   <CardContent className="dashboard-group-content space-y-5 px-5 pb-5 sm:px-6 sm:pb-6">
+                    {user && <DashboardResume key={`${user.id}:${group.id}`} accountId={user.id} groupId={group.id} adminMode={adminMode} />}
                     <div className="dashboard-group-details grid grid-cols-3 gap-2 sm:gap-3">
                       <div className="min-w-0 rounded-xl border border-border/70 bg-background/35 p-2.5 sm:p-3">
                         <div className="mb-1 flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">

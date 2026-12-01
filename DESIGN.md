@@ -1,0 +1,195 @@
+---
+name: 21Life
+description: Approved A identity for a shared Commander table.
+colors:
+  primary: "#b5f374"
+  primary-light: "#c9f69e"
+  on-primary: "#14220b"
+  background: "#070908"
+  card: "#111812"
+  elevated: "#18251b"
+  foreground: "#f3f7f4"
+  muted: "#aebcaf"
+  border: "#36493b"
+  border-accent: "#456248"
+  native-input: "#0a0c0b"
+  native-destructive: "#ef4444"
+  web-destructive: "hsl(0 84% 60%)"
+  web-on-destructive: "hsl(0 0% 3%)"
+typography:
+  wordmark:
+    fontFamily: "Marcellus, serif"
+    fontWeight: 400
+  hero:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: "34px"
+  title:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: "28px"
+  subtitle:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: "22px"
+  body:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "20px"
+  caption:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: "16px"
+  label:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "11px"
+    fontWeight: 600
+    lineHeight: "14px"
+    letterSpacing: "0.5px"
+rounded:
+  web-button: "10px"
+  web-input: "9px"
+  web-panel: "14px"
+  native-sm: "8px"
+  native-md: "12px"
+  native-lg: "16px"
+  native-xl: "20px"
+  native-pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  xxl: "24px"
+  xxxl: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.web-button}"
+    padding: "8px 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-light}"
+  button-destructive:
+    backgroundColor: "{colors.web-destructive}"
+    textColor: "{colors.web-on-destructive}"
+    rounded: "{rounded.web-button}"
+    padding: "8px 16px"
+  panel:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.web-panel}"
+  input:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.web-input}"
+---
+
+# Design System: 21Life
+
+## Overview
+
+The approved identity is direction A with the refined Sigillo: a legible table interface on dark green-black surfaces, with pale lime actions and a restrained illustrated seal. This describes the current 9.3.0 implementation, not a new identity proposal.
+
+The shared device is a working surface for Commander players. Life totals, player identity, selections and recovery actions take priority over decoration. Web and Android share the core palette, assets and icon geometry while retaining their own navigation and measurements.
+
+Key characteristics:
+
+- Pale lime actions with dark labels.
+- Opaque surfaces separated by visible borders.
+- Inter interface text; Marcellus only for the 21Life brand wordmark.
+- Exact approved Sigillo artwork, without recoloring or background removal.
+
+## Colors
+
+The primary accent is pale lime against green-black neutrals. Frontmatter hex values come from `expo/constants/theme.ts`; the base `:root` in `app/globals.css` expresses the matching core web roles in HSL. Preserve each platform's source format when editing code.
+
+### Primary
+
+Primary marks the principal action, selected state and focus; on-primary supplies its dark label. Primary-light is the web primary hover and a native button border/selection accent.
+
+### Neutral
+
+Background frames the screen; card contains ordinary groups; elevated supports contextual help. Foreground carries essential content and muted supports secondary explanations. Border separates surfaces and border-accent emphasizes contextual boundaries.
+
+Native retains additional semantic danger, warning, success, information and game-state tokens in its theme. The frontmatter extracts reused identity primitives rather than replacing that complete semantic palette. Do not equate damage, danger, selected and saved solely through color.
+
+Web destructive actions use the bright destructive surface with a dark foreground; preserve the HSL primitives from the web source. Native retains its existing destructive red and native destructive button treatment. These platforms do not share the same destructive-button label/surface pairing.
+
+## Typography
+
+**Brand:** Marcellus regular, only for the 21Life wordmark. Size follows the existing horizontal or stacked logo variant; do not make a single display size universal. Native sm uses 22 units and md uses 27 units for the wordmark; their square image plates remain 40 and 54 units respectively.
+
+**Interface:** Inter. Web loads `@fontsource-variable/inter` through the root layout; its actual CSS family alias is **Inter Variable**, used before Inter and system fallbacks in the body stack. A detector reporting this alias as undeclared does not establish a missing font. Native loads local static regular, medium, semibold and bold faces in `expo/app/_layout.tsx`; `expo/components/ui/text.tsx` maps declared weights to those faces. Explicit family overrides remain possible. Inputs specify the regular face separately.
+
+The numeric frontmatter hierarchy records the native theme scale, where numbers are device-independent units. Its `px` strings are portable schema notation, not physical Android pixels. Web keeps its existing responsive utility sizes; its final page-heading rule uses weight 650 and tracking −0.03em. Do not force the native scale onto every web element. Native labels are uppercase; ordinary body and navigation text remain readable sentence case. Life totals remain dominant and numeric metrics use tabular figures where implemented.
+
+## Layout
+
+Prioritize modern phones, with the approved 411×923 logical viewport as a reference, plus shared tablets and desktop web at 1440px. Legacy 320px layouts must preserve access through scrolling rather than compressing every control into one viewport. These are review targets, not a claim of captured runtime coverage.
+
+Web's desktop shell changes at 1024px and caps content at 1280px. The dashboard lists Playgroups in one column and places its summary alongside the main content on desktop, with a 300px secondary column and 40px gap in the final rule. Help copy caps at 70ch; actions can wrap and tab strips can scroll horizontally.
+
+Native layout constants distinguish compact 360, phone 600, tablet 700 and desktop 1024. Screen padding is 12 below 360, 14 from 360, and 16 from 400. Content, form and tab-content limits are 960, 560 and 720 respectively. At 700 and above, the tab navigator becomes a 200-unit left rail with explicit width and minimum width, top safe-area padding and bottom inset accommodation; smaller widths retain bottom navigation. Home calculates grid columns from available width after subtracting the rail. Navigation items retain a 48-unit minimum height.
+
+Content and native navigation labels support a maximum font multiplier of 2 where supplied. Bottom navigation adds `32 × max(0, fontScale − 1)` device-independent units to its base height. Tablet navigation items use a minimum height of `56 + 24 × max(0, fontScale − 1)`; their inner Pressable explicitly retains a 48-unit minimum. The compact notification badge alone caps its number at multiplier 1; the notifications control's accessibility label includes the actual unread count.
+
+Native home uses an open header: logo and notifications, followed by heading/supporting copy and join/create actions. The page header is no longer enclosed in a framed panel; the Playgroup list remains the main working content.
+
+The spacing primitives record the native scale. Sibling card rows use md; stacked sections use lg. Web also uses its existing utility spacing and larger desktop gaps.
+
+## Elevation & Depth
+
+Web identity panels are opaque, border-defined and shadow-free in the final global rule; background shorthand removes the older body gradient. Do not reintroduce translucent glass into these shared panels. Native still retains platform elevation: ordinary panel presets use elevations 2/3 with zero iOS shadow opacity; modals and card artwork have stronger dedicated shadow presets. The native primary button retains its small elevation and subtle shadow. Flat web panels do not imply that every native overlay is shadowless.
+
+## Shapes
+
+Web buttons, inputs and panels have separate gently rounded corners, as recorded in frontmatter. Native uses its own sm through xl radius scale; the common button uses lg and the input shell uses md. Pills remain for compact filter/status shapes. Keep borders visible against their neighboring surface and retain the square Sigillo artwork with its complete dark ground.
+
+## Components
+
+### Buttons and inputs
+
+Web shared buttons have a 48px minimum height in the final global rule, wrap text, and retain visible keyboard focus rings, disabled opacity and active feedback. Primary hover uses primary-light. Shared inputs also have a 48px minimum height, visible focus treatment, labels and muted placeholders. Other bespoke controls require individual target checks; these shared rules do not certify every web control.
+
+Native shared buttons and input shells have a minimum height of 48 device-independent units. Buttons wrap their labels through shrink behavior, expose disabled state, and respond with ripple/opacity/scale. Inputs pair a persistent label with inline error or hint text. Preserve explanatory text when a validation state disables progression.
+
+Native filter chips keep a compact visual height of 32 units, with 8 units of hit slop on each side toward the 48-unit target. Their selected border uses primary-light, the background uses the existing primary-surface token and the text uses foreground. Available touch area still depends on parent bounds; a small drawing plus hit slop is not a blanket accessibility result.
+
+### Cards and navigation
+
+Use the shared panel surface and clear borders to group related work. The dashboard's simplified Playgroup list preserves a specific resume action for its own active game. Navigation uses native bottom tabs or tablet rail and the existing desktop web shell. Selected items need explicit accessible state, beyond their accent color.
+
+Native Playgroup section tabs scroll horizontally, keep a minimum width of 88 units, and display their full text without automatically shrinking the font. The command panel's season label is accessibility text only: the visible season title, such as “Season 2026”, has no eyebrow, and dates occupy a separate full-width row inside the wrapping season layout.
+
+Web's language switcher sits in an ordinary document-flow footer with safe-area padding; it is not a floating overlay. `AppLocalizer` omits it on the login screen and `/table/:id/play`, preserving the fullscreen live table surface.
+
+The live toolbar groups back, status, undo/redo, tools and end actions. Advanced randomizers, landscape controls and help sit in the labeled tools dialog. Keep the primary table readable while preserving access to these actions.
+
+Both tools menus expose **Assign damage**, providing an explicit alternative to dragging. Web opens its existing damage editor with source/target selectors. Changing the source to the current target automatically moves the previous source into the target slot, allowing two-player direction reversal without an invalid self-target. Native selects source and target before opening the existing damage confirmation sheet. Preserve the existing confirmation, amount and domain validation rather than adding a second damage model.
+
+### Contextual guidance
+
+Guidance is optional and reopenable. Existing guide preferences are scoped by account, group and mode; do not replace them with one device-wide dismissal flag. Creator and invitee copy differ. Keep registered invitations ahead of guests while leaving guest access visible. Guidance belongs near the current task, not in an obligatory introductory carousel.
+
+### Sigillo and icons
+
+Canonical artwork is `public/logo-def.png`; source, SHA-256, font licenses and derivative policy are recorded in `public/brand/asset-provenance.json`. Keep the full opaque approved square. Derivatives resize or add transparent padding outside that square; never cut out, tint, glow or redraw it. The Android adaptive foreground uses 64% full-square scale, chosen from measured visible-art bounds to keep the seal inside the safe circle. This is not permission to crop or erase the dark pixels.
+
+The shared icon registry is `packages/features/brand-icons/icons.ts`, with web SVGs in `public/brand/icons`. Its approved icons use a 24-unit viewbox, 1.75 stroke and rounded ends/joins. Use these for the corresponding brand/domain symbols; existing platform navigation icons remain platform controls. Accessible names belong on the action, not decorative SVG paths.
+
+## Do's and Don'ts
+
+- **Do** preserve the exact Sigillo and use Marcellus only for the brand wordmark.
+- **Do** preserve native and web measurements where their platform conventions differ.
+- **Do** keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.
+- **Do** name the active Playgroup/game in resume actions and distinguish live tracking from recording a finished result.
+- **Don't** claim remote persistence from a local recap or pending journal state.
+- **Don't** confuse leaving a game screen with pausing its clock, discarding it or saving its final result.
+- **Don't** treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.

@@ -1,10 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -664,6 +664,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lifeValue: {
+    fontFamily: 'Inter_700Bold',
     color: '#ffffff',
     fontWeight: '900',
     fontVariant: ['tabular-nums'],

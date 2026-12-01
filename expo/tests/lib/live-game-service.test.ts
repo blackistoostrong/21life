@@ -46,6 +46,26 @@ function selectQuery(result: unknown) {
 }
 
 describe('live game Supabase service', () => {
+  it('does not start a resume read after cancellation', async () => {
+    const controller = new AbortController(); controller.abort(); const from = vi.fn();
+    await expect(fetchActiveLiveGame({from} as never,'group-1','user:a',controller.signal)).rejects.toThrow();
+    expect(from).not.toHaveBeenCalled();
+  });
+  it('cancels every leg of the participant resume read', async () => {
+    const signal = new AbortController().signal;
+    const participant = selectQuery({data:{live_game_id:'live-1'},error:null});
+    const game = selectQuery({data:record(),error:null});
+    const from = vi.fn().mockReturnValueOnce(participant).mockReturnValueOnce(game);
+    expect((await fetchActiveLiveGame({from} as never,'group-1','user:a',signal))?.id).toBe('live-1');
+    expect(participant.abortSignal).toHaveBeenCalledWith(signal); expect(game.abortSignal).toHaveBeenCalledWith(signal);
+  });
+  it('also cancels the creator fallback', async () => {
+    const signal = new AbortController().signal;
+    const participant = selectQuery({data:null,error:null}); const creator = selectQuery({data:record(),error:null});
+    const from = vi.fn().mockReturnValueOnce(participant).mockReturnValueOnce(creator);
+    expect((await fetchActiveLiveGame({from} as never,'group-1','user:a',signal))?.id).toBe('live-1');
+    expect(participant.abortSignal).toHaveBeenCalledWith(signal); expect(creator.abortSignal).toHaveBeenCalledWith(signal);
+  });
   it('ignores participant rows that are ended or eliminated', async () => {
     const participantQuery = selectQuery({ data: null, error: null });
     const creatorQuery = selectQuery({ data: null, error: null });

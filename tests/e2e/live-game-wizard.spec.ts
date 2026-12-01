@@ -12,7 +12,7 @@ async function openLiveGameWizard(page: import('@playwright/test').Page) {
   await page.waitForURL('**/dashboard', { timeout: 20_000 });
   await page.getByRole('button', { name: /Open|Apri/ }).first().click();
   await page.waitForURL(/\/table\/[^/]+$/, { timeout: 20_000 });
-  await page.getByRole('button', { name: /Play Game|Gioca live/ }).click();
+  await page.getByRole('button', { name: /Play live|Gioca live/ }).click();
   await expect(page.getByRole('heading', { name: /How many players|Quanti giocatori/ })).toBeVisible({ timeout: 20_000 });
 }
 

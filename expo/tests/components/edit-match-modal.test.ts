@@ -15,6 +15,7 @@ vi.mock('react', async original => ({
   useRef: () => ({ current: null }),
   useEffect: (effect: () => void) => { if (!hooks.initialized) effect(); },
 }));
+vi.mock('@/components/ui/text', () => ({ Text: 'Text' }));
 vi.mock('react-native', () => ({ View: 'View', Text: 'Text', Pressable: 'Pressable', Switch: 'Switch', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({ width: 1024, height: 1366 }) }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock('react-native-keyboard-controller', () => ({ KeyboardAwareScrollView: 'ScrollView' }));

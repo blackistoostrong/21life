@@ -11,6 +11,8 @@ import { TabsContent } from '@/components/ui/tabs';
 import { DeckImage } from '@/components/deck-image';
 import { formatGameDuration } from '@/lib/live-game-duration';
 import { PlayerAwards } from '@/components/arena/player-awards';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { awardIcon } from '@/packages/features/brand-icons/icons';
 import { Trophy, Target, Skull, TrendingUp, Award, Gauge, Flame, Crosshair, Crown } from 'lucide-react';
 
 type Props = { status: Omit<ArenaDataStatusProps, 'children'>;
@@ -71,7 +73,7 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                                   : leadAward.kind === 'combo_winner'
                                     ? { icon: Flame, title: 'I think I won', tone: 'text-teal-300', badge: 'border-teal-300/40 bg-teal-400/10 shadow-teal-400/20' }
                                     : { icon: Trophy, title: 'Junk Master', tone: 'text-lime-300', badge: 'border-lime-300/40 bg-lime-400/10 shadow-lime-400/20' };
-                    const Icon = presentation.icon;
+
                     const awardDescription = leadAward.kind === 'fastest'
                       ? t({ it: 'Le vittorie più rapide tra i mazzi tracciati.', en: 'Fastest wins among tracked decks.' })
                       : leadAward.kind === 'group_slugger'
@@ -95,7 +97,7 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                           <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
                             <span className={`relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border shadow-lg ${presentation.badge}`}>
                               <Trophy aria-hidden="true" className="absolute -right-1 -top-1 h-5 w-5 text-white/10" />
-                              <Icon className={`relative h-5 w-5 ${presentation.tone}`} />
+                              <BrandIcon name={awardIcon(leadAward.kind)} className={`relative h-5 w-5 ${presentation.tone}`} />
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{presentation.title}</p>

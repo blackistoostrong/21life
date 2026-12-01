@@ -130,7 +130,7 @@ export function useArenaMatchEditor({ userId, groupId, matchAccessKey, canManage
     const selectedKeys = assignments.map((assignment) => assignment.selectedKey).filter((key): key is ParticipantKey => Boolean(key));
     const hasReplacement = assignments.some(({ originalKey, selectedKey }) => originalKey !== selectedKey);
     if (hasReplacement && !canManageGroup) {
-      toast({ title: t({ it: 'Permesso negato', en: 'Permission denied' }), description: t({ it: 'Solo il proprietario dell’arena può sostituire un giocatore.', en: 'Only the arena owner can replace a player.' }), variant: 'destructive' });
+      toast({ title: t({ it: 'Permesso negato', en: 'Permission denied' }), description: t({ it: 'Solo il proprietario del Playgroup può sostituire un giocatore.', en: 'Only the Playgroup owner can replace a player.' }), variant: 'destructive' });
       return;
     }
     if (selectedKeys.length !== assignments.length || new Set(selectedKeys).size !== selectedKeys.length) {
