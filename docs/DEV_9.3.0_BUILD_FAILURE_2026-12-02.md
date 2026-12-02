@@ -25,3 +25,5 @@ Problema aggiuntivo: Nixpacks1.41.0 ha installato Node24.10.0, sotto il minimo24
 - Checklist pre-build aggiornata per controllare contesto reale e toolchain, oltre al checkout completo.
 
 Le prove redatte e la verifica prima/dopo sono in `artifacts/dev26/uiux-deploy-failure/`. Nessuna modifica al backend, alla produzione o agli asset UI in questa correzione. Il nuovo deploy Dev va attestato con ID/SHA/avvio, senza confondere l'accettazione con un build riuscito.
+
+Riavvio accettato: deployment `2vpNNczJnYzcUZFmxJECV`, commit `6e410f5a2ba5e89445f8a6577cbf7fb78efbb0ac`, stato iniziale running, builder Dockerfile. Impostazione autoDeploy originale ripristinata. Nessuna attestazione di completamento del nuovo build.
