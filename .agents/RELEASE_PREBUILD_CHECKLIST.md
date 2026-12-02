@@ -1,5 +1,7 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] APK locale Expo57: il default Gradle MaxMetaspaceSize512m ha esaurito memoria in mergeExtDexRelease (02Dec2026). Verificare RAM libera e impostare esplicitamente heap/metaspace adeguati nel runner locale; riprendere senza clean per riutilizzare i task nativi riusciti. Non confondere daemon disappeared con un errore sorgente senza leggere il log del daemon.
+
 - [ ] Prima dei guard merge salvare stato/draft/head/mergeable effettivi e ref branch indipendente; il solo base.sha del PR non prova il ref corrente. Se il guard fallisce, riportare il predicato e fare readback prima di ogni retry: nessuna PUT da stato presunto.
 
 
