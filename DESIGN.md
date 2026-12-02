@@ -168,7 +168,9 @@ Use the shared panel surface and clear borders to group related work. The dashbo
 
 All five native Playgroup section tabs remain visible: normally equal-width items in one fixed row, switching to two rows below 360 units or when font scale exceeds 1.1. They never scroll horizontally and keep their full labels without automatic font shrinking. This native policy supersedes the earlier scrolling-tab guidance; the web tab strip retains its own behavior.
 
-The native command panel keeps a compact Playgroup name/season header. Its season label is accessibility text only; visible season title and dates sit together in a compact text group without an eyebrow or a permanent “Play live” explanation. The notifications screen gives its title a full-width row and places its wrapping actions below it.
+The native command panel keeps a compact Playgroup name/season header. Its season label is accessibility text only; visible season title and dates sit together in a compact text group without an eyebrow or a permanent “Play live” explanation. Its secondary Record result action uses the small text variant for a single-line default-phone label while retaining the panel's minimum target height. Back actions retain a 48-unit target.
+
+The notifications screen gives its title a full-width row and places its wrapping actions below it. Notification cards use full borders rather than a decorative side stripe; known legacy product titles normalize to Playgroup without rewriting user-authored names or bodies. Compact deck cards likewise omit the decorative left accent. Ranking numerals use dark on-primary text over their lime or bronze badge surfaces.
 
 Web's language switcher sits in an ordinary document-flow footer with safe-area padding; it is not a floating overlay. `AppLocalizer` omits it on the login screen and `/table/:id/play`, preserving the fullscreen live table surface.
 
@@ -180,7 +182,7 @@ Both tools menus expose **Assign damage**, providing an explicit alternative to 
 
 Optional initial guidance remains available in its initial flow and can be dismissed. The PM removed persistent and reopenable Help buttons; do not restore them as a general navigation pattern or in live tools. Existing Playgroup guide preferences remain scoped by account, group and mode. Creator and invitee copy differ. Keep registered invitations ahead of guests while leaving guest access visible. Guidance belongs near the current task, not in an obligatory introductory carousel.
 
-Ranking calculation details use a small question-mark control rather than permanent explanatory paragraphs. Native taps toggle an inline disclosure; web supports mouse hover or click, keyboard activation, Escape and blur dismissal. This specific calculation disclosure is distinct from the removed general Help navigation.
+Ranking calculations and award methodology use the existing small question-mark control rather than permanent explanatory paragraphs. Native taps toggle an inline disclosure; web supports mouse hover or click, keyboard activation, Escape and blur dismissal. This specific calculation disclosure is distinct from the removed general Help navigation.
 
 Hide completed history-load counters after a successful, fully verified load. Keep loading, error, partial, cached or unverified status and recovery actions visible when applicable; simplifying the resting screen must not conceal incomplete or unreliable data.
 

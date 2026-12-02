@@ -8,30 +8,33 @@ import { useLanguage } from '@/contexts/language-context';
 import { colors, radii } from '@/constants/theme';
 import { apiGet } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
+import { scopedRealtimeTopic } from '@/lib/scoped-realtime-topic';
 
 type Item = { id: string; read_at: string | null };
 
 export function NotificationInboxButton() {
   const { user } = useAuth();
+  const userId = user?.id;
   const { copy, language } = useLanguage();
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const unread = useMemo(() => items.filter((item) => !item.read_at).length, [items]);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     const result = await apiGet<{ notifications: Item[] }>('/api/notifications');
     if (result.status === 200 && result.data) setItems(result.data.notifications ?? []);
-  }, [user]);
+  }, [userId]);
 
   useFocusEffect(useCallback(() => {
     void load();
-    if (!user) return undefined;
-    const channel = supabase.channel(`home-notifications:${user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_notifications', filter: `user_id=eq.${user.id}` }, () => void load())
+    if (!userId) return undefined;
+    let active = true;
+    const channel = supabase.channel(scopedRealtimeTopic('home-notifications', userId))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_notifications', filter: `user_id=eq.${userId}` }, () => { if (active) void load(); })
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
-  }, [load, user]));
+    return () => { active = false; void supabase.removeChannel(channel); };
+  }, [load, userId]));
 
   return (
     <Pressable

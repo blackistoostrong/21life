@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T09:13:04.4834189Z",
+  "generatedAt": "2026-12-02T15:21:31.1918727Z",
   "title": "Design System: 21Life",
   "extensions": {
     "colorMeta": {
@@ -356,7 +356,7 @@
       "Do retain the 200-unit native tablet rail width and minimum width, safe-area padding, 48-unit navigation targets and grid calculations based on width remaining after the rail.",
       "Do keep all five native Playgroup tabs visible in one equal-width fixed row, or two rows below width 360 or above font scale 1.1; never scroll them horizontally. Keep the native name/season header compact and the season label accessibility-only.",
       "Do keep the web language switcher in document flow and omit it on login and the fullscreen live table route.",
-      "Do use the shared people geometry for Playgroup, a full-width notifications title with actions below, and a question-mark disclosure for ranking calculations: inline on native, mouse hover or click with keyboard and Escape on web."
+      "Do use the shared people geometry for Playgroup, a full-width notifications title with actions below, and a question-mark disclosure for ranking calculations and award methodology: inline on native, mouse hover or click with keyboard and Escape on web."
     ],
     "donts": [
       "Don't claim remote persistence from a local recap or pending journal state.",
@@ -364,7 +364,7 @@
       "Don't treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.",
       "Don't restore an opaque black plate behind UI logos. Use public/brand/sigillo-transparent.png and its derived UI assets; public/logo-def.png, expo/assets/brand-master.png and OS launcher assets retain their existing immutable master policy.",
       "Don't claim that the generated transparent display derivative is byte-identical to the opaque source foreground; provenance records both hashes and the exact embedded prompt, and metadata embedding preserves the generated RGBA pixels.",
-      "Don't restore persistent or reopenable Help buttons, including in live tools. Optional initial guidance and its dismissal remain; ranking calculation disclosure is a distinct, specific control.",
+      "Don't restore persistent or reopenable Help buttons, including in live tools. Optional initial guidance and its dismissal remain; ranking and award calculation disclosure is a distinct, specific control.",
       "Don't show completed history-load counters after a successful fully verified load, or hide loading, error, partial, cached or unverified status and recovery when applicable."
     ]
   }

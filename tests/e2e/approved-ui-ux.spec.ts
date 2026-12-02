@@ -1,10 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { fixtureLogin } from './fixture-login';
+import { arenaReportFixture } from '../fixtures/arena-analytics';
 
 test.beforeEach(() => test.skip(!process.env.E2E_GROUP_ID, 'Requires disposable Dev fixtures.'));
 
 test('approved UI/UX habitual entry has no persistent help and keeps registered invitations', async ({page}, info) => {
+  // Rich report presentation uses a controlled fixture; authentication and membership remain real Dev fixtures.
+  await page.route('**/rest/v1/rpc/get_arena_analytics_bundle_v2', route => {
+    const args = route.request().postDataJSON();
+    const report = arenaReportFixture();
+    report.groupId = args.p_group_id;
+    report.filters = {since:args.p_since ?? null,until:args.p_until ?? null,bracket:args.p_bracket ?? null};
+    return route.fulfill({status:200,json:report});
+  });
   await fixtureLogin(page);
   await expect(page.getByText('21Life', {exact:true}).first()).toBeVisible();
   await expect(page.getByRole('link', {name:'IMP synthetic playgroup',exact:true})).toBeVisible();

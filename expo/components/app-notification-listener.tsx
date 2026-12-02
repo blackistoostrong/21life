@@ -13,6 +13,7 @@ import { useToast } from "@/contexts/toast-context";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/contexts/language-context";
 import { localizeNotification } from "@/lib/notification-copy";
+import { scopedRealtimeTopic } from '@/lib/scoped-realtime-topic';
 
 let handledNotificationResponseId: string | null = null;
 export function AppNotificationListener() {
@@ -53,18 +54,20 @@ export function AppNotificationListener() {
   }, [language, userId]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
+    let active = true;
     const channel = supabase
-      .channel(`app-notifications:${user.id}`)
+      .channel(scopedRealtimeTopic('app-notifications', userId))
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "app_notifications",
-          filter: `user_id=eq.${user.id}`,
+          filter: `user_id=eq.${userId}`,
         },
         (event) => {
+          if (!active) return;
           const item = event.new as {
             type?: "arena_invite" | "arena_member_joined" | "match_completed";
             title: string;
@@ -80,9 +83,10 @@ export function AppNotificationListener() {
       )
       .subscribe();
     return () => {
+      active = false;
       void supabase.removeChannel(channel);
     };
-  }, [language, showToast, user]);
+  }, [language, showToast, userId]);
 
   useEffect(() => {
     let subscription: ExpoNotifications.EventSubscription | null = null;
