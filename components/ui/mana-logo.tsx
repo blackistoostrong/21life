@@ -27,7 +27,7 @@ export function ManaLogo({ size = 'md', className, showText = false, layout = 'h
     <div className={cn('flex items-center', isStacked ? 'flex-col gap-3 text-center' : s.gap, className)}>
       <div className={cn('relative flex-shrink-0', isStacked ? s.stackedImg : s.img)}>
         <Image
-          src="/logo-transparent.png"
+          src="/brand/sigillo-transparent.png"
           alt={showText ? '' : primaryText}
           fill
           className="object-contain"
@@ -71,7 +71,7 @@ export function PhyrexianSymbol({ size = 'md', className }: Omit<ManaLogoProps, 
   return (
     <div className={cn('relative flex-shrink-0', sizes[size], className)}>
       <Image
-        src="/logo-transparent.png"
+        src="/brand/sigillo-transparent.png"
         alt="21Life"
         fill
         className="object-contain"

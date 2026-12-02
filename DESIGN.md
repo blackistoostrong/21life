@@ -104,7 +104,7 @@ Key characteristics:
 - Pale lime actions with dark labels.
 - Opaque surfaces separated by visible borders.
 - Inter interface text; Marcellus only for the 21Life brand wordmark.
-- Exact approved Sigillo artwork, without recoloring or background removal.
+- Approved Sigillo identity with a transparent display derivative and immutable opaque masters.
 
 ## Colors
 
@@ -150,7 +150,7 @@ Web identity panels are opaque, border-defined and shadow-free in the final glob
 
 ## Shapes
 
-Web buttons, inputs and panels have separate gently rounded corners, as recorded in frontmatter. Native uses its own sm through xl radius scale; the common button uses lg and the input shell uses md. Pills remain for compact filter/status shapes. Keep borders visible against their neighboring surface and retain the square Sigillo artwork with its complete dark ground.
+Web buttons, inputs and panels have separate gently rounded corners, as recorded in frontmatter. Native uses its own sm through xl radius scale; the common button uses lg and the input shell uses md. Pills remain for compact filter/status shapes. Keep borders visible against their neighboring surface. Display the Sigillo with its approved transparent exterior and breathing gaps; the dark die faces remain part of the mark, not a square background plate.
 
 ## Components
 
@@ -180,13 +180,17 @@ Guidance is optional and reopenable. Existing guide preferences are scoped by ac
 
 ### Sigillo and icons
 
-Canonical artwork is `public/logo-def.png`; source, SHA-256, font licenses and derivative policy are recorded in `public/brand/asset-provenance.json`. Keep the full opaque approved square. Derivatives resize or add transparent padding outside that square; never cut out, tint, glow or redraw it. The Android adaptive foreground uses 64% full-square scale, chosen from measured visible-art bounds to keep the seal inside the safe circle. This is not permission to crop or erase the dark pixels.
+The PM explicitly approved transparent display artwork, superseding the earlier requirement to retain the dark square in UI logos. The canonical display derivative is `public/brand/sigillo-transparent.png`, used directly by the web logo component; `public/logo-transparent.png` and native UI/splash derivatives use the same transparent source. Keep its native alpha, transparent exterior and breathing gaps, with the dark die faces retained. Do not restore an opaque black plate behind the UI logo.
+
+`public/logo-def.png` and `expo/assets/brand-master.png` remain immutable opaque masters. OS launcher assets remain on the existing master-based pipeline; the Android adaptive foreground still uses 64% full-square scale and its measured safe-circle bounds. Approval of a transparent display derivative does not authorize replacing these masters or changing launcher assets.
+
+Source and derivative hashes, the image generation background-extraction method, validation and font licenses are recorded in `public/brand/asset-provenance.json`. The display PNG embeds the exact generation prompt; deterministic derivatives embed their source and resize/padding method. Metadata embedding preserves the generated RGBA pixels. The transparent derivative preserves the approved identity visually; it is not claimed to be byte-identical to the original opaque foreground. Do not add a custom pixel-removal mask, recoloring, glow or another redesign.
 
 The shared icon registry is `packages/features/brand-icons/icons.ts`, with web SVGs in `public/brand/icons`. Its approved icons use a 24-unit viewbox, 1.75 stroke and rounded ends/joins. Use these for the corresponding brand/domain symbols; existing platform navigation icons remain platform controls. Accessible names belong on the action, not decorative SVG paths.
 
 ## Do's and Don'ts
 
-- **Do** preserve the exact Sigillo and use Marcellus only for the brand wordmark.
+- **Do** use the approved transparent Sigillo for UI display, preserve opaque masters and launcher assets, and use Marcellus only for the brand wordmark.
 - **Do** preserve native and web measurements where their platform conventions differ.
 - **Do** keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.
 - **Do** name the active Playgroup/game in resume actions and distinguish live tracking from recording a finished result.

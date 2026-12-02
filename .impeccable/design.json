@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T17:51:27.0808624Z",
+  "generatedAt": "2026-12-02T08:05:03.0784761Z",
   "title": "Design System: 21Life",
   "extensions": {
     "colorMeta": {
@@ -346,11 +346,11 @@
       "Pale lime actions with dark labels.",
       "Opaque surfaces separated by visible borders.",
       "Inter interface text; Marcellus only for the 21Life brand wordmark.",
-      "Exact approved Sigillo artwork, without recoloring or background removal."
+      "Approved Sigillo identity with a transparent display derivative and immutable opaque masters."
     ],
     "rules": [],
     "dos": [
-      "Do preserve the exact Sigillo and use Marcellus only for the brand wordmark.",
+      "Do use the approved transparent Sigillo for UI display, preserve opaque masters and launcher assets, and use Marcellus only for the brand wordmark.",
       "Do preserve native and web measurements where their platform conventions differ.",
       "Do keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.",
       "Do retain the 200-unit native tablet rail width and minimum width, safe-area padding, 48-unit navigation targets and grid calculations based on width remaining after the rail.",
@@ -360,7 +360,9 @@
     "donts": [
       "Don't claim remote persistence from a local recap or pending journal state.",
       "Don't confuse leaving a game screen with pausing its clock, discarding it or saving its final result.",
-      "Don't treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence."
+      "Don't treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.",
+      "Don't restore an opaque black plate behind UI logos. Use public/brand/sigillo-transparent.png and its derived UI assets; public/logo-def.png, expo/assets/brand-master.png and OS launcher assets retain their existing immutable master policy.",
+      "Don't claim that the generated transparent display derivative is byte-identical to the opaque source foreground; provenance records both hashes and the exact embedded prompt, and metadata embedding preserves the generated RGBA pixels."
     ]
   }
 }

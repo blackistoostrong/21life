@@ -6,6 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 // Canonical approved master ships with the app; generation must also work in CI
 // where the exploratory artifacts directory is intentionally absent.
 export const source = path.join(root, 'public/logo-def.png');
+// image_gen background-extraction sibling; original approved master is immutable.
+export const cutoutSource = path.join(root, 'public/brand/sigillo-transparent.png');
 export const assetsDir = path.join(root, 'expo/assets');
 export const publicDir = path.join(root, 'public');
 export const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
@@ -38,10 +40,10 @@ export async function adaptiveScale() {
   return Math.floor(maximum * 100) / 100;
 }
 
-// Add transparency outside the whole square, never infer it from dark pixels.
-export async function paddedSeal(size, scale) {
+// Preserve supplied native alpha. No chroma-keying, thresholding or custom matte.
+export async function paddedSeal(size, scale, input = source) {
   const side = Math.round(size * scale);
-  const seal = await sharp(source).resize(side, side).png().toBuffer();
+  const seal = await sharp(input).resize(side, side).png().toBuffer();
   return sharp({ create: { width: size, height: size, channels: 4, background: transparent } })
     .composite([{ input: seal, gravity: 'center' }]).png();
 }

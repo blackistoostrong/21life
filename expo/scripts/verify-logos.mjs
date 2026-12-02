@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { source, publicDir, paddedSeal, adaptiveScale, artworkRadius, androidSafeDiameter, androidSafetyMargin } from './seal-assets.mjs';
+import { source, cutoutSource, publicDir, paddedSeal, adaptiveScale, artworkRadius, androidSafeDiameter, androidSafetyMargin } from './seal-assets.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsDir = path.join(scriptDir, '..', 'assets');
@@ -19,6 +19,18 @@ const assets = {
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+function embeddedProvenance(file) {
+  const png = fs.readFileSync(file);
+  for (let offset = 8; offset < png.length;) {
+    const length = png.readUInt32BE(offset);
+    const type = png.toString('ascii', offset + 4, offset + 8);
+    const value = png.toString('latin1', offset + 8, offset + 8 + length);
+    if (type === 'tEXt' && value.startsWith('impeccable:prompt\0')) return value.slice(18);
+    offset += length + 12;
+  }
+  return '';
 }
 
 async function transparentRatio(filePath) {
@@ -60,13 +72,35 @@ for (const file of [path.join(assetsDir, 'brand-master.png'), path.join(publicDi
 const provenance = JSON.parse(fs.readFileSync(path.join(publicDir, 'brand/asset-provenance.json'), 'utf8'));
 assert(createHash('sha256').update(fs.readFileSync(source)).digest('hex') === provenance.approvedSeal.sha256,
   'Canonical source changed from the approved raster');
+assert(createHash('sha256').update(fs.readFileSync(cutoutSource)).digest('hex') === provenance.transparentSeal.sha256,
+  'Transparent derived source changed');
+const cutout = await sharp(cutoutSource).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const generation = JSON.parse(fs.readFileSync(path.join(publicDir, 'brand/sigillo-transparent-generation.json'), 'utf8'));
+assert(embeddedProvenance(cutoutSource) === generation.prompt, 'Cutout generation prompt metadata missing or changed');
+assert(createHash('sha256').update(cutout.data).digest('hex') === provenance.transparentSeal.rgbaSha256,
+  'Metadata embedding changed cutout RGBA');
+assert(cutout.info.width === 1254 && cutout.info.height === 1254, 'Cutout framing changed');
+const alphaAt = (x, y) => cutout.data[(y * cutout.info.width + x) * 4 + 3];
+// These samples distinguish a true cutout from an opaque plate on padded alpha:
+// exterior and internal breathing gap transparent; die faces stay near opaque.
+for (const [x, y] of [[100, 100], [250, 627], [1030, 500]]) {
+  assert(alphaAt(x, y) < 16, `Cutout background at ${x},${y} is not transparent`);
+}
+for (const [x, y] of [[627, 627], [500, 800], [650, 880]]) {
+  assert(alphaAt(x, y) >= 245, `Dark green die face at ${x},${y} was erased`);
+}
+assert(await transparentRatio(cutoutSource) > 0.5, 'Cutout background removal missing');
 for (const [file, size, scale] of [
   ['brand-logo-transparent.png', 1254, 0.84], ['logo.png', 1024, 0.84],
   ['splash-icon.png', 512, 0.84], ['adaptive-icon.png', 1024, await adaptiveScale()],
 ]) {
   const actual = await sharp(path.join(assetsDir, file)).raw().toBuffer();
-  const expected = await (await paddedSeal(size, scale)).raw().toBuffer();
+  const expected = await (await paddedSeal(size, scale, file === 'adaptive-icon.png' ? source : cutoutSource)).raw().toBuffer();
   assert(actual.equals(expected), `${file}: artwork differs from approved full-color source`);
+  if (file !== 'adaptive-icon.png') {
+    assert(embeddedProvenance(path.join(assetsDir, file)).startsWith('Origin: public/brand/sigillo-transparent.png;'),
+      `${file}: derivative origin metadata missing`);
+  }
 }
 const adaptiveRadius = await artworkRadius(path.join(assetsDir, 'adaptive-icon.png'));
 assert(adaptiveRadius < androidSafeDiameter / 2 - androidSafetyMargin,
@@ -95,4 +129,4 @@ for (const [file, size] of [['favicon-32.png', 32], ['icon-192.png', 192], ['ico
   const expected = await sharp(path.join(assetsDir, 'icon.png')).resize(size, size).raw().toBuffer();
   assert(actual.equals(expected), `${file}: web icon differs from launcher artwork`);
 }
-console.log('Approved source bytes, full-color derivatives, Android safe circle and web ICO/PNG checks passed.');
+console.log('Approved master, genuine-alpha cutout, opaque die faces, derivatives, Android safe circle and web ICO/PNG checks passed.');

@@ -123,6 +123,7 @@ try {
       resolve('node_modules/@playwright/test/cli.js'), 'test',
       'tests/e2e/public-ui.spec.ts',
       'tests/e2e/approved-ui-ux.spec.ts',
+      'tests/e2e/profile-ux-refinements.spec.ts',
       'tests/e2e/responsive-layout.spec.ts',
       'tests/e2e/live-game-complete-flow.spec.ts',
       'tests/e2e/staging-archive.spec.ts',

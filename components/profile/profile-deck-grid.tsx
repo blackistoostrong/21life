@@ -1,5 +1,5 @@
 'use client';
-import { ChevronRight, Image as ImageIcon, Link2, RefreshCw, Star, Trash2 } from 'lucide-react';
+import { ChevronRight, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MotionItem, MotionList } from '@/components/ui/motion';
@@ -12,7 +12,7 @@ import { DeckExternalLinkChip } from '@/components/deck/deck-external-link-chip'
 import { EdhrecDeckInsights } from '@/components/deck/edhrec-badge';
 import { ManaColorPills } from '@/components/ui/mana-color-pills';
 import { getDeckDisplayColors } from '@/lib/deck-metadata';
-import { isImportedDeckSource } from '@/lib/deck-importers';
+import { ProfileDeckActions } from './profile-deck-actions';
 import { getDeckMastery } from '@/lib/deck-mastery';
 import { getProfileDisplayName } from '@/lib/profile-display';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
@@ -141,15 +141,10 @@ export function ProfileDeckGrid({ filteredDecks, deckPerformance, adminMode, use
                     </Button>
                   ) : null}
                   <Button variant="ghost" size="sm" className="min-h-11 gap-1 px-3 text-white" onClick={() => onDetails(deck)}>{t({it:'Dettagli',en:'Details'})}<ChevronRight className="h-4 w-4" /></Button>
-                  <details className="relative"><summary className="flex min-h-12 cursor-pointer items-center rounded-lg px-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t({it:'Altre azioni',en:'More actions'})}</summary>
-                    <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-background p-2">
-                      {deck.user_id === userId && <Button variant="ghost" disabled={commandsBusy} onClick={() => onArchive(deck)}>{t({it:'Archivia',en:'Archive'})}</Button>}
-                      <Button variant="ghost" disabled={commandsBusy} onClick={() => onLink(deck)}><Link2 className="mr-2 h-4 w-4" />{t({it:'Collega lista',en:'Link list'})}</Button>
-                      {isImportedDeckSource(deck.source_type) && deck.source_url && <Button variant="ghost" disabled={commandsBusy || refreshingDeckIds.includes(deck.id)} onClick={() => onRefresh(deck)}><RefreshCw className="mr-2 h-4 w-4" />{t({it:'Aggiorna da sorgente',en:'Refresh source'})}</Button>}
-                      <Button variant="ghost" disabled={commandsBusy} onClick={() => onEditCommander(deck)}><ImageIcon className="mr-2 h-4 w-4" />{t({it:'Modifica comandante',en:'Edit commander'})}</Button>
-                      <Button variant="ghost" disabled={commandsBusy} onClick={() => onDelete(deck.id,deck.name)}><Trash2 className="mr-2 h-4 w-4 text-destructive" />{t({it:'Elimina',en:'Delete'})}</Button>
-                    </div>
-                  </details>
+                  <ProfileDeckActions deck={deck} isOwner={deck.user_id === userId} busy={commandsBusy}
+                    refreshing={refreshingDeckIds.includes(deck.id)} onArchive={() => onArchive(deck)}
+                    onLink={() => onLink(deck)} onRefresh={() => onRefresh(deck)}
+                    onEditCommander={() => onEditCommander(deck)} onDelete={() => onDelete(deck.id, deck.name)} />
                 </div>
               </div>
             </CardContent>
