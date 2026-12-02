@@ -89,7 +89,7 @@ export default function NotificationsScreen() {
           const localized = localizeNotification(item, language);
           const accent = item.type === 'season_completed' ? '#d946ef' : item.type === 'match_completed' ? '#f59e0b' : item.type === 'arena_invite' ? '#8b5cf6' : '#38bdf8';
           return (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} key={item.id} onPress={() => void openItem(item)} style={[styles.item, !item.read_at && styles.unread, { borderLeftColor: accent }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} key={item.id} onPress={() => void openItem(item)} style={[styles.item, !item.read_at && styles.unread]}>
               <View style={styles.itemTop}><Ionicons name={item.type === 'season_completed' ? 'trophy-outline' : item.type === 'match_completed' ? 'flag-outline' : item.type === 'arena_invite' ? 'mail-open-outline' : 'people-outline'} size={23} color={accent} /><Text style={styles.itemTitle}>{localized.title}</Text>{!item.read_at ? <View style={styles.unreadDot} /> : null}</View>
               <Text style={styles.itemBody}>{localized.body}</Text>
               <Text style={styles.time}>{new Date(item.created_at).toLocaleTimeString(language === 'it' ? 'it-IT' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</Text>
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   title: { color: colors.foreground, fontSize: 28, fontWeight: '800' },
   list: { gap: spacing.sm },
   empty: { color: colors.muted, textAlign: 'center', padding: spacing.xl },
-  item: { borderRadius: radii.lg, borderWidth: 1, borderLeftWidth: 4, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: spacing.md },
+  item: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: spacing.md },
   unread: { borderColor: colors.primary, backgroundColor: colors.selectionTint },
   itemTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { fontSize: 18, fontWeight: '800' },

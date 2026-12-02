@@ -41,6 +41,7 @@ export function ArenaCommandPanel({
           />
           <Button
             label={labels.recordBattle}
+            size="sm"
             variant="outline"
             icon="create-outline"
             onPress={onRecordBattle}

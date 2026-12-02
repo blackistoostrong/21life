@@ -87,7 +87,6 @@ export function TableAwardsTab({ awards, labels }: Props) {
             <BrandIcon name={awardIcon(leadAward.kind)} size={17} color={visual.color} />
           </View>
           <View style={styles.groupTitleBlock}>
-            <Text style={styles.groupEyebrow}>Top {group.length}/3</Text>
             <Text style={[styles.groupTitle, { color: visual.color }]}>{title}</Text>
           </View>
         </View>

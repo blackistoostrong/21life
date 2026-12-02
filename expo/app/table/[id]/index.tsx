@@ -1364,6 +1364,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backRow: {
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
