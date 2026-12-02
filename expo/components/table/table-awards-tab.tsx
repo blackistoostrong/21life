@@ -5,6 +5,8 @@ import { awardIcon } from '../../../packages/features/brand-icons/icons';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
+import { CalculationInfo } from '@/components/ui/calculation-info';
+import { useLanguage } from '@/contexts/language-context';
 import { colors, spacing } from '@/constants/theme';
 import { formatGameDuration } from '@/lib/live-game-duration';
 import type { ArenaAward } from '@/lib/arena-awards';
@@ -48,6 +50,7 @@ function getAwardVisual(kind: ArenaAward['kind']) {
 const podiumColors = ['#f4c95d', '#c5ced8', '#c8874a'] as const;
 
 export function TableAwardsTab({ awards, labels }: Props) {
+  const { language } = useLanguage();
   if (!awards.length) {
     return <PhyrexianPanel style={styles.empty}><Ionicons name="ribbon-outline" size={36} color={colors.muted} /><Text style={styles.title}>{labels.emptyTitle}</Text><Text style={styles.body}>{labels.emptyBody}</Text></PhyrexianPanel>;
   }
@@ -59,7 +62,7 @@ export function TableAwardsTab({ awards, labels }: Props) {
   }, new Map<ArenaAward['kind'], ArenaAward[]>()).values());
 
   return <View style={styles.section}>
-    <Text style={styles.hint}>{labels.hint}</Text>
+    <CalculationInfo title={language === 'it' ? 'Award dei mazzi' : 'Deck awards'} paragraphs={[labels.hint]} />
     {awardGroups.map((group) => {
       const leadAward = group[0];
       const visual = getAwardVisual(leadAward.kind);

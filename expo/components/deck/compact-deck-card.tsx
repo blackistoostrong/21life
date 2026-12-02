@@ -52,7 +52,6 @@ export function CompactDeckCard({
         contentPosition="top"
       />
       <View pointerEvents="none" style={styles.scrim} />
-      <View pointerEvents="none" style={[styles.accent, { backgroundColor: borderColor }]} />
 
       <View style={styles.content}>
         {badge != null ? (
@@ -131,13 +130,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: 'rgba(2, 5, 4, 0.72)',
-  },
-  accent: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    width: 3,
   },
   content: {
     minHeight: 94,

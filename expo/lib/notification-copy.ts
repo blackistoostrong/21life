@@ -14,7 +14,7 @@ function notificationTitle(title: string): string {
     "Nuovo membro nell'Arena": 'Nuovo membro nel Playgroup',
     'Arena invitation': 'Playgroup invitation',
   };
-  return legacy[title] ?? title;
+  return Object.hasOwn(legacy, title) ? legacy[title] : title;
 }
 
 export function localizeNotification(item: LocalizableNotification, language: NotificationLanguage) {

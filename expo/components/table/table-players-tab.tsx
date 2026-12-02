@@ -45,7 +45,7 @@ function getRankPresentation(rank: number) {
     return {
       row: styles.rankRowFirst,
       badge: styles.rankBadgeFirst,
-      badgeText: styles.rankBadgeTextLight,
+      badgeText: styles.rankBadgeTextDark,
     };
   }
   if (rank === 2) {
@@ -59,7 +59,7 @@ function getRankPresentation(rank: number) {
     return {
       row: styles.rankRowThird,
       badge: styles.rankBadgeThird,
-      badgeText: styles.rankBadgeTextLight,
+      badgeText: styles.rankBadgeTextDark,
     };
   }
   return {
@@ -221,11 +221,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
-  rankBadgeTextLight: {
-    color: '#fff',
-  },
   rankBadgeTextDark: {
-    color: '#1e293b',
+    color: colors.primaryForeground,
   },
   playerInfo: {
     flex: 1,
