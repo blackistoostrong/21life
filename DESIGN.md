@@ -166,17 +166,23 @@ Native filter chips keep a compact visual height of 32 units, with 8 units of hi
 
 Use the shared panel surface and clear borders to group related work. The dashboard's simplified Playgroup list preserves a specific resume action for its own active game. Navigation uses native bottom tabs or tablet rail and the existing desktop web shell. Selected items need explicit accessible state, beyond their accent color.
 
-Native Playgroup section tabs scroll horizontally, keep a minimum width of 88 units, and display their full text without automatically shrinking the font. The command panel's season label is accessibility text only: the visible season title, such as “Season 2026”, has no eyebrow, and dates occupy a separate full-width row inside the wrapping season layout.
+All five native Playgroup section tabs remain visible: normally equal-width items in one fixed row, switching to two rows below 360 units or when font scale exceeds 1.1. They never scroll horizontally and keep their full labels without automatic font shrinking. This native policy supersedes the earlier scrolling-tab guidance; the web tab strip retains its own behavior.
+
+The native command panel keeps a compact Playgroup name/season header. Its season label is accessibility text only; visible season title and dates sit together in a compact text group without an eyebrow or a permanent “Play live” explanation. The notifications screen gives its title a full-width row and places its wrapping actions below it.
 
 Web's language switcher sits in an ordinary document-flow footer with safe-area padding; it is not a floating overlay. `AppLocalizer` omits it on the login screen and `/table/:id/play`, preserving the fullscreen live table surface.
 
-The live toolbar groups back, status, undo/redo, tools and end actions. Advanced randomizers, landscape controls and help sit in the labeled tools dialog. Keep the primary table readable while preserving access to these actions.
+The live toolbar groups back, status, undo/redo, tools and end actions. Advanced randomizers and landscape controls sit in the labeled tools dialog. There is no persistent or reopenable Help action, including in live tools. Keep the primary table readable while preserving access to its game actions.
 
 Both tools menus expose **Assign damage**, providing an explicit alternative to dragging. Web opens its existing damage editor with source/target selectors. Changing the source to the current target automatically moves the previous source into the target slot, allowing two-player direction reversal without an invalid self-target. Native selects source and target before opening the existing damage confirmation sheet. Preserve the existing confirmation, amount and domain validation rather than adding a second damage model.
 
 ### Contextual guidance
 
-Guidance is optional and reopenable. Existing guide preferences are scoped by account, group and mode; do not replace them with one device-wide dismissal flag. Creator and invitee copy differ. Keep registered invitations ahead of guests while leaving guest access visible. Guidance belongs near the current task, not in an obligatory introductory carousel.
+Optional initial guidance remains available in its initial flow and can be dismissed. The PM removed persistent and reopenable Help buttons; do not restore them as a general navigation pattern or in live tools. Existing Playgroup guide preferences remain scoped by account, group and mode. Creator and invitee copy differ. Keep registered invitations ahead of guests while leaving guest access visible. Guidance belongs near the current task, not in an obligatory introductory carousel.
+
+Ranking calculation details use a small question-mark control rather than permanent explanatory paragraphs. Native taps toggle an inline disclosure; web supports mouse hover or click, keyboard activation, Escape and blur dismissal. This specific calculation disclosure is distinct from the removed general Help navigation.
+
+Hide completed history-load counters after a successful, fully verified load. Keep loading, error, partial, cached or unverified status and recovery actions visible when applicable; simplifying the resting screen must not conceal incomplete or unreliable data.
 
 ### Sigillo and icons
 
@@ -186,7 +192,7 @@ The PM explicitly approved transparent display artwork, superseding the earlier 
 
 Source and derivative hashes, the image generation background-extraction method, validation and font licenses are recorded in `public/brand/asset-provenance.json`. The display PNG embeds the exact generation prompt; deterministic derivatives embed their source and resize/padding method. Metadata embedding preserves the generated RGBA pixels. The transparent derivative preserves the approved identity visually; it is not claimed to be byte-identical to the original opaque foreground. Do not add a custom pixel-removal mask, recoloring, glow or another redesign.
 
-The shared icon registry is `packages/features/brand-icons/icons.ts`, with web SVGs in `public/brand/icons`. Its approved icons use a 24-unit viewbox, 1.75 stroke and rounded ends/joins. Use these for the corresponding brand/domain symbols; existing platform navigation icons remain platform controls. Accessible names belong on the action, not decorative SVG paths.
+The shared icon registry is `packages/features/brand-icons/icons.ts`, with web SVGs in `public/brand/icons`. Its approved icons use a 24-unit viewbox, 1.75 stroke and rounded ends/joins. Playgroup uses the restored people geometry shared with the players symbol. Use these for the corresponding brand/domain symbols; existing platform navigation icons remain platform controls. Accessible names belong on the action, not decorative SVG paths.
 
 ## Do's and Don'ts
 

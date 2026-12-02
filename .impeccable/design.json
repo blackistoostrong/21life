@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T08:05:03.0784761Z",
+  "generatedAt": "2026-12-02T09:13:04.4834189Z",
   "title": "Design System: 21Life",
   "extensions": {
     "colorMeta": {
@@ -296,8 +296,8 @@
     {
       "name": "Web ghost button",
       "kind": "button",
-      "description": "Lower emphasis optional help action.",
-      "html": "<button class=\"ds-ghost\">Aiuto</button>",
+      "description": "Lower emphasis action, illustrated by dismissing optional initial guidance; no persistent or reopenable Help navigation.",
+      "html": "<button class=\"ds-ghost\">Salta</button>",
       "css": ".ds-ghost{font:600 14px 'Inter Variable',Inter,sans-serif;min-height:48px;padding:8px 16px;border:0;border-radius:10px;background:transparent;color:hsl(var(--foreground,135 20% 96.078%));transition:all 200ms}.ds-ghost:hover{background:hsl(var(--accent,133.846 21.311% 11.961%))}.ds-ghost:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-ghost:active{transform:translateY(1px) scale(.985)}"
     },
     {
@@ -354,15 +354,18 @@
       "Do preserve native and web measurements where their platform conventions differ.",
       "Do keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.",
       "Do retain the 200-unit native tablet rail width and minimum width, safe-area padding, 48-unit navigation targets and grid calculations based on width remaining after the rail.",
-      "Do preserve full text in horizontally scrolling native Playgroup tabs with minimum width 88; keep season dates on their own row and the season label accessibility-only.",
-      "Do keep the web language switcher in document flow and omit it on login and the fullscreen live table route."
+      "Do keep all five native Playgroup tabs visible in one equal-width fixed row, or two rows below width 360 or above font scale 1.1; never scroll them horizontally. Keep the native name/season header compact and the season label accessibility-only.",
+      "Do keep the web language switcher in document flow and omit it on login and the fullscreen live table route.",
+      "Do use the shared people geometry for Playgroup, a full-width notifications title with actions below, and a question-mark disclosure for ranking calculations: inline on native, mouse hover or click with keyboard and Escape on web."
     ],
     "donts": [
       "Don't claim remote persistence from a local recap or pending journal state.",
       "Don't confuse leaving a game screen with pausing its clock, discarding it or saving its final result.",
       "Don't treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.",
       "Don't restore an opaque black plate behind UI logos. Use public/brand/sigillo-transparent.png and its derived UI assets; public/logo-def.png, expo/assets/brand-master.png and OS launcher assets retain their existing immutable master policy.",
-      "Don't claim that the generated transparent display derivative is byte-identical to the opaque source foreground; provenance records both hashes and the exact embedded prompt, and metadata embedding preserves the generated RGBA pixels."
+      "Don't claim that the generated transparent display derivative is byte-identical to the opaque source foreground; provenance records both hashes and the exact embedded prompt, and metadata embedding preserves the generated RGBA pixels.",
+      "Don't restore persistent or reopenable Help buttons, including in live tools. Optional initial guidance and its dismissal remain; ranking calculation disclosure is a distinct, specific control.",
+      "Don't show completed history-load counters after a successful fully verified load, or hide loading, error, partial, cached or unverified status and recovery when applicable."
     ]
   }
 }
