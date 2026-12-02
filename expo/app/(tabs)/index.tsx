@@ -146,7 +146,7 @@ export default function DashboardScreen() {
       >
         <View style={{gap:16}}>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><ManaLogo size="sm" showText /><NotificationInboxButton /></View>
-          <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text><Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text></View>
+          <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text>{groups.length === 0 && <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>}</View>
           <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
         </View>
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}

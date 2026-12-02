@@ -4,7 +4,7 @@ import { fixtureLogin } from './fixture-login';
 
 test.beforeEach(() => test.skip(!process.env.E2E_GROUP_ID, 'Requires disposable Dev fixtures.'));
 
-test('approved UI/UX habitual entry, contextual help and registered invitations', async ({page}, info) => {
+test('approved UI/UX habitual entry has no persistent help and keeps registered invitations', async ({page}, info) => {
   await fixtureLogin(page);
   await expect(page.getByText('21Life', {exact:true}).first()).toBeVisible();
   await expect(page.getByRole('link', {name:'IMP synthetic playgroup',exact:true})).toBeVisible();
@@ -12,12 +12,9 @@ test('approved UI/UX habitual entry, contextual help and registered invitations'
   await page.getByRole('link', {name:'IMP synthetic playgroup',exact:true}).click();
   await expect(page.getByRole('button', {name:'Play live',exact:true})).toBeVisible();
   await expect(page.getByRole('button', {name:'Record result',exact:true})).toBeVisible();
-  await page.getByRole('button', {name:'Help',exact:true}).click();
-  await expect(page.getByRole('heading', {name:'Prepare your first table'})).toBeVisible();
-  await page.getByRole('button', {name:'Explore on my own',exact:true}).click();
+  await expect(page.getByRole('button', {name:'Help',exact:true})).toHaveCount(0);
   await expect(page.getByRole('heading', {name:'Prepare your first table'})).toHaveCount(0);
-  await page.getByRole('button', {name:'Help',exact:true}).click();
-  await page.getByRole('button', {name:'Invite and manage players',exact:true}).click();
+  await page.getByRole('tab', {name:'Players',exact:true}).click();
   await expect(page.getByRole('tab', {name:'Players',exact:true})).toHaveAttribute('data-state','active');
   await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${info.project.name}-players.png`,fullPage:true});
   const accessibility = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();
@@ -38,8 +35,10 @@ test('approved UI/UX first access offers create and join without a compulsory tu
   await expect(page.getByRole('button', {name:'Join Playgroup',exact:true})).toBeVisible();
   await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${info.project.name}-welcome.png`,fullPage:true});
   await page.getByRole('button', {name:'Explore on my own',exact:true}).click();
-  await page.getByRole('button', {name:'Help',exact:true}).click();
-  await expect(page.getByRole('heading', {name:'Your group, your games'})).toBeVisible();
+  await expect(page.getByRole('button', {name:'Help',exact:true})).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', {name:'Your group, your games'})).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Help',exact:true})).toHaveCount(0);
   await page.getByRole('button', {name:'Join Playgroup',exact:true}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });

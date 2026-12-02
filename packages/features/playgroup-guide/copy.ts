@@ -17,10 +17,10 @@ export function getPlaygroupGuideCopy(language: string, mode: GuideMode) {
     record: it ? 'Registra risultato' : 'Record result',
     steps: mode === 'welcome' ? it ? [
       'Crea un Playgroup per riunire amici, mazzi e risultati.',
-      'Hai un invito? Entra direttamente nel gruppo dei tuoi amici. La guida resta disponibile quando serve.',
+      'Hai un invito? Entra direttamente nel gruppo dei tuoi amici.',
     ] : [
       'Create a Playgroup to bring friends, decks and results together.',
-      'Have an invite? Join your friends directly. Help stays available whenever you need it.',
+      'Have an invite? Join your friends directly.',
     ] : mode === 'group' ? it ? [
       'Invita gli utenti registrati. Gli inviti in attesa sono visibili nella gestione giocatori; per chi non ha un account puoi aggiungere un ospite.',
       'Prepara il tavolo: numero di giocatori, vita iniziale, disposizione, poi giocatori e mazzi. Le configurazioni salvate restano disponibili.',

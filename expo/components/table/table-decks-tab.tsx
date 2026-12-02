@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors } from '@/constants/theme';
 import type { CommanderStats } from '@/lib/arena-deck-stats';
 import {
@@ -60,9 +61,7 @@ export function TableDecksTab({ commanderStats, labels }: TableDecksTabProps) {
       </View>
 
       <View style={styles.rankingHeader}>
-        <Text style={styles.sectionTitle}>{labels.deckRankings}</Text>
-        <Text style={styles.help}>{labels.statisticsMethodHint}</Text>
-        <Text style={styles.help}>{labels.statisticsSampleHint}</Text>
+        <CalculationInfo title={labels.deckRankings} paragraphs={[labels.statisticsMethodHint, labels.statisticsSampleHint]} />
         {provisionalCount > 0 ? (
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>{showProvisional ? labels.hideProvisionalDecks : labels.showProvisionalDecks}</Text>

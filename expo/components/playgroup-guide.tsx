@@ -22,7 +22,7 @@ export function PlaygroupGuide({ accountId, groupId = '', mode, initiallyOpen = 
     return () => { active = false; };
   }, [key, initiallyOpen]);
   const dismiss = () => { setOpen(false); void AsyncStorage.setItem(key, 'dismissed').catch(() => undefined); };
-  if (!open) return <Button variant="ghost" label={text.help} style={{alignSelf:'flex-start'}} onPress={() => setOpen(true)} />;
+  if (!open) return null;
   return <View style={styles.guide}>
     <Text accessibilityRole="header" style={styles.title}>{text.title}</Text>
     {text.steps.map(step => <Text key={step} style={styles.body}>{step}</Text>)}

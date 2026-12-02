@@ -19,7 +19,6 @@ import {
   Dices,
   Flag,
   Heart,
-  CircleHelp,
   Loader2,
   Maximize2,
   Minus,
@@ -496,7 +495,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
           <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', centerToolbarBand.axis === 'vertical' && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onRetry={() => void flush()} />{duration}</div>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={undoLastMutation} disabled={!undoDepth} title="Undo"><RotateCcw /></Button>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={redoLastMutation} disabled={!redoDepth} title="Redo"><Redo2 /></Button>
-          <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti e Aiuto',en:'Tools and Help'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>
+          <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti',en:'Tools'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>
           <Button data-testid="live-end" variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={openEnd} title="End game"><Flag /></Button>
 
         </div>
@@ -521,7 +520,6 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
         <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>
         <Button variant="outline" aria-pressed={randomOpponentMode} onClick={() => {setToolsOpen(false);setRandomOpponentMode(value=>!value);}}><UserRound className="mr-2 h-5 w-5" />{copy({it:'Avversario casuale',en:'Random opponent'})}</Button>
         <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerLandscape();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista orizzontale',en:'Landscape view'})}{fullscreen ? ' ✓' : ''}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);setLiveOnboardingOpen(true);}}><CircleHelp className="mr-2 h-5 w-5" />{copy({it:'Aiuto',en:'Help'})}</Button>
       </div></ModalCard></ModalOverlay>}
       {damageDraft && (() => {
         const source = record.state.players.find((player) => player.participantKey === damageDraft.sourceKey);

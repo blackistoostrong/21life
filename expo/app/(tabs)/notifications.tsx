@@ -75,8 +75,10 @@ export default function NotificationsScreen() {
     <Screen>
       <View style={styles.header}>
         <Text style={styles.title}>{copy('notifications')}</Text>
+        <View style={styles.headerActions}>
         <Button label={copy('markAllRead')} disabled={readBusy || !items.some((item) => !item.read_at)} onPress={() => void markAllRead()} variant="outline" size="sm" icon="checkmark-done" />
         <Button label={language === 'it' ? 'Aggiorna' : 'Refresh'} disabled={refreshing} icon="refresh-outline" variant="ghost" size="sm" onPress={() => void load()} />
+        </View>
       </View>
 
       <View style={styles.list}>
@@ -101,8 +103,9 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   day: { color: colors.muted, fontSize: 13, fontWeight: '700', marginTop: 12 },
-  header: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
-  title: { flex: 1, color: colors.foreground, fontSize: 28, fontWeight: '800' },
+  header: { gap: spacing.md, marginBottom: spacing.lg },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  title: { color: colors.foreground, fontSize: 28, fontWeight: '800' },
   list: { gap: spacing.sm },
   empty: { color: colors.muted, textAlign: 'center', padding: spacing.xl },
   item: { borderRadius: radii.lg, borderWidth: 1, borderLeftWidth: 4, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: spacing.md },

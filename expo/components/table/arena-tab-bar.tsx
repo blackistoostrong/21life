@@ -1,5 +1,5 @@
 import { Text } from '@/components/ui/text';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { BrandIcon } from '@/components/ui/brand-icon';
 import type { BrandIconName } from '../../../packages/features/brand-icons/icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
@@ -23,15 +23,18 @@ const TAB_ICONS: Record<ArenaTab, BrandIconName> = {
 };
 
 export function ArenaTabBar({ activeTab, labels, onChange }: ArenaTabBarProps) {
+  const { width, fontScale } = useWindowDimensions();
+  const wrap = width < 360 || fontScale > 1.1;
   return (
     <PhyrexianPanel variant="inset" padded={false} style={styles.panel}>
-      <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.row}>
+      <View style={[styles.row, wrap && styles.wrappedRow]}>
         {TABS.map((tab) => (
           <Pressable
             key={tab}
-            style={[styles.tab, activeTab === tab && styles.tabActive]}
+            style={[styles.tab, wrap && styles.wrappedTab, activeTab === tab && styles.tabActive]}
             onPress={() => onChange(tab)}
             accessibilityRole="tab"
+            accessibilityLabel={labels[tab]}
             accessibilityState={{ selected: activeTab === tab }}
           >
             <BrandIcon
@@ -46,7 +49,7 @@ export function ArenaTabBar({ activeTab, labels, onChange }: ArenaTabBarProps) {
             </Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
     </PhyrexianPanel>
   );
 }
@@ -60,8 +63,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tab: {
-    minWidth: 88,
-    paddingHorizontal: 12,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 2,
     minHeight: 48,
     borderRadius: 10,
     borderWidth: 1,
@@ -72,6 +76,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceMuted,
   },
+  wrappedRow: { flexWrap: 'wrap' },
+  wrappedTab: { flexBasis: '30%', flexGrow: 1 },
   tabActive: {
     borderColor: colors.primaryLight,
     backgroundColor: colors.primarySurface,

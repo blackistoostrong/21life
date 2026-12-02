@@ -18,7 +18,7 @@ export function PlaygroupGuide({ accountId, groupId = '', mode, initiallyOpen = 
     catch { setOpen(initiallyOpen); }
   }, [key, initiallyOpen, mode]);
   const dismiss = () => { setOpen(false); try { localStorage.setItem(key, 'dismissed'); } catch { /* Optional preference must not block play. */ } };
-  if (!open) return <Button variant="ghost" onClick={() => setOpen(true)} className="mb-3">{text.help}</Button>;
+  if (!open) return null;
   return <section className="web-flow-help" aria-label={text.title}>
     <h2 className="text-xl font-semibold">{text.title}</h2>
     <ol>{text.steps.map(step => <li key={step}>{step}</li>)}</ol>

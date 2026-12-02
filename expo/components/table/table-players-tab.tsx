@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors, radii, spacing } from '@/constants/theme';
 import { getPlayerRank } from '@/lib/arena-stats';
 import type { ArenaProfile, PlayerStats } from '@/lib/types/arena';
@@ -93,9 +94,8 @@ export function TablePlayersTab({
         <View style={styles.leaderboardHeader}>
           <Ionicons name="trophy-outline" size={18} color={colors.primaryMuted} />
           <View style={styles.leaderboardHeaderText}>
-            <Text style={styles.leaderboardTitle}>{labels.playerLeaderboard}</Text>
+            <CalculationInfo title={labels.playerLeaderboard} paragraphs={[labels.statisticsMethodHint]} />
             <Text style={styles.leaderboardHint}>{labels.playerLeaderboardHint}</Text>
-            <Text style={styles.leaderboardHint}>{labels.statisticsMethodHint}</Text>
           </View>
         </View>
 

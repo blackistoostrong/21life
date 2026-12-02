@@ -679,7 +679,7 @@ export function TableArena({
         />
       </Pressable>
 
-      <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti e Aiuto' : 'Tools and Help'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>
+      <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnDanger, toolbarButtonStyle]}
         onPress={onEndGame}
@@ -858,7 +858,6 @@ export function TableArena({
         </View>
       <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Avversario casuale' : 'Random opponent'}</Text></Pressable>
 
-      <Pressable accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Aiuto: comandi del tavolo' : 'Help: table controls'} style={styles.menuTool} onPress={() => {setToolsOpen(false);setLiveOnboardingOpen(true);}}><Ionicons name="help-circle-outline" size={23} color={colors.foreground} /><Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Aiuto' : 'Help'}</Text></Pressable>
 </View></Modal>
       <Modal visible={manualDamageOpen} onClose={() => setManualDamageOpen(false)}><ModalHeader title={language === 'it' ? 'Assegna danno' : 'Assign damage'} onClose={() => setManualDamageOpen(false)} /><View style={{gap:10}}>
         <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'}</Text>
