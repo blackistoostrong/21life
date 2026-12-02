@@ -17,6 +17,18 @@ test('approved UI/UX habitual entry has no persistent help and keeps registered 
   await page.getByRole('tab', {name:'Players',exact:true}).click();
   await expect(page.getByRole('tab', {name:'Players',exact:true})).toHaveAttribute('data-state','active');
   await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${info.project.name}-players.png`,fullPage:true});
+  const calculation = page.getByRole('button', {name:'How this is calculated',exact:true});
+  if (info.project.name === 'mobile') await calculation.tap();
+  else { await calculation.focus(); await page.keyboard.press('Enter'); }
+  await expect(page.getByText('Win rate = wins / games with a winner;', {exact:false})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Win rate = wins / games with a winner;', {exact:false})).toHaveCount(0);
+  if (info.project.name === 'desktop') {
+    await calculation.hover();
+    await expect(page.getByText('Win rate = wins / games with a winner;', {exact:false})).toBeVisible();
+    await page.mouse.move(0,0);
+    await expect(page.getByText('Win rate = wins / games with a winner;', {exact:false})).toHaveCount(0);
+  }
   const accessibility = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();
   expect(accessibility.violations.filter(item=>['critical','serious'].includes(item.impact ?? ''))).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
