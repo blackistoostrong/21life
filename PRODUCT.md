@@ -18,7 +18,7 @@ Commander players organizing games and Playgroups, often sharing a phone or tabl
 
 ## Core Workflows
 
-- Create or join a Playgroup; optional guidance can be skipped and reopened.
+- Create or join a Playgroup; optional initial guidance can be dismissed. Persistent and reopenable Help controls are omitted, as requested by the PM.
 - Invite registered users first, with guests available as an alternative. An account is not required for every participant.
 - Prepare a live game through player count, starting life, layout, then player/deck assignments. Existing presets and recovery behavior remain part of the product.
 - Adjust life and damage with feedback and undo/redo. Tools → Assign damage provides an explicit source/target selection and confirmation alternative to dragging.
