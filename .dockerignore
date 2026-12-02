@@ -14,3 +14,8 @@ coverage
 *.apk
 *.aab
 CLAUDE.md
+
+# Web deployment excludes test harnesses that import native-only sources.
+tests
+# Local QA/build artifacts are not application inputs.
+artifacts
