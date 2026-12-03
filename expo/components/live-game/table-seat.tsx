@@ -363,7 +363,7 @@ export function TableSeat({
               <Text style={[styles.edgeButtonText, isIPad && styles.edgeButtonTextIPad]}>+</Text>
             </HoldPressable>
 
-            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2 }, isShort && styles.lifeReadoutShort]} pointerEvents="none">
+            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2, height: Math.max(0, canvasHeight - 56) }]} pointerEvents="none">
               <View style={styles.playerMetaRow}>
                 <View style={styles.playerNamePill}>
                   <Text style={styles.playerName} numberOfLines={1}>{player.displayName}</Text>
@@ -670,13 +670,11 @@ const styles = StyleSheet.create({
   },
   lifeReadout: {
     position: 'absolute',
-    top: '50%',
+    top: 0,
     left: '50%',
     zIndex: 7,
     width: 180,
-    minHeight: 118,
     marginLeft: -90,
-    marginTop: -64,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -694,11 +692,6 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 3 },
     textShadowRadius: 12,
     includeFontPadding: false,
-  },
-  lifeReadoutShort: {
-    height: 88,
-    minHeight: 88,
-    marginTop: -58,
   },
   recentLifeDelta: {
     position: 'absolute',
