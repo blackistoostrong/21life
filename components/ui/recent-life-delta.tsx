@@ -37,7 +37,7 @@ export function LifeReadout({ life, className, style }: { life: number; classNam
           {feedback.delta > 0 ? '+' : '−'}{Math.abs(feedback.delta)}
         </span>}
       </span>
-      <div key={feedback.key} className={cn(className, motion && 'life-total-pulse')} style={{ ...style, '--life-scale': motion?.scale ?? 1 } as CSSProperties}>{life}</div>
+      <div key={feedback.key} className={cn('rounded-lg bg-black/80 px-1.5', className, motion && 'life-total-pulse')} style={{ ...style, '--life-scale': motion?.scale ?? 1 } as CSSProperties}>{life}</div>
     </>
   );
 }
