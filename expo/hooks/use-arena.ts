@@ -6,10 +6,8 @@ import {
   fetchArenaGuests,
   fetchArenaMemberDecks,
 } from '@/lib/arena-queries';
-import { getParticipantDeckSnapshot } from '@/lib/arena-participants';
 import { calculatePlayerStats } from '@/lib/arena-stats';
 import { refreshMissingImportedDeckImages } from '@/lib/arena-deck-images';
-import { prefetchCommanderNames, prefetchDeckImageUrls } from '@/lib/deck-image-cache';
 import type { CommanderSearchResult } from '@/lib/commander-types';
 import { addDeckToGuest, createGuestWithDeck } from '@/lib/guest-arena';
 import { getSupabaseErrorMessage } from '@/lib/supabase-errors';
@@ -124,26 +122,6 @@ export function useArena(groupId: string | undefined, userId: string | undefined
         guests: guestData,
         decks: loadedDecks,
       });
-
-      const participantDecks = loadedMatches.flatMap((match) =>
-        match.match_participants.map((participant) => getParticipantDeckSnapshot(participant)),
-      );
-
-      void prefetchDeckImageUrls([
-        ...participantDecks.map((deck) => deck?.commander_image),
-        ...loadedDecks.map((deck) => deck.commander_image),
-        ...guestData.flatMap((guest) =>
-          (guest.arena_guest_decks || []).map((deck) => deck.commander_image),
-        ),
-      ], { background: true });
-
-      void prefetchCommanderNames([
-        ...participantDecks.map((deck) => deck?.commander),
-        ...loadedDecks.map((deck) => deck.commander),
-        ...guestData.flatMap((guest) =>
-          (guest.arena_guest_decks || []).map((deck) => deck.commander),
-        ),
-      ], { background: true });
 
       void refreshMissingImportedDeckImages(loadedDecks).then(async () => {
         if(!isCurrent())return;

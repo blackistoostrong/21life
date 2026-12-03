@@ -219,6 +219,7 @@ export function TableSeat({
 
   const isCompact = canvasWidth > 0 && canvasWidth < 280;
   const lifeFontSize = Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
+  const readoutWidth = Math.max(48, Math.min(180, canvasWidth - (isIPad ? 136 : isCompact ? 104 : 124)));
 
   return (
     <AnimatedView
@@ -338,8 +339,8 @@ export function TableSeat({
             </GestureDetector>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.minusButton, isIPad && styles.edgeButtonIPad]}
-              hitSlop={18}
+              style={[styles.edgeButton, styles.minusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad]}
+              hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
               onShort={() => onAdjust(-1)}
               onLong={() => onAdjust(-10)}
               accessibilityRole="button"
@@ -349,8 +350,8 @@ export function TableSeat({
             </HoldPressable>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.plusButton, isIPad && styles.edgeButtonIPad]}
-              hitSlop={18}
+              style={[styles.edgeButton, styles.plusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad]}
+              hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
               onShort={() => onAdjust(1)}
               onLong={() => onAdjust(10)}
               accessibilityRole="button"
@@ -359,7 +360,7 @@ export function TableSeat({
               <Text style={[styles.edgeButtonText, isIPad && styles.edgeButtonTextIPad]}>+</Text>
             </HoldPressable>
 
-            <AnimatedView style={styles.lifeReadout} pointerEvents="none">
+            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2 }]} pointerEvents="none">
               <View style={styles.playerMetaRow}>
                 <View style={styles.playerNamePill}>
                   <Text style={styles.playerName} numberOfLines={1}>{player.displayName}</Text>
@@ -376,6 +377,10 @@ export function TableSeat({
                 ) : null}
               </View>
               <Animated.Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+                accessibilityLabel={`${player.displayName}: ${mainValue}`}
                 style={[
                   lifeStyle,
                   styles.lifeValue,
@@ -602,6 +607,9 @@ const styles = StyleSheet.create({
     height: 84,
     marginTop: -42,
   },
+  edgeButtonCompact: {
+    width: 48,
+  },
   minusButton: {
     left: 0,
   },
@@ -664,6 +672,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lifeValue: {
+    maxWidth: '100%',
+    backgroundColor: 'rgba(4,5,10,0.78)',
+    borderRadius: radii.sm,
+    paddingHorizontal: 6,
     fontFamily: 'Inter_700Bold',
     color: '#ffffff',
     fontWeight: '900',
@@ -723,9 +735,9 @@ const styles = StyleSheet.create({
     top: '50%',
     left: '50%',
     zIndex: 9,
-    width: 44,
-    height: 40,
-    marginLeft: -22,
+    width: 48,
+    height: 48,
+    marginLeft: -24,
     marginTop: 48,
     borderRadius: 20,
     alignItems: 'center',
@@ -746,9 +758,9 @@ const styles = StyleSheet.create({
     top: 8,
     left: 8,
     zIndex: 8,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.34)',
@@ -758,9 +770,9 @@ const styles = StyleSheet.create({
   koButtonIPad: {
     top: 10,
     left: 10,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
   },
   eliminatedOverlay: {
     ...StyleSheet.absoluteFill,
@@ -778,6 +790,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   reviveBtn: {
+    minHeight: 48,
+    minWidth: 48,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.pill,

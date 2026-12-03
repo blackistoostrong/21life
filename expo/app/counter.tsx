@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { TableArena } from '@/components/live-game/table-arena';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { colors, radii, spacing } from '@/constants/theme';
@@ -52,6 +53,7 @@ export default function CounterScreen() {
   const [history, setHistory] = useState<LiveGameState[]>([]);
   const [redo, setRedo] = useState<LiveGameState[]>([]);
   const [highlight, setHighlight] = useState<ParticipantKey | null>(null);
+  const [pendingEliminate, setPendingEliminate] = useState<ParticipantKey | null>(null);
   const [recap, setRecap] = useState<LiveGameState | null>(null);
   const [recapEndedAt, setRecapEndedAt] = useState(0);
   const [searchIndex, setSearchIndex] = useState<number | null>(null);
@@ -277,7 +279,7 @@ export default function CounterScreen() {
           ? { type: 'adjust', sourceKey, targetKey, amount, mode, drain }
           : { type: 'adjust_many', sourceKey, amount, scope: effectiveScope, mode: mode === 'infect' ? 'infect' : 'life', drain });
       }}
-      onEliminate={(key) => mutate({ type: 'eliminate', targetKey: key, eliminatedAt: new Date().toISOString() })}
+      onEliminate={setPendingEliminate}
       onRevive={(key) => mutate({ type: 'revive', targetKey: key, startingLife: format === 'commander' ? 40 : 20 })}
       onPickRandom={(pool) => {
         const choices = pool?.length ? pool : activePlayers.map((player) => player.participantKey);
@@ -287,6 +289,22 @@ export default function CounterScreen() {
       }}
       onAdjustCounter={(key, counter, amount) => mutate({ type: 'adjust_counter', targetKey: key, counter, amount })}
       onSetEmblem={(key, emblem, active) => mutate({ type: 'set_emblem', targetKey: key, emblem, active })}
+    />
+    <ConfirmModal
+      visible={Boolean(pendingEliminate)}
+      title={copy('liveGameConfirmEliminate')}
+      message={`${state.players.find((player) => player.participantKey === pendingEliminate)?.displayName ?? ''}\n${copy('liveGameEliminateHint')}`}
+      icon="skull-outline"
+      tone="danger"
+      onClose={() => setPendingEliminate(null)}
+      actions={[
+        { label: copy('cancel'), variant: 'ghost', onPress: () => setPendingEliminate(null) },
+        { label: copy('liveGameEliminate'), variant: 'destructive', onPress: () => {
+          if (!pendingEliminate) return;
+          mutate({ type: 'eliminate', targetKey: pendingEliminate, eliminatedAt: new Date().toISOString() });
+          setPendingEliminate(null);
+        } },
+      ]}
     />
   </View>;
 }

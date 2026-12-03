@@ -183,8 +183,8 @@ export function useNativeLiveSetup(groupId: string, user: { id: string } | null,
       return deck ? [deck] : [];
     });
     if (selectedDecks.length === 0) return;
-    void prefetchDeckImageUrls(selectedDecks.map((deck) => deck.commander_image), { background: true });
-    void prefetchCommanderNames(selectedDecks.map((deck) => deck.commander), { background: true });
+    void prefetchDeckImageUrls(selectedDecks.map((deck) => deck.commander_image));
+    void prefetchCommanderNames(selectedDecks.filter((deck) => !deck.commander_image?.trim()).map((deck) => deck.commander));
   }, [getDeckOptions, seatSetups]);
   useEffect(() => {
     if (!groupId || !userId || loading || !isCurrent() || setupHydratingRef.current || setupHydratedRef.current === `${userId}:${groupId}`) return;

@@ -17,8 +17,8 @@ export function usePersonalAnalytics(userId: string | undefined) {
         analyticsResult.bestDeck?.commanderImage,
       ], { background: true });
       void prefetchCommanderNames([
-        ...analyticsResult.topDecks.map((deck) => deck.commander),
-        analyticsResult.bestDeck?.commander,
+        ...analyticsResult.topDecks.filter((deck) => !deck.commanderImage?.trim()).map((deck) => deck.commander),
+        analyticsResult.bestDeck?.commanderImage?.trim() ? null : analyticsResult.bestDeck?.commander,
       ], { background: true });
       return analyticsResult;
     },

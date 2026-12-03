@@ -12,12 +12,18 @@ type Props = Omit<PressableProps, 'onPress' | 'onLongPress'> & {
   onLong: () => void;
 };
 
-export function HoldPressable({ onShort, onLong, ...props }: Props) {
+export function HoldPressable({ onShort, onLong, onTouchStart, ...props }: Props) {
   const held = useRef(false);
   return <Pressable
     {...props}
     hitSlop={props.hitSlop ?? DEFAULT_HIT_SLOP}
     delayLongPress={500}
+    onTouchStart={(event) => {
+      // A long press can be cancelled by moving outside before release. It must
+      // not consume the next independent tap.
+      held.current = false;
+      onTouchStart?.(event);
+    }}
     onLongPress={() => {
       held.current = true;
       void hapticLight();
