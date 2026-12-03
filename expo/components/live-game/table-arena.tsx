@@ -628,7 +628,12 @@ export function TableArena({
       >
         <Ionicons name="arrow-back" size={23} color={colors.foreground} />
       </Pressable>
-
+      <ScrollView
+        horizontal={!isVerticalCenterToolbar}
+        style={{ flex: 1, ...(isVerticalCenterToolbar ? { marginVertical: 8 } : { marginHorizontal: 8 }) }}
+        showsHorizontalScrollIndicator showsVerticalScrollIndicator
+        contentContainerStyle={{ flexDirection: isVerticalCenterToolbar ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, gap: 8 }}
+      >
       <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical]}>
         {syncBadgeVisible ? <Pressable
           onPress={onRetrySync}
@@ -680,6 +685,7 @@ export function TableArena({
       </Pressable>
 
       <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>
+      </ScrollView>
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnDanger, toolbarButtonStyle]}
         onPress={onEndGame}
@@ -757,7 +763,7 @@ export function TableArena({
               },
             ]}
           >
-            <ScrollView horizontal={!isVerticalCenterToolbar} showsHorizontalScrollIndicator showsVerticalScrollIndicator contentContainerStyle={{flexDirection: isVerticalCenterToolbar ? 'column' : 'row', alignItems: 'center', gap: 8}}>{toolbarControls}</ScrollView>
+            {toolbarControls}
           </View>
         ) : null}
       </View>
@@ -803,7 +809,7 @@ export function TableArena({
 
       {!hasCenterToolbar ? (
         <View style={[styles.toolbar, { height: toolbarHeight, paddingBottom: Math.max(insets.bottom, 8) }]}>
-          <ScrollView horizontal contentContainerStyle={{flexDirection: 'row', alignItems: 'center', gap: 8}}>{toolbarControls}</ScrollView>
+          {toolbarControls}
         </View>
       ) : null}
 
