@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { KeyboardFormScrollView, type KeyboardFormScrollViewRef } from '@/components/ui/keyboard-form-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
@@ -131,7 +131,7 @@ export function EditMatchModal({
 }: EditMatchModalProps) {
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const formScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const formScrollRef = useRef<KeyboardFormScrollViewRef>(null);
   const availableHeight = windowHeight;
   const modalBodyHeight = Math.min(
     windowHeight * 0.86,
@@ -286,10 +286,8 @@ export function EditMatchModal({
         <Text style={styles.title}>{labels.title}</Text>
         <Text style={styles.hint}>{labels.hint}</Text>
 
-        <KeyboardAwareScrollView
-          mode="layout"
+        <KeyboardFormScrollView
           ref={formScrollRef}
-          bottomOffset={spacing.lg}
           style={styles.body}
           contentContainerStyle={styles.bodyContent}
           keyboardShouldPersistTaps="always"
@@ -458,7 +456,7 @@ export function EditMatchModal({
             }}
           />
 
-        </KeyboardAwareScrollView>
+        </KeyboardFormScrollView>
         <View style={styles.stickyActions}>{actionFooter}</View>
       </View>
     </Modal>
