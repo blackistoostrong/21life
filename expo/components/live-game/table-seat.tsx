@@ -218,7 +218,7 @@ export function TableSeat({
   };
 
   const isCompact = canvasWidth > 0 && canvasWidth < 280;
-  const isShort = canvasHeight > 0 && canvasHeight < 200;
+  const isShort = canvasHeight > 0 && canvasHeight < 170;
   const lifeFontSize = isShort
     ? Math.max(32, Math.min(46, Math.round(canvasHeight * 0.28)))
     : Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
@@ -396,7 +396,7 @@ export function TableSeat({
             </AnimatedView>
 
             <Pressable
-              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad, isShort && styles.damageDetailsButtonShort]}
+              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad, isShort && { top: canvasHeight - 52, marginTop: 0 }]}
               onPress={onOpenDetails}
               disabled={!onOpenDetails}
               accessibilityRole="button"
@@ -766,11 +766,6 @@ const styles = StyleSheet.create({
     marginLeft: -28,
     marginTop: 58,
     borderRadius: 25,
-  },
-  damageDetailsButtonShort: {
-    top: undefined,
-    bottom: 4,
-    marginTop: 0,
   },
   koButton: {
     position: 'absolute',
