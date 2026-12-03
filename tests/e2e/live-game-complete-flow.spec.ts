@@ -42,7 +42,7 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
 
   await fixtureLogin(page);
   await page.getByRole('button', { name: /Open|Apri/ }).first().click();
-  await page.getByRole('button', { name: /Play live|Gioca live/ }).click();
+  await page.getByRole('button', { name: /Play Game|Gioca/ }).click();
   const playerCount = Number(process.env.E2E_PLAYER_COUNT || 2);
   await page.getByRole('button', { name: String(playerCount), exact: true }).click();
   await page.getByRole('button', { name: /Step 4|Passaggio 4/ }).click();
@@ -75,7 +75,7 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   const arenaA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect.soft(arenaA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
   await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${test.info().project.name}-live.png`});
-  await page.getByRole('button',{name:'Tools and Help',exact:true}).click();
+  await page.getByRole('button',{name:'Tools',exact:true}).click();
   await page.getByRole('button',{name:'Assign damage',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Damage source',exact:true})).toBeVisible();
   await expect(page.getByRole('combobox',{name:'Damage target',exact:true})).toBeVisible();

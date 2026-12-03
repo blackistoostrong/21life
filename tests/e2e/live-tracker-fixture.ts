@@ -5,7 +5,7 @@ export async function configureTracker(page:Page){
   const groupId=process.env.E2E_GROUP_ID!;
   await fixtureLogin(page);
   await page.locator(`a[href="/table/${groupId}"]`).first().click();
-  await page.getByRole('button',{name:/Play live|Gioca live/}).click();
+  await page.getByRole('button',{name:/Play Game|Gioca/}).click();
   await page.getByRole('button',{name:'2',exact:true}).click();
   await page.getByRole('button',{name:/Step 4|Passaggio 4/}).click();
   for(let seat=1;seat<=2;seat++){

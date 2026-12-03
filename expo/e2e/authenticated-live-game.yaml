@@ -56,7 +56,7 @@ env:
 - extendedWaitUntil:
     visible: "IMP synthetic playgroup"
     timeout: 20000
-- tapOn: "IMP synthetic playgroup"
+- tapOn: "Open|Apri"
 - runFlow:
     when:
       visible:
@@ -65,7 +65,11 @@ env:
       - tapOn:
           text: "!, Open debugger to view warnings\\."
           point: "93%,50%"
-- tapOn: "Play [Gg]ame|Gioca partita"
+- scrollUntilVisible:
+    element:
+      text: "Play Game|Gioca"
+    direction: DOWN
+- tapOn: "Play Game|Gioca"
 - scrollUntilVisible:
     element:
       text: "(Number of players|Numero di giocatori): 2"
