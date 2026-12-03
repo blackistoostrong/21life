@@ -2,6 +2,7 @@
 <h1 align="center">21Life</h1>
 <p align="center"><strong>Your Commander table. Your playgroup’s story.</strong></p>
 <p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/releases/latest">Download Android</a> · <a href="https://21life.win">Website</a></p>
+<p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.3.0-b9f56a" alt="Android version 9.3.0"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
 
 21Life is a free, open-source companion for Commander nights. Put one phone or tablet in the middle of the table, play a game, and keep the result with your group. Player rankings, deck performance and your local meta grow from the same match history.
 
