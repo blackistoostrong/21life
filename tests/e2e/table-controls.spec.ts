@@ -42,6 +42,14 @@ test('visible table art loads eagerly and life stays legible on a bright image',
   await expect(art).toHaveAttribute('fetchpriority', 'high');
   await expect.poll(() => art.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   const total = page.locator('section').first().locator('.font-black.leading-none');
-  await expect(total).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.8)');
+  const backing = await total.evaluate(node => {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas color verification unavailable');
+    context.fillStyle = getComputedStyle(node).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  });
+  expect(backing).toEqual([0, 0, 0, 204]);
   await page.screenshot({ path: `artifacts/dev26/artwork-table/web-${testInfo.project.name}-bright-table.png` });
 });
