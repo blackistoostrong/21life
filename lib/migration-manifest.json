@@ -534,6 +534,11 @@
       "version": "20261120080129",
       "name": "20261120080129_arena_match_conflict_http_status.sql",
       "checksum": "cfdf413b88d951435af6939fa5106e89ebc2be3efcda0945b0eb0186bec04e46"
+    },
+    {
+      "version": "20261203140000",
+      "name": "20261203140000_recommend_v9_3_0_runtime_update.sql",
+      "checksum": "68d0311ede322611b5f3a144c0c20a0de14e6799dc6514118e1ddff80efaa832"
     }
   ]
 }
