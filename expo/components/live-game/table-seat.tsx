@@ -218,7 +218,10 @@ export function TableSeat({
   };
 
   const isCompact = canvasWidth > 0 && canvasWidth < 280;
-  const lifeFontSize = Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
+  const isShort = canvasHeight > 0 && canvasHeight < 200;
+  const lifeFontSize = isShort
+    ? Math.max(32, Math.min(46, Math.round(canvasHeight * 0.28)))
+    : Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
   const readoutWidth = Math.max(48, Math.min(180, canvasWidth - (isIPad ? 136 : isCompact ? 104 : 124)));
 
   return (
@@ -339,8 +342,8 @@ export function TableSeat({
             </GestureDetector>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.minusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad]}
-              hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
+              style={[styles.edgeButton, styles.minusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad, isShort && styles.edgeButtonShort]}
+              hitSlop={0}
               onShort={() => onAdjust(-1)}
               onLong={() => onAdjust(-10)}
               accessibilityRole="button"
@@ -350,8 +353,8 @@ export function TableSeat({
             </HoldPressable>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.plusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad]}
-              hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
+              style={[styles.edgeButton, styles.plusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad, isShort && styles.edgeButtonShort]}
+              hitSlop={0}
               onShort={() => onAdjust(1)}
               onLong={() => onAdjust(10)}
               accessibilityRole="button"
@@ -360,7 +363,7 @@ export function TableSeat({
               <Text style={[styles.edgeButtonText, isIPad && styles.edgeButtonTextIPad]}>+</Text>
             </HoldPressable>
 
-            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2 }]} pointerEvents="none">
+            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2 }, isShort && styles.lifeReadoutShort]} pointerEvents="none">
               <View style={styles.playerMetaRow}>
                 <View style={styles.playerNamePill}>
                   <Text style={styles.playerName} numberOfLines={1}>{player.displayName}</Text>
@@ -393,7 +396,7 @@ export function TableSeat({
             </AnimatedView>
 
             <Pressable
-              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad]}
+              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad, isShort && styles.damageDetailsButtonShort]}
               onPress={onOpenDetails}
               disabled={!onOpenDetails}
               accessibilityRole="button"
@@ -408,7 +411,9 @@ export function TableSeat({
               accessibilityRole="button"
               accessibilityLabel={`${labels.ko}: ${player.displayName}`}
             >
-              <Ionicons name="skull-outline" size={isIPad ? 20 : 15} color="rgba(254,202,202,0.86)" />
+              <View style={[styles.koGlyph, isIPad && styles.koGlyphIPad]}>
+                <Ionicons name="skull-outline" size={isIPad ? 20 : 15} color="rgba(254,202,202,0.86)" />
+              </View>
             </Pressable>
           </>
         )}
@@ -610,6 +615,10 @@ const styles = StyleSheet.create({
   edgeButtonCompact: {
     width: 48,
   },
+  edgeButtonShort: {
+    height: 48,
+    marginTop: -24,
+  },
   minusButton: {
     left: 0,
   },
@@ -686,6 +695,11 @@ const styles = StyleSheet.create({
     textShadowRadius: 12,
     includeFontPadding: false,
   },
+  lifeReadoutShort: {
+    height: 88,
+    minHeight: 88,
+    marginTop: -58,
+  },
   recentLifeDelta: {
     position: 'absolute',
     bottom: '100%',
@@ -753,26 +767,43 @@ const styles = StyleSheet.create({
     marginTop: 58,
     borderRadius: 25,
   },
+  damageDetailsButtonShort: {
+    top: undefined,
+    bottom: 4,
+    marginTop: 0,
+  },
   koButton: {
     position: 'absolute',
-    top: 8,
-    left: 8,
+    top: 0,
+    left: 0,
     zIndex: 8,
     width: 48,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  koButtonIPad: {
+    top: 6,
+    left: 6,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  koGlyph: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.34)',
     borderWidth: 1,
     borderColor: 'rgba(254,202,202,0.14)',
   },
-  koButtonIPad: {
-    top: 10,
-    left: 10,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  koGlyphIPad: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
   eliminatedOverlay: {
     ...StyleSheet.absoluteFill,
