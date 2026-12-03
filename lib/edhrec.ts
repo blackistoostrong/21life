@@ -28,7 +28,7 @@ function slugifyCommanderName(name: string) {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-|-$/g, '');
 }
 
 function slugifyCommanderNameCompact(name: string) {
@@ -38,7 +38,7 @@ function slugifyCommanderNameCompact(name: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(APOSTROPHE_LIKE, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-|-$/g, '');
 }
 
 export function buildEdhrecSlugFromParts(parts: string[]) {
@@ -207,8 +207,12 @@ export async function fetchEdhrecCommanderStats(commander: string): Promise<Edhr
   if (candidates.length === 0) return null;
 
   for (const slug of candidates) {
+    if (slug.length > 200 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
     try {
-      const response = await fetch(`${EDHREC_JSON_BASE}/${slug}.json`, {
+      const url = new URL(EDHREC_JSON_BASE);
+      url.pathname += `/${encodeURIComponent(slug)}.json`;
+      const response = await fetch(url, {
+        redirect: 'error',
         headers: {
           Accept: 'application/json',
           'User-Agent': '21Life/9.0 (https://app.phyrexianarena.dpdns.org)',

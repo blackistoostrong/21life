@@ -20,6 +20,12 @@ beforeEach(() => stubResponses());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('fetchFromArchidekt commander options', () => {
+  it('rejects malformed or unsafe identifiers before any request', async () => {
+    for (const id of ['../admin', '//127.0.0.1', '1?redirect=http://127.0.0.1', '0', '9007199254740992']) {
+      await expect(fetchDeckFromSource('archidekt', id, {fresh:true})).rejects.toThrow('Invalid Archidekt deck ID');
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it('reports a rejected Archidekt response', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 403 }));
     await expect(fetchDeckFromSource('archidekt', '22733112', { fresh: true }))
@@ -40,6 +46,9 @@ describe('fetchFromArchidekt commander options', () => {
       'Eirdu, Carrier of Dawn', 'Isilu, Carrier of Twilight',
     ]);
     expect(deck.bracket).toBe('2');
+    const calls = vi.mocked(fetch).mock.calls.filter(([input]) => String(input).startsWith('https://archidekt.com/'));
+    expect(calls).toHaveLength(2);
+    for (const [,init] of calls) expect(init?.redirect).toBe('error');
   });
 
   it('assigns distinct images to Eirdu and Isilu transform faces', async () => {
