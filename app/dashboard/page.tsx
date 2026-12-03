@@ -49,6 +49,8 @@ import {
   ServerCog,
 } from 'lucide-react';
 import Link from 'next/link';
+import { PlaygroupGuide } from '@/components/playgroup-guide';
+import { DashboardResume } from '@/components/dashboard-resume';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
 
 interface Group {
@@ -70,6 +72,7 @@ export default function DashboardPage() {
   const { copy: t } = useLanguage();
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
+  const [groupsError, setGroupsError] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -96,9 +99,10 @@ export default function DashboardPage() {
   const fetchGroups = useCallback(async () => {
     if (!user) return;
 
+    setGroupsError(false);
     try {
       if (adminMode) {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('groups')
           .select(`
             *,
@@ -107,16 +111,18 @@ export default function DashboardPage() {
           `)
           .order('created_at', { ascending: false });
 
+        if (error) throw error;
         setGroups(data as unknown as Group[] || []);
         setLoading(false);
         return;
       }
 
-      const { data: memberData } = await supabase
+      const { data: memberData, error: memberError } = await supabase
         .from('group_members')
         .select('group_id')
         .eq('user_id', user!.id);
 
+      if (memberError) throw memberError;
       if (!memberData || memberData.length === 0) {
         setLoading(false);
         return;
@@ -124,7 +130,7 @@ export default function DashboardPage() {
 
       const groupIds = (memberData as { group_id: string }[]).map((m) => m.group_id);
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('groups')
         .select(`
           *,
@@ -134,8 +140,10 @@ export default function DashboardPage() {
         .in('id', groupIds)
         .order('created_at', { ascending: false });
 
+      if (error) throw error;
       setGroups(data as unknown as Group[] || []);
     } catch (error) {
+      setGroupsError(true);
       console.error('Error fetching groups:', error);
     } finally {
       setLoading(false);
@@ -174,7 +182,7 @@ export default function DashboardPage() {
         description: t({ it: 'Condividi il codice invito con il tuo gruppo', en: 'Share the invite code with your playgroup' }),
       });
 
-      fetchGroups();
+      router.push(`/table/${data.id}?guide=1`);
     } catch (error: unknown) {
       console.error('Create group error:', error);
       const message =
@@ -332,7 +340,7 @@ export default function DashboardPage() {
       <main className="web-container mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-4 sm:py-8">
         <PanelWithActions
           variant="strong"
-          className="dashboard-heading mb-6 sm:mb-8"
+          className="dashboard-heading dashboard-masthead mb-6 sm:mb-8"
           actions={(
             <>
               <Button
@@ -348,7 +356,7 @@ export default function DashboardPage() {
               </Button>
               <Button
                 onClick={() => setShowCreateModal(true)}
-                className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                variant="outline" className="flex-1 border-border"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 {t({ it: 'Crea playgroup', en: 'Create Playgroup' })}
@@ -357,27 +365,29 @@ export default function DashboardPage() {
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold text-foreground sm:text-2xl lg:text-3xl">{t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
+            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
             {adminMode && (
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
                 {t({ it: 'Vista amministratore', en: 'Admin view' })}
               </span>
             )}
           </div>
-          <p className="text-muted-foreground">{t({ it: 'Crea o entra in un playgroup per tracciare le partite', en: 'Create or join a playgroup to track your battles' })}</p>
+          {groups.length === 0 && <p className="text-muted-foreground">{t({ it: 'Crea o entra in un playgroup per tracciare le partite', en: 'Create or join a playgroup to track your matches' })}</p>}
         </PanelWithActions>
 
+        {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations onAccepted={() => void fetchGroups()} />
 
+        {groupsError && <div role="alert" className="web-flow-help"><p>{t({it:'Elenco Playgroup non aggiornato. Riprova prima di creare un nuovo gruppo.',en:'Playgroup list is not current. Retry before creating a new group.'})}</p><Button variant="outline" onClick={() => void fetchGroups()}>{t({it:'Riprova',en:'Retry'})}</Button></div>}
         <div className="dashboard-overview">
         <section className="min-w-0" aria-label={t({ it: 'Playgroup', en: 'Playgroups' })}>
-        {groups.length === 0 ? (
+        {groups.length === 0 && !groupsError ? (
           <Card className="bg-card/50 border-border">
             <CardContent className="py-12 text-center">
               <Skull className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessun playgroup', en: 'No playgroups yet' })}</h3>
               <p className="text-muted-foreground mb-4">
-                {t({ it: 'Crea un playgroup per iniziare a tracciare le partite del tuo gruppo', en: 'Create a playgroup to begin tracking battles with your group' })}
+                {t({ it: 'Crea un playgroup per iniziare a tracciare le partite del tuo gruppo', en: 'Create a playgroup to begin tracking matches with your group' })}
               </p>
               <Button
                 onClick={() => setShowCreateModal(true)}
@@ -390,12 +400,12 @@ export default function DashboardPage() {
           </Card>
         ) : (
           <MotionList className="dashboard-groups grid gap-5 lg:grid-cols-2">
-            {groups.map((group) => (
+            {groups.map((group, index) => (
               <MotionItem
                 key={group.id}
               >
                 <Card
-                  className="dashboard-group group relative h-full cursor-pointer overflow-hidden border-border/70 bg-card/70 shadow-xl shadow-black/25 transition-all hover:border-emerald-400/60 hover:bg-card/85 hover:shadow-emerald-950/30"
+                  className={`dashboard-group ${index === 0 ? 'dashboard-group-lead' : ''} group relative h-full cursor-pointer overflow-hidden border-border/70 bg-card/70 transition-colors`}
                   onClick={() => router.push(`/table/${group.id}`)}
                 >
                   <div className="dashboard-group-decoration pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/70 to-transparent" />
@@ -403,14 +413,10 @@ export default function DashboardPage() {
                   <CardHeader className="dashboard-group-header space-y-4 p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-emerald-300/85">
-                          <span>{t({ it: 'Playgroup', en: 'Playgroup' })}</span>
-                          <span className="h-1 w-1 rounded-full bg-emerald-300/70" />
-                          <span>{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</span>
-                        </div>
-                        <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors group-hover:text-emerald-200 sm:text-3xl">
+                        <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors sm:text-3xl">
                           <Link href={`/table/${group.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(event) => event.stopPropagation()}>{group.name}</Link>
                         </CardTitle>
+                        <p className="dashboard-group-members text-sm text-muted-foreground">{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</p>
                       </div>
                       <Button
                         variant="ghost"
@@ -432,6 +438,7 @@ export default function DashboardPage() {
                     )}
                   </CardHeader>
                   <CardContent className="dashboard-group-content space-y-5 px-5 pb-5 sm:px-6 sm:pb-6">
+                    {user && <DashboardResume key={`${user.id}:${group.id}`} accountId={user.id} groupId={group.id} adminMode={adminMode} />}
                     <div className="dashboard-group-details grid grid-cols-3 gap-2 sm:gap-3">
                       <div className="min-w-0 rounded-xl border border-border/70 bg-background/35 p-2.5 sm:p-3">
                         <div className="mb-1 flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">
@@ -464,7 +471,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="dashboard-group-footer flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-sm text-muted-foreground">
-                        {t({ it: 'Apri cronologia, ranking e record battle', en: 'Open history, rankings, and record battle' })}
+                        {t({ it: 'Partite, classifiche e premi', en: 'Matches, rankings and awards' })}
                       </span>
                       <Button
                         type="button"
@@ -490,7 +497,7 @@ export default function DashboardPage() {
           {personalAnalytics ? (
             <dl>
               {[
-                { label: t({ it: 'Partite', en: 'Games' }), value: personalAnalytics.gamesPlayed },
+                { label: t({ it: 'Partite', en: 'Matches' }), value: personalAnalytics.gamesPlayed },
                 { label: t({ it: 'Win rate', en: 'Win rate' }), value: formatWinRate(personalAnalytics) },
                 { label: t({ it: 'Mazzi', en: 'Decks' }), value: personalAnalytics.uniqueDecks },
                 { label: t({ it: 'Vittorie', en: 'Wins' }), value: personalAnalytics.wins },
@@ -614,7 +621,7 @@ export default function DashboardPage() {
                 <div className="dashboard-mobile-metrics grid grid-cols-2 gap-3">
                   <Card className="border-border/70 bg-card/60">
                     <CardContent className="p-4">
-                      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{t({ it: 'Partite', en: 'Games' })}</p>
+                      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{t({ it: 'Partite', en: 'Matches' })}</p>
                       <p className="mt-1 text-2xl font-bold text-foreground">{personalAnalytics.gamesPlayed}</p>
                     </CardContent>
                   </Card>
@@ -821,7 +828,7 @@ export default function DashboardPage() {
                   <Button
                     type="submit"
                     disabled={joining || !joiningCode.trim()}
-                    className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                    variant="outline" className="flex-1 border-border"
                   >
                     {joining ? t({ it: 'Accesso...', en: 'Joining...' }) : t({ it: 'Entra', en: 'Join' })}
                   </Button>
@@ -850,7 +857,7 @@ export default function DashboardPage() {
                   <Input
                     value={newGroupName}
                     onChange={(e) => setNewGroupName(e.target.value)}
-                    placeholder={t({ it: 'Partite del venerdi sera', en: 'Friday Night Battles' })}
+                    placeholder={t({ it: 'Partite del venerdi sera', en: 'Friday Night Matches' })}
                     required
                     className="bg-background/50 border-border text-foreground placeholder:text-muted-foreground"
                   />
@@ -876,7 +883,7 @@ export default function DashboardPage() {
                   <Button
                     type="submit"
                     disabled={creating}
-                    className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                    variant="outline" className="flex-1 border-border"
                   >
                     {creating ? t({ it: 'Creazione...', en: 'Creating...' }) : t({ it: 'Crea', en: 'Create' })}
                   </Button>

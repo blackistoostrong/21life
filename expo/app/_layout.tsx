@@ -73,11 +73,13 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayout() {
-  useFonts({ Cinzel_700Bold });
+  const [fontsLoaded,fontError] = useFonts({ Cinzel_700Bold, Marcellus_400Regular: require('@/assets/fonts/Marcellus-Regular.ttf'), Inter_400Regular: require('@/assets/fonts/Inter-Regular.ttf'), Inter_500Medium: require('@/assets/fonts/Inter-Medium.ttf'), Inter_600SemiBold: require('@/assets/fonts/Inter-SemiBold.ttf'), Inter_700Bold: require('@/assets/fonts/Inter-Bold.ttf') });
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
   }, []);
+
+  if (!fontsLoaded && !fontError) return <View style={styles.authLoadingSurface}><ManaLogo size="lg" centered /></View>;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

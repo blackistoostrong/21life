@@ -1,4 +1,5 @@
-import {StyleSheet, Switch, Text, View} from 'react-native';
+import { Text } from '@/components/ui/text';
+import {StyleSheet, Switch, View} from 'react-native';
 import {Button} from '@/components/ui/button';
 import {Modal} from '@/components/ui/modal';
 import {ModalHeader} from '@/components/ui/modal-header';

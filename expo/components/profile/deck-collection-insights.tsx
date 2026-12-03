@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ManaColorBadge, ManaColorPills } from '@/components/ui/mana-color-pills';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';

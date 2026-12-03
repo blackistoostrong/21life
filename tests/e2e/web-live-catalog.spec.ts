@@ -8,7 +8,7 @@ for(const resource of ['groups','arena_guests'] as const){
   const groupId=process.env.E2E_GROUP_ID!;
   await fixtureLogin(page);
   await page.locator(`a[href="/table/${groupId}"]`).first().click();
-  await expect(page.getByRole('button',{name:/Play Game|Gioca live/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Play Game|Gioca/})).toBeVisible();
   const requests=new Set<Request>();let aborted=0;let release!:()=>void;
   const pending=new Promise<void>(resolve=>{release=resolve;});
   page.on('requestfailed',request=>{if(requests.has(request))aborted++;});
@@ -21,7 +21,7 @@ for(const resource of ['groups','arena_guests'] as const){
    await route.fulfill({status:403,json:{code:'42501',message:'Synthetic denied read'}}).catch(()=>{});
   });
   try{
-   await page.getByRole('button',{name:/Play Game|Gioca live/}).click();
+   await page.getByRole('button',{name:/Play Game|Gioca/}).click();
    await expect(page).toHaveURL(new RegExp(`/table/${groupId}/play$`));
    await expect.poll(()=>requests.size).toBeGreaterThan(0);
    await page.goBack();
@@ -36,7 +36,7 @@ test('web live catalog cancels the old account read on an authenticated transiti
  const groupId=process.env.E2E_GROUP_ID!;
  await fixtureLogin(page);
  await page.locator(`a[href="/table/${groupId}"]`).first().click();
- await expect(page.getByRole('button',{name:/Play Game|Gioca live/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Play Game|Gioca/})).toBeVisible();
  const requests=new Set<Request>();let aborted=0;let release!:()=>void;
  const pending=new Promise<void>(resolve=>{release=resolve;});
  page.on('requestfailed',request=>{if(requests.has(request))aborted++;});
@@ -49,7 +49,7 @@ test('web live catalog cancels the old account read on an authenticated transiti
   await route.fulfill({status:403,json:{message:'Synthetic denied read'}}).catch(()=>{});
  });
  try{
-  await page.getByRole('button',{name:/Play Game|Gioca live/}).click();
+  await page.getByRole('button',{name:/Play Game|Gioca/}).click();
   await expect.poll(()=>requests.size).toBe(1);
   await transitionFixtureSession(page,true);
   await expect.poll(()=>aborted).toBe(1);
@@ -62,15 +62,15 @@ test('web live catalog exposes a failed cold read and allows a successful retry'
  const groupId=process.env.E2E_GROUP_ID!;
  await fixtureLogin(page);
  await page.locator(`a[href="/table/${groupId}"]`).first().click();
- await expect(page.getByRole('button',{name:/Play Game|Gioca live/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Play Game|Gioca/})).toBeVisible();
  let deny=true;
  await page.route('**/rest/v1/arena_guests?*',route=>{
   const query=new URL(route.request().url()).searchParams;
   if(!deny||query.get('group_id')!==`eq.${groupId}`||(query.get('select')??'').includes('last_played_at'))return route.fallback();
   return route.fulfill({status:403,json:{message:'Synthetic denied read'}});
  });
- await page.getByRole('button',{name:/Play Game|Gioca live/}).click();
- await expect(page.getByRole('alert').filter({hasText:/Could not load this arena|Impossibile caricare/})).toBeVisible();
+ await page.getByRole('button',{name:/Play Game|Gioca/}).click();
+ await expect(page.getByRole('alert').filter({hasText:/Could not load this Playgroup|Impossibile caricare/})).toBeVisible();
  await expect(page.getByRole('heading',{name:/Set up the game|Configura la partita/})).toHaveCount(0);
  deny=false;
  await page.getByRole('button',{name:/^Retry$|^Riprova$/}).click();
@@ -95,7 +95,7 @@ test('web live catalog keeps the setup draft without reloading on JWT renewal',a
  const groupId=process.env.E2E_GROUP_ID!;
  await fixtureLogin(page);
  await page.locator(`a[href="/table/${groupId}"]`).first().click();
- await page.getByRole('button',{name:/Play Game|Gioca live/}).click();
+ await page.getByRole('button',{name:/Play Game|Gioca/}).click();
  await expect(page.getByRole('heading',{name:/Set up the game|Configura la partita/})).toBeVisible();
  await page.getByRole('button',{name:/Step 4|Passaggio 4/}).click();
  await expect(page.getByRole('button',{name:/^(Seat|Posto) 1/})).toBeVisible();

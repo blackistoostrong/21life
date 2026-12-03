@@ -5,7 +5,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { AppBackground } from '@/components/ui/app-background';
 import { useAuth } from '@/contexts/auth-context';
 import { colors, spacing } from '@/constants/theme';
@@ -82,7 +82,9 @@ export function Screen({
     </SafeAreaView>
   );
 
-  const wrappedBody = body;
+  const wrappedBody = !scroll && keyboardAvoiding !== false
+    ? <KeyboardAvoidingView behavior="padding" style={styles.keyboardAvoid}>{body}</KeyboardAvoidingView>
+    : body;
 
   if (resolvedBackground === 'solid') {
     return <View style={styles.solid}>{wrappedBody}</View>;

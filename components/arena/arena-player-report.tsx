@@ -1,4 +1,5 @@
 'use client';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { useLanguage } from '@/components/language-provider';
 import type { PlayerStats } from '@/lib/types/arena-player-report';
 import type { ArenaDataStatusProps } from '@/components/arena/arena-data-status';
@@ -58,7 +59,7 @@ export function ArenaPlayerReport({ status, playerStats, playerRanksByIndex, tot
                     <CardContent className="py-8 text-center">
                       <User className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground">
-                        {t({ it: 'Nessuna partita nel periodo selezionato.', en: 'No battles in the selected period.' })}
+                        {t({ it: 'Nessuna partita nel periodo selezionato.', en: 'No matches in the selected period.' })}
                       </p>
                     </CardContent>
                   </Card>
@@ -93,7 +94,7 @@ export function ArenaPlayerReport({ status, playerStats, playerRanksByIndex, tot
                         <span className="text-sm font-medium">{t({ it: 'Partite totali', en: 'Total Games' })}</span>
                       </div>
                       <p className="text-2xl font-bold text-foreground">{totalMatches ?? '—'}</p>
-                      <p className="text-sm text-muted-foreground">{t({ it: 'partite registrate', en: 'battles recorded' })}</p>
+                      <p className="text-sm text-muted-foreground">{t({ it: 'partite registrate', en: 'matches recorded' })}</p>
                     </CardContent>
                   </Card>
                   <Card className="bg-card/50 border-border">
@@ -115,9 +116,9 @@ export function ArenaPlayerReport({ status, playerStats, playerRanksByIndex, tot
                     <CardTitle className="text-foreground flex items-center gap-2">
                       <Medal className="w-5 h-5" />
                       {t({ it: 'Classifica giocatori', en: 'Player Leaderboard' })}
+                    <CalculationInfo paragraphs={[t({ it: 'Win rate = vittorie / partite con un vincitore; le patte sono escluse. Senza partite decisive: —. Considera anche quanti giocatori siedono al tavolo: duelli e tavoli multiplayer hanno contesti diversi.', en: 'Win rate = wins / games with a winner; draws are excluded. No decisive games: —. Consider table size too: duels and multiplayer tables have different contexts.' })]} />
                     </CardTitle>
                     <CardDescription>{t({ it: 'Ordinata per win rate', en: 'Rankings by win rate' })}</CardDescription>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{t({ it: 'Win rate = vittorie / partite con un vincitore; le patte sono escluse. Senza partite decisive: —. Considera anche quanti giocatori siedono al tavolo: duelli e tavoli multiplayer hanno contesti diversi.', en: 'Win rate = wins / games with a winner; draws are excluded. No decisive games: —. Consider table size too: duels and multiplayer tables have different contexts.' })}</p>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">

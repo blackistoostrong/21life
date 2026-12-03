@@ -1,5 +1,11 @@
 # Registro dei merge falliti
 
+## 2026-12-03 — riallineamento main nel candidato9.3
+- Il merge locale origin/main361196ee in b7c93541 ha prodotto24conflitti: versioni9.2.1/9.3, owner live rifattorizzati, manifest/lock, documentazione e golden wizard. Nessun merge remoto/tag/build/deploy dipendente eseguito. Il warning attributi origin/main deriva dai marker temporanei dentro .gitattributes.
+- Readback PR289 OPEN/draftfalse/headb7c93541/MERGEABLE; ref Dev89746b66 e main361196ee invariati. Main ha5commit di storia non antenati del candidato, con fix già evoluti nei nuovi owner Dev: confrontare contenuto e prove, non reintrodurre le implementazioni monolitiche9.2.
+- Recupero locale: risolti i singoli hunk preservando versione9.3, lock verificati, owner cancellabili e test aggiuntivi; conservati196righe del registro storico main. Il confronto dopo risoluzione mostra differenze SOLO nei due registri, nessuna nei sorgenti rispetto a b7c93541. Resume partecipante/creator è nei servizi cancellabili e test estesi, redirect/catalogo negli owner, mutazioni nei moduli domain/runtime; i file SQL storico mazzi eliminati e runtime9.2.1 sono già identici a main. Manifest/gate da ricontrollare prima del commit e CI sullo SHA risultante.
+- Prevenzione: confrontare ancestry main/Dev prima del ciclo CI di promozione. Preservare questa ancestry con merge commit feature→Dev e Dev→main; nessun admin bypass o reset della storia.
+
 ## 2026-11-27 — guard metadati PR281
 - Il controllo preparatorio ha rifiutato lo stato PR con `PR state mismatch`; nessuna PUT merge eseguita e nessun build/deploy dipendente avviato. Il messaggio iniziale non riportava il singolo predicato fallito, quindi la causa specifica non è accertata.
 - Readback REST no-cache successivo: OPEN, draft=false, head3df7610a, mergeable=true/clean; base.sha ancora7d0f3621 mentre ref origin/Dev258adbd8 riflette PR280 già integrata. Non usare base.sha come prova del ref attuale. Nessun conflitto sorgente osservato.

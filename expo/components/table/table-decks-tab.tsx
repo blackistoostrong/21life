@@ -1,9 +1,11 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors } from '@/constants/theme';
 import type { CommanderStats } from '@/lib/arena-deck-stats';
 import {
@@ -18,7 +20,6 @@ type TableDecksTabProps = {
   labels: {
     noDeckStatsTitle: string;
     noDeckStatsBody: string;
-    bestDeck: string;
     uniqueDecks: string;
     winRate: string;
     trackedDecks: string;
@@ -54,14 +55,11 @@ export function TableDecksTab({ commanderStats, labels }: TableDecksTabProps) {
   return (
     <View style={styles.section}>
       <View style={styles.summaryRow}>
-        <StatCard compact label={labels.bestDeck} value={visibleDecks[0]?.commander || '—'} />
         <StatCard compact label={labels.uniqueDecks} value={commanderStats.length} />
       </View>
 
       <View style={styles.rankingHeader}>
-        <Text style={styles.sectionTitle}>{labels.deckRankings}</Text>
-        <Text style={styles.help}>{labels.statisticsMethodHint}</Text>
-        <Text style={styles.help}>{labels.statisticsSampleHint}</Text>
+        <CalculationInfo title={labels.deckRankings} paragraphs={[labels.statisticsMethodHint, labels.statisticsSampleHint]} />
         {provisionalCount > 0 ? (
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>{showProvisional ? labels.hideProvisionalDecks : labels.showProvisionalDecks}</Text>

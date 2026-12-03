@@ -32,7 +32,7 @@ export function useArenaMatchDeletion(userId: string | null, groupId: string, ad
     } catch (error) {
       if (job.active()) toast({ title: t({ it: 'Errore', en: 'Error' }), variant: 'destructive',
         description: error instanceof Error && error.message === 'Match was not deleted'
-          ? t({ it: 'Partita non eliminata: verifica di essere proprietario dell’arena o creatore della partita.', en: 'Match not deleted: verify that you own the arena or created the match.' })
+          ? t({ it: 'Partita non eliminata: verifica di essere proprietario del Playgroup o creatore della partita.', en: 'Match not deleted: verify that you own the Playgroup or created the match.' })
           : getSupabaseErrorMessage(error, t({ it: 'Impossibile eliminare la partita', en: 'Failed to delete match' })) });
     } finally {
       if (job.active()) setCurrent(previous => job.active() && previous?.job === job ? null : previous);

@@ -9,9 +9,10 @@ interface DeckImageProps {
   alt: string;
   className?: string;
   fallbackClassName?: string;
+  priority?: boolean;
 }
 
-export function DeckImage({ src, alt, className, fallbackClassName }: DeckImageProps) {
+export function DeckImage({ src, alt, className, fallbackClassName, priority = false }: DeckImageProps) {
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(false);
 
@@ -37,7 +38,8 @@ export function DeckImage({ src, alt, className, fallbackClassName }: DeckImageP
       alt={alt}
       className={className}
       data-deck-image="true"
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {

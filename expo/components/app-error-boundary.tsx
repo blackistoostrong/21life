@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { colors, spacing } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';

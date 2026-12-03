@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ManaLogo } from '@/components/ui/mana-logo';
 import { colors } from '@/constants/theme';

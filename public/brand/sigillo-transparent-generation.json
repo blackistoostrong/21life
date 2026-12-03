@@ -1,0 +1,6 @@
+{
+  "useCase": "background-extraction",
+  "tool": "Built-in image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: background-extraction. Edit target: supplied approved 21Life Sigillo logo. Remove ONLY the near-black backdrop to genuine transparent alpha: exterior square and empty breathing gaps between central die, thin broken circular frame, and two organic silver-and-leaf flourishes. Preserve all foreground exactly as reference: same geometry, proportions, thin silver/green frame, enlarged D20, green enamel texture, silver bevel details, two leaves/flourishes and exact upright serif numeral '21'. The green die faces including their darkest green shadows remain completely opaque. Do not remove dark areas within the die. No redraw, redesign, simplification, added glow, new letters or numbers. Keep same centered square framing with original margins. Background must have actual transparent alpha, no white/black plate and no painted checkerboard. This is a faithful background removal cutout, not a new logo."
+}

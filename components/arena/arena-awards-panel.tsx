@@ -11,6 +11,8 @@ import { TabsContent } from '@/components/ui/tabs';
 import { DeckImage } from '@/components/deck-image';
 import { formatGameDuration } from '@/lib/live-game-duration';
 import { PlayerAwards } from '@/components/arena/player-awards';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { awardIcon } from '@/packages/features/brand-icons/icons';
 import { Trophy, Target, Skull, TrendingUp, Award, Gauge, Flame, Crosshair, Crown } from 'lucide-react';
 
 type Props = { status: Omit<ArenaDataStatusProps, 'children'>;
@@ -64,14 +66,12 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                             ? { icon: Crown, title: t({ it: 'Eterno Secondo', en: 'Runner-up' }), tone: 'text-amber-300', badge: 'border-amber-300/50 bg-amber-400/15 shadow-amber-400/25' }
                             : leadAward.kind === 'archenemy'
                               ? { icon: Skull, title: 'Archenemy', tone: 'text-red-300', badge: 'border-red-300/40 bg-red-400/10 shadow-red-400/20' }
-                              : leadAward.kind === 'comebacker'
-                                ? { icon: TrendingUp, title: 'Comebacker', tone: 'text-emerald-300', badge: 'border-emerald-300/40 bg-emerald-400/10 shadow-emerald-400/20' }
                                 : leadAward.kind === 'one_trick'
                                   ? { icon: Target, title: 'The one-trick', tone: 'text-blue-300', badge: 'border-blue-300/40 bg-blue-400/10 shadow-blue-400/20' }
                                   : leadAward.kind === 'combo_winner'
                                     ? { icon: Flame, title: 'I think I won', tone: 'text-teal-300', badge: 'border-teal-300/40 bg-teal-400/10 shadow-teal-400/20' }
                                     : { icon: Trophy, title: 'Junk Master', tone: 'text-lime-300', badge: 'border-lime-300/40 bg-lime-400/10 shadow-lime-400/20' };
-                    const Icon = presentation.icon;
+
                     const awardDescription = leadAward.kind === 'fastest'
                       ? t({ it: 'Le vittorie più rapide tra i mazzi tracciati.', en: 'Fastest wins among tracked decks.' })
                       : leadAward.kind === 'group_slugger'
@@ -82,8 +82,6 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                             ? t({ it: 'Il mazzo arrivato più spesso al secondo posto.', en: 'The deck that finished second most often.' })
                             : leadAward.kind === 'archenemy'
                               ? t({ it: 'Il mazzo sconfitto per primo più spesso.', en: 'The deck eliminated first most often.' })
-                              : leadAward.kind === 'comebacker'
-                                ? t({ it: 'Le vittorie ottenute dopo essere stato in svantaggio.', en: 'Wins earned after falling behind.' })
                                 : leadAward.kind === 'one_trick'
                                   ? t({ it: 'Il mazzo portato al tavolo più spesso.', en: 'The deck brought to the table most often.' })
                                   : leadAward.kind === 'combo_winner'
@@ -95,7 +93,7 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                           <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
                             <span className={`relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border shadow-lg ${presentation.badge}`}>
                               <Trophy aria-hidden="true" className="absolute -right-1 -top-1 h-5 w-5 text-white/10" />
-                              <Icon className={`relative h-5 w-5 ${presentation.tone}`} />
+                              <BrandIcon name={awardIcon(leadAward.kind)} className={`relative h-5 w-5 ${presentation.tone}`} />
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{presentation.title}</p>

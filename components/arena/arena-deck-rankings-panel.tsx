@@ -1,4 +1,5 @@
 'use client';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { useLanguage } from '@/components/language-provider';
 import type { ArenaDataStatusProps } from '@/components/arena/arena-data-status';
 import type { Dispatch, SetStateAction } from 'react';
@@ -31,7 +32,7 @@ export function ArenaDeckRankingsPanel({ status, deckStats, visibleDeckStats, de
                 <CardContent className="py-12 text-center">
                   <Swords className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessuna statistica mazzo', en: 'No deck stats yet' })}</h3>
-                  <p className="text-muted-foreground">{t({ it: 'Aggiungi mazzi e gioca partite per vedere le statistiche', en: 'Add decks and play battles to see deck statistics' })}</p>
+                  <p className="text-muted-foreground">{t({ it: 'Aggiungi mazzi e gioca partite per vedere le statistiche', en: 'Add decks and play matches to see deck statistics' })}</p>
                 </CardContent>
               </Card>
             ) : (
@@ -43,13 +44,12 @@ export function ArenaDeckRankingsPanel({ status, deckStats, visibleDeckStats, de
                     <CardTitle className="text-foreground flex items-center gap-2">
                       <Swords className="w-5 h-5" />
                       {t({ it: 'Classifica mazzi', en: 'Deck Rankings' })}
+                    <CalculationInfo paragraphs={[t({ it: 'Win rate = vittorie / partite con un vincitore; le patte sono escluse. Senza partite decisive: —. Considera anche quanti giocatori siedono al tavolo: duelli e tavoli multiplayer hanno contesti diversi.', en: 'Win rate = wins / games with a winner; draws are excluded. No decisive games: —. Consider table size too: duels and multiplayer tables have different contexts.' }), t({ it: 'Meno di 5 partite: campione ridotto, nascosto di default. La soglia di 5 regola la visibilità, non garantisce affidabilità statistica.', en: 'Under 5 games: low sample, hidden by default. The 5-game threshold controls visibility; it does not guarantee statistical reliability.' })]} />
                     </CardTitle>
                     <CardDescription>
                       {deckStatsSort === 'winRate' && t({ it: 'Ordinata per win rate, vittorie e partite giocate', en: 'Sorted by win rate, wins, and games played' })}
                       {deckStatsSort === 'gamesPlayed' && t({ it: 'Ordinata per partite giocate', en: 'Sorted by games played' })}
                     </CardDescription>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{t({ it: 'Win rate = vittorie / partite con un vincitore; le patte sono escluse. Senza partite decisive: —. Considera anche quanti giocatori siedono al tavolo: duelli e tavoli multiplayer hanno contesti diversi.', en: 'Win rate = wins / games with a winner; draws are excluded. No decisive games: —. Consider table size too: duels and multiplayer tables have different contexts.' })}</p>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{t({ it: 'Meno di 5 partite: campione ridotto, nascosto di default. La soglia di 5 regola la visibilità, non garantisce affidabilità statistica.', en: 'Under 5 games: low sample, hidden by default. The 5-game threshold controls visibility; it does not guarantee statistical reliability.' })}</p>
                     {provisionalDeckCount > 0 ? (
                       <button
                         type="button"

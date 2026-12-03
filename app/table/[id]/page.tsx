@@ -3,6 +3,7 @@ import { useArenaSessionExport } from '@/hooks/use-arena-session-export';
 import { useArenaSharing } from '@/hooks/use-arena-sharing';
 import { useWebArenaRecap } from '@/hooks/use-web-arena-recap';
 import { ArenaRecapDialog } from '@/components/arena/arena-recap-dialog';
+import { PlaygroupGuide } from '@/components/playgroup-guide';
 import { ArenaHistoryPanel } from '@/components/arena/arena-history-panel';
 import { ArenaPlayerReport } from '@/components/arena/arena-player-report';
 import { ArenaMemberRoster } from '@/components/arena/arena-member-roster';
@@ -386,21 +387,22 @@ export default function TablePage() {
       </header>
 
       <main className="web-container max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">
+        {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" onInvite={canManageGroup ? () => setActiveTab('players') : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => {setMatchPlayedAt(toMatchDateValue()); ensureArenaMemberDecksLoaded(); setShowMatchModal(true);}} />}
         {guestsError && <ArenaCatalogError resource="guests" onRetry={reloadGuests} />}
         {decksError && <ArenaCatalogError resource="decks" onRetry={() => loadArenaDecks(members.map(member => member.id))} />}
         <PanelWithActions
           variant="strong"
-          className="relative mb-5 sm:mb-8"
+          className="relative mb-5 border-primary/35 bg-primary/10 sm:mb-6"
           actions={(
             <>
               <Button
                 onClick={() => router.push(`/table/${groupId}/play`)}
-                className="flex-1 bg-gradient-to-r from-emerald-600 via-teal-600 to-teal-600 font-bold shadow-lg shadow-emerald-950/30 hover:from-emerald-500 hover:to-teal-500"
+                className="flex-1 font-bold"
               >
                 <Swords className="mr-2 h-4 w-4" />
                 {activeLiveGameId
                   ? t({ it: 'Riprendi partita', en: 'Resume game' })
-                  : t({ it: 'Gioca live', en: 'Play Game' })}
+                  : t({ it: 'Gioca', en: 'Play Game' })}
               </Button>
               <Button
                 onClick={() => {
@@ -412,7 +414,7 @@ export default function TablePage() {
                 className="flex-1 border-emerald-500/35 bg-emerald-500/5 font-semibold text-foreground hover:bg-emerald-500/15"
               >
                 <Target className="mr-2 h-4 w-4" />
-                {t({ it: 'Registra partita', en: 'Record Battle' })}
+                {t({ it: 'Registra partita', en: 'Record Match' })}
               </Button>
               <Button
                 type="button"
@@ -430,23 +432,7 @@ export default function TablePage() {
             </>
           )}
         >
-          {activeLiveGameId ? (
-            <button
-              type="button"
-              onClick={() => router.push(`/table/${groupId}/play`)}
-              className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-left transition hover:bg-emerald-500/15"
-            >
-              <span className="relative flex h-3 w-3 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <strong className="block text-sm text-emerald-100">{t({ it: 'Partita live in corso', en: 'Live game in progress' })}</strong>
-                <span className="block text-xs text-emerald-200/65">{t({ it: 'Tocca per tornare al tracker', en: 'Tap to return to the tracker' })}</span>
-              </span>
-              <ArrowLeft className="h-4 w-4 rotate-180 text-emerald-200" />
-            </button>
-          ) : null}
+          {activeLiveGameId ? <p className="mb-3 text-sm text-primary">{t({it:'Partita in corso: riprendi con gli stessi posti, mazzi e punti vita.',en:'Game in progress: resume with the same seats, decks and life totals.'})}</p> : null}
           {(canLeaveCurrentArena || canManageGroup) && (
             <div className="absolute right-4 top-4 hidden items-center gap-1 lg:flex">
               {canLeaveCurrentArena && (
@@ -479,10 +465,10 @@ export default function TablePage() {
               )}
             </div>
           )}
-          <p className="text-xs uppercase tracking-[0.24em] text-emerald-200">{t({ it: 'Sala operativa', en: 'Command room' })}</p>
+
           <div className="mt-1 flex min-w-0 items-center gap-2 lg:pr-24">
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="break-words text-2xl font-bold text-foreground">{group.name}</h1>
+              <h1 className="break-words text-3xl font-bold leading-tight text-foreground">{group.name}</h1>
               {canManageGroup && (
                 <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => { if (group?.id === groupId) setArenaSettingsOwner(arenaSettingsContext); }} aria-label={t({ it: 'Modifica playgroup', en: 'Edit playgroup' })}>
                   <Pencil className="h-4 w-4" />
@@ -491,16 +477,16 @@ export default function TablePage() {
             </div>
           </div>
           {group.description ? <p className="text-sm text-muted-foreground">{group.description}</p> : null}
-          <p className="font-mono text-xs font-semibold text-emerald-300">
+          <p className="text-sm font-semibold text-primary">
             {t({ it: 'Invito', en: 'Invite' })}: {group.invite_code}
           </p>
         </PanelWithActions>
 
         {seasonContext ? (
-          <Card className="mb-5 border-emerald-500/25 bg-emerald-950/15">
+          <Card className="mb-5 w-fit max-w-full border-border bg-card">
             <CardContent className="py-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                <p className="text-sm font-semibold text-primary">
                   {formatArenaSeasonLabel(
                     seasonContext.currentSeasonStart,
                     seasonContext.currentSeasonEnd,
@@ -522,12 +508,12 @@ export default function TablePage() {
             <TabsList className="grid h-auto w-full min-w-0 grid-cols-5 gap-1 border border-border/70 bg-card/60 p-1 xl:inline-flex xl:h-11 xl:w-auto">
               <TabsTrigger
                 value="matches"
-                aria-label={t({ it: 'Partite', en: 'Battles' })}
-                title={t({ it: 'Partite', en: 'Battles' })}
+                aria-label={t({ it: 'Partite', en: 'Matches' })}
+                title={t({ it: 'Partite', en: 'Matches' })}
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Calendar className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="hidden whitespace-nowrap md:inline">{t({ it: 'Partite', en: 'Battles' })}</span>
+                <span className="whitespace-nowrap">{t({ it: 'Partite', en: 'Matches' })}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="players"
@@ -536,7 +522,7 @@ export default function TablePage() {
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Users className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="hidden whitespace-nowrap md:inline">{t({ it: 'Giocatori', en: 'Players' })}</span>
+                <span className="whitespace-nowrap">{t({ it: 'Giocatori', en: 'Players' })}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="commanders"
@@ -545,7 +531,7 @@ export default function TablePage() {
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Swords className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="hidden whitespace-nowrap md:inline">{t({ it: 'Mazzi', en: 'Decks' })}</span>
+                <span className="whitespace-nowrap">{t({ it: 'Mazzi', en: 'Decks' })}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="awards"
@@ -554,7 +540,7 @@ export default function TablePage() {
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Award className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="hidden whitespace-nowrap md:inline">Awards</span>
+                <span className="whitespace-nowrap">Awards</span>
               </TabsTrigger>
               <TabsTrigger
                 value="meta"
@@ -563,7 +549,7 @@ export default function TablePage() {
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Palette className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="hidden whitespace-nowrap md:inline">{t({ it: 'Meta', en: 'Meta' })}</span>
+                <span className="whitespace-nowrap">{t({ it: 'Meta', en: 'Meta' })}</span>
               </TabsTrigger>
             </TabsList>
 

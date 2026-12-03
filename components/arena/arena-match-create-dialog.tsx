@@ -39,7 +39,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
         <ModalOverlay>
           <ModalCard size="xl">
             <CardHeader className="shrink-0 border-b border-border/70">
-              <CardTitle className="text-foreground">{t({ it: 'Registra partita', en: 'Record Battle' })}</CardTitle>
+              <CardTitle className="text-foreground">{t({ it: 'Registra partita', en: 'Record Match' })}</CardTitle>
               <CardDescription className="text-muted-foreground">{t({ it: 'Seleziona partecipanti e vincitore', en: 'Select combatants and the victor' })}</CardDescription>
             </CardHeader>
             <CardContent className="min-h-0 flex-1 overflow-y-auto py-6">
@@ -99,7 +99,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
                   </div>
                   {selectedParticipantKeys.filter((key) => key.startsWith('guest:')).length === 0 ? (
                     <p className="rounded-lg border border-border/70 bg-background/35 px-3 py-2 text-xs text-muted-foreground">
-                      {t({ it: 'Nessun guest selezionato. Aggiungi un guest per includerlo nella partita.', en: 'No guests selected. Add a guest to include them in this battle.' })}
+                      {t({ it: 'Nessun guest selezionato. Aggiungi un guest per includerlo nella partita.', en: 'No guests selected. Add a guest to include them in this match.' })}
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -208,7 +208,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
                   label={t({ it: 'Note (opzionali)', en: 'Notes (optional)' })}
                   value={matchNotes}
                   onChange={setMatchNotes}
-                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the battle...' })}
+                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the match...' })}
                   hint={t({
                     it: 'Usa la barra formato per grassetto, corsivo, barrato, a capo ed elenchi.',
                     en: 'Use the format toolbar for bold, italic, strike, line breaks, and bullet lists.',
@@ -221,7 +221,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
               <div className="flex gap-3">
                 <Button type="button" variant="outline" onClick={resetMatchForm} disabled={anyOccasionalCreationBusy} className="flex-1 border-border text-foreground">{t({ it: 'Annulla', en: 'Cancel' })}</Button>
                 <Button onClick={handleCreateMatch} disabled={savingMatch || anyOccasionalCreationBusy} className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700">
-                  {savingMatch ? t({ it: 'Registrazione...', en: 'Recording...' }) : t({ it: 'Registra partita', en: 'Record Battle' })}
+                  {savingMatch ? t({ it: 'Registrazione...', en: 'Recording...' }) : t({ it: 'Registra partita', en: 'Record Match' })}
                 </Button>
               </div>
             </div>

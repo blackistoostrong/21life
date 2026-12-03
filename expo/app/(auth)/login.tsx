@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { Href, Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Screen } from '@/components/ui/screen';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';

@@ -7,13 +7,13 @@ import { transitionFixtureSession } from './profile-auth-fixture';
 async function openCreate(page: Page) {
   await fixtureLogin(page);
   await page.locator(`a[href="/table/${process.env.E2E_GROUP_ID!}"]`).first().click();
-  await page.getByRole('button', { name: 'Record Battle', exact: true }).click();
+  await page.getByRole('button', { name: 'Record result', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('(1 deck)', { exact: true })).toHaveCount(2);
   await dialog.getByText('(1 deck)', { exact: true }).nth(0).click();
   await dialog.getByText('(1 deck)', { exact: true }).nth(1).click();
   await dialog.getByRole('checkbox', { name: 'Draw', exact: true }).check();
-  return dialog.getByRole('button', { name: 'Record Battle', exact: true });
+  return dialog.getByRole('button', { name: 'Record result', exact: true });
 }
 
 
@@ -194,7 +194,7 @@ test('arena match create reuses its request UUID after a committed response is l
     await Promise.all([failedReply, saveInitial.click()]);
     // The existing one-toast queue can replace command feedback with the real
     // match-completed notification. Assert durable UI/DB state instead.
-    const save = page.getByRole('dialog').getByRole('button', { name: 'Record Battle', exact: true });
+    const save = page.getByRole('dialog').getByRole('button', { name: 'Record result', exact: true });
     await expect(save).toBeEnabled();
     expect(requestIds).toHaveLength(1);
     const committed = await fixture.client.from('matches').select('id').eq('id', requestIds[0]).eq('group_id', fixture.groupId);
@@ -280,8 +280,8 @@ for (const operation of ['create', 'edit'] as const) test(`arena match ${operati
     await expect.poll(() => aborted).toBe(1);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     if (action) await action.click();
-    else await page.getByRole('button', { name: 'Record Battle', exact: true }).click();
-    const save = page.getByRole('dialog').getByRole('button', { name: operation === 'edit' ? 'Save Changes' : 'Record Battle', exact: true });
+    else await page.getByRole('button', { name: 'Record result', exact: true }).click();
+    const save = page.getByRole('dialog').getByRole('button', { name: operation === 'edit' ? 'Save Changes' : 'Record result', exact: true });
     await expect(save).toBeEnabled();
     release();
     await expect(page.getByText('Error', { exact: true })).toHaveCount(0);

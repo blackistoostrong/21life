@@ -42,12 +42,12 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
 
   await fixtureLogin(page);
   await page.getByRole('button', { name: /Open|Apri/ }).first().click();
-  await page.getByRole('button', { name: /Play Game|Gioca live/ }).click();
+  await page.getByRole('button', { name: /Play Game|Gioca/ }).click();
   const playerCount = Number(process.env.E2E_PLAYER_COUNT || 2);
   await page.getByRole('button', { name: String(playerCount), exact: true }).click();
   await page.getByRole('button', { name: /Step 4|Passaggio 4/ }).click();
   const wizardA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expect(wizardA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
+  expect.soft(wizardA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
 
   for (let seatIndex = 0; seatIndex < playerCount; seatIndex += 1) {
     await page.getByRole('button', { name: new RegExp(`^(Seat|Posto) ${seatIndex + 1}`) }).click();
@@ -73,7 +73,22 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   expect(syncBox!.y + syncBox!.height).toBeLessThanOrEqual(toolbarBox!.y + toolbarBox!.height);
   await test.info().attach('live-central-sync', { body: await page.screenshot(), contentType: 'image/png' });
   const arenaA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expect(arenaA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
+  expect.soft(arenaA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
+  await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${test.info().project.name}-live.png`});
+  await page.getByRole('button',{name:'Tools',exact:true}).click();
+  await page.getByRole('button',{name:'Assign damage',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Damage source',exact:true})).toBeVisible();
+  await expect(page.getByRole('combobox',{name:'Damage target',exact:true})).toBeVisible();
+  const damageSource=page.getByRole('combobox',{name:'Damage source',exact:true});
+  const damageTarget=page.getByRole('combobox',{name:'Damage target',exact:true});
+  const oldSource=await damageSource.inputValue(),oldTarget=await damageTarget.inputValue();
+  await damageSource.selectOption(oldTarget);
+  await expect(damageSource).toHaveValue(oldTarget);
+  await expect(damageTarget).toHaveValue(oldSource);
+  await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${test.info().project.name}-damage.png`});
+  const damageA11y = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();
+  expect.soft(damageA11y.violations.filter(item=>['serious','critical'].includes(item.impact ?? ''))).toEqual([]);
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
   const journal = () => page.evaluate(({ groupId, userId }) => {
     const key = `phyrexian-arena:web-live-game:v2:${userId}:${groupId}`;
     const raw = localStorage.getItem(key);
@@ -98,7 +113,11 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     if (checkDisplay) await expect.poll(() => page.evaluate(() => window.trackerDisplayMonitor?.active)).toBe(1);
     await expect.poll(async () => (await journal())?.mutations.length).toBe(1);
     await page.unroute('**/rest/v1/rpc/apply_live_game_mutation*');
-    await page.getByRole('button', { name: /Retry sync|Riprova sync/ }).click();
+    // Automatic retry may complete as soon as the network route is restored.
+    // A vanished retry button is valid only when the durable queue is already empty.
+    await page.getByRole('button', { name: /Retry sync|Riprova sync/ }).click({timeout:5000}).catch(async error => {
+      if ((await journal())?.mutations.length !== 0) throw error;
+    });
     await expect.poll(async () => (await journal())?.mutations.length, { timeout: 20_000 }).toBe(0);
     expect((await journal()).serverRecord.state.players[0].life).toBe(before - 1);
     await page.route('**/rest/v1/rpc/apply_live_game_mutation*', (route) => route.fulfill({
@@ -198,12 +217,12 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   await expect(page.getByText(/Game saved|Partita salvata/).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: /Share|Condividi/ })).toBeVisible();
   if (checkDisplay) await expect.poll(() => page.evaluate(() => window.trackerDisplayMonitor?.active)).toBe(0);
-  await page.getByRole('button', { name: /New game · same decks|Nuova partita · stessi mazzi/ }).click();
+  await page.getByRole('button', { name: /Rematch · same decks|Rivincita · stessi mazzi/ }).click();
   await expect(page.getByText('Use the same decks?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByText('Use the same decks?', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/Game saved|Partita salvata/).first()).toBeVisible();
-  await page.getByRole('button', { name: /Reselect players and decks|Riseleziona giocatori e mazzi/ }).click();
+  await page.getByRole('button', { name: /Rematch · change decks|Rivincita · cambia mazzi/ }).click();
   await page.getByRole('button', { name: /Step 4|Passaggio 4/ }).click();
   await expect(page.getByRole('button', { name: /^(Seat|Posto) 1/ })).toBeVisible();
   await expect(page.getByTestId('live-start')).toBeEnabled();
@@ -261,7 +280,7 @@ for (const { outcome, resume } of [
       gameId = (await journal()).record.id;
       await expect.poll(() => page.evaluate(() => window.trackerFullscreenMonitor?.requests)).toBe(1);
       await page.getByRole('button', { name: 'Back', exact: true }).click();
-      await page.getByRole('button', { name: /^Pause game|^Pausa partita/ }).click();
+      await page.getByRole('button', { name: /^Return to Playgroup and keep game|^Torna al Playgroup e conserva/ }).click();
       await expect(page).toHaveURL(new RegExp(`/table/${groupId}$`));
       if (resume) {
         await page.getByRole('button', { name: /Live game in progress|Partita live in corso/ }).click();
@@ -275,7 +294,7 @@ for (const { outcome, resume } of [
       await expect(page.getByText('The browser did not allow fullscreen. Try again from the tracker button.', { exact: true })).toHaveCount(0);
       if (resume) {
         await page.getByRole('button', { name: 'Back', exact: true }).click();
-        await page.getByRole('button', { name: /^Pause game|^Pausa partita/ }).click();
+        await page.getByRole('button', { name: /^Return to Playgroup and keep game|^Torna al Playgroup e conserva/ }).click();
         await expect(page).toHaveURL(new RegExp(`/table/${groupId}$`));
         expect(await page.evaluate(() => document.fullscreenElement === null)).toBe(true);
       }

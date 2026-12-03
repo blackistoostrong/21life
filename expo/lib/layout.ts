@@ -6,7 +6,7 @@ export const layout = {
   contentMaxWidth: 960,
   formMaxWidth: 560,
   tabContentMaxWidth: 720,
-  maxFontSizeMultiplier: 1.3,
+  maxFontSizeMultiplier: 2,
   tabBarBaseHeight: 64,
   screenPaddingWide: 16,
   screenPaddingDefault: 14,

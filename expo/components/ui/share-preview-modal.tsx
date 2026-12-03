@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { colors } from '@/constants/theme';

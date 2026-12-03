@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { Image } from 'expo-image';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { layout as layoutMetrics, scaleForWidth } from '@/lib/layout';
 
@@ -18,10 +19,10 @@ interface ManaLogoProps {
 }
 
 const sizes = {
-  sm: { plate: 80, wordmark: 15, subtitle: 8, gap: 8 },
-  md: { plate: 104, wordmark: 20, subtitle: 9, gap: 10 },
-  lg: { plate: 152, wordmark: 27, subtitle: 10, gap: 12 },
-  xl: { plate: 236, wordmark: 34, subtitle: 11, gap: 12 },
+  sm: { plate: 40, wordmark: 22, subtitle: 8, gap: 8 },
+  md: { plate: 54, wordmark: 27, subtitle: 9, gap: 10 },
+  lg: { plate: 84, wordmark: 27, subtitle: 10, gap: 12 },
+  xl: { plate: 144, wordmark: 34, subtitle: 11, gap: 12 },
 } as const;
 
 export function ManaLogo({
@@ -127,12 +128,10 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     color: '#fafafa',
-    fontFamily: 'Cinzel_700Bold',
-    letterSpacing: 1.1,
+    fontFamily: 'Marcellus_400Regular',
+    letterSpacing: 0,
     textAlign: 'center',
-    textShadowColor: 'rgba(255, 255, 255, 0.18)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 5,
+
   },
   subtitle: {
     color: colors.primaryMuted,

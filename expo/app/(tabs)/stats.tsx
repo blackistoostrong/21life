@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView} from 'react-native';
 import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { PersonalAnalyticsSection } from '@/components/dashboard/personal-analytics-section';

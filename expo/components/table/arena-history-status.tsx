@@ -1,9 +1,11 @@
-import {ActivityIndicator,Text,View} from 'react-native';
+import { Text } from '@/components/ui/text';
+import {ActivityIndicator,View} from 'react-native';
 import {Button} from '@/components/ui/button';
 import {colors} from '@/constants/theme';
 type Props={loaded:number;total:number|null;loading:boolean;error:string|null;cached:boolean;language:'it'|'en';onRetry:()=>unknown};
 export function ArenaHistoryStatus({loaded,total,loading,error,cached,language,onRetry}:Props){
   const it=language==='it';
+  if (!loading && !error && !cached && total !== null && loaded >= total) return null;
   return <View style={{gap:10}}>
     {loading?<ActivityIndicator accessibilityLabel={it?'Caricamento storico':'Loading history'} color={colors.primaryMuted}/>:null}
     <Text accessibilityLiveRegion="polite" style={{color:colors.muted}}>{total===null

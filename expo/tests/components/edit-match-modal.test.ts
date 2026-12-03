@@ -15,9 +15,10 @@ vi.mock('react', async original => ({
   useRef: () => ({ current: null }),
   useEffect: (effect: () => void) => { if (!hooks.initialized) effect(); },
 }));
+vi.mock('@/components/ui/text', () => ({ Text: 'Text' }));
 vi.mock('react-native', () => ({ View: 'View', Text: 'Text', Pressable: 'Pressable', Switch: 'Switch', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({ width: 1024, height: 1366 }) }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-vi.mock('react-native-keyboard-controller', () => ({ KeyboardAwareScrollView: 'ScrollView' }));
+vi.mock('@/components/ui/keyboard-form-scroll-view', () => ({ KeyboardFormScrollView: 'ScrollView' }));
 vi.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 vi.mock('@/components/ui/modal', () => ({ Modal: 'Modal' }));
 vi.mock('@/components/ui/button', () => ({ Button: 'Button' }));
@@ -31,7 +32,7 @@ function nodes(value: unknown): Node[] {
   if (Array.isArray(value)) return value.flatMap(nodes);
   if (!isValidElement(value)) return [];
   const node = value as Node;
-  return [node, ...nodes(node.props.children)];
+  return [node, ...nodes(node.props.children), ...nodes(node.props.footer)];
 }
 function fixture() {
   const members = ['a', 'b', 'c'].map(id => ({ id, username: id, display_name: id.toUpperCase() }));

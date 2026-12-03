@@ -1,3 +1,5 @@
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Text } from '@/components/ui/text';
 import { NativeLiveRoundResultDialog } from '@/components/live-game/native-live-round-result-dialog';
 import { nativeLiveScreenStyles as styles } from '@/components/live-game/native-live-screen-styles';
 import { SetupRestoreGate } from '@/components/live-game/setup-restore-gate';
@@ -32,7 +34,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback,useEffect,useLayoutEffect,useRef,useState } from 'react';
-import { Platform,Pressable,ScrollView,Text,View } from 'react-native';
+import { Platform,Pressable,View } from 'react-native';
 
 import {
 getDefaultWinCondition,
@@ -560,7 +562,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
   }
 
   return (
-    <Screen scroll={false} padded={false}>
+    <Screen scroll={false} safeBottom padded={false} keyboardAvoiding={false}>
       <View style={styles.topBar}>
         <Pressable style={styles.backRow} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={18} color={colors.primaryMuted} />
@@ -568,7 +570,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={[scrollContentStyle, styles.content]}>
+      <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled" contentContainerStyle={[scrollContentStyle, styles.content]}>
           {recoveryCount > 0 ? (
             <LiveGameRecoveryPanel count={recoveryCount} language={language} syncing={syncStatus === 'syncing'}
               error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={() => setShowClearRecoveryConfirm(true)} />
@@ -634,7 +636,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
             </SetupRestoreGate>
           </PhyrexianPanel>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <ConfirmModal
         visible={showClearRecoveryConfirm}
         title={language === 'it' ? 'Scartare i recuperi?' : 'Discard recovery data?'}
@@ -663,6 +665,11 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           icon="refresh-outline"
           onClose={() => setShowRematch(false)}
         />
+        <View style={{gap:10,paddingHorizontal:16,paddingBottom:16}}>
+          <Text style={{color:colors.foreground,fontSize:22,fontWeight:'600'}}>{endIsDraw ? (language === 'it' ? 'Pareggio' : 'Draw') : (language === 'it' ? 'Vince ' : 'Winner: ') + (completedGame?.state.players.find(player=>player.participantKey === endWinnerKey)?.displayName ?? '—')}</Text>
+          <Text style={{color:colors.muted}}>{language === 'it' ? 'Risultato conservato sul dispositivo. Controlla lo storico del Playgroup per la conferma finale.' : 'Result kept on this device. Check Playgroup history for final confirmation.'}</Text>
+          {archivedPendingCount > 0 && <><Text accessibilityLiveRegion="polite" style={{color:colors.amber}}>{archivedPendingCount} {language === 'it' ? 'operazioni in attesa di sincronizzazione' : 'operations waiting to sync'}</Text><Button label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} variant="outline" onPress={() => void liveSession.flushArchivedOutbox()} /></>}
+        </View>
         {completedGame ? (
           <LiveGameRecapView
             record={completedGame}

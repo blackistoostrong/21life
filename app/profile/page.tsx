@@ -241,7 +241,7 @@ export default function ProfilePage() {
         {!adminMode && !catalogError && (
           <section className="web-player-card mb-8 overflow-hidden rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-cyan-950/45 via-background to-violet-950/35 p-4 shadow-[0_16px_42px_rgba(6,182,212,0.08)] sm:p-5" aria-label={t({ it: 'La tua scheda giocatore', en: 'Your player card' })}>
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300/70">{t({ it: 'Scheda giocatore', en: 'Player card' })}</p><h2 className="mt-1 text-xl font-bold text-foreground">{t({ it: 'La tua Command Zone', en: 'Your Command Zone' })}</h2></div>
+              <h2 className="text-xl font-bold text-foreground">{t({ it: 'La tua Command Zone', en: 'Your Command Zone' })}</h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/25 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-100"><Crown className="h-3.5 w-3.5 text-violet-300" />{personalSnapshot.games ? t({ it: 'Statistiche personali', en: 'Personal stats' }) : t({ it: 'Pronto a giocare', en: 'Ready to play' })}</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -251,7 +251,7 @@ export default function ProfilePage() {
                 { label: t({ it: 'Mazzi attivi', en: 'Active decks' }), value: visibleDecks.length, tone: 'from-violet-500/20 to-violet-950/10', icon: Star },
               ].map(({ label, value, tone, icon: Icon }) => <div key={label} className={`rounded-xl border border-white/10 bg-gradient-to-br ${tone} p-3`}><div className="flex items-center justify-between text-xs text-muted-foreground"><span>{label}</span><Icon className="h-4 w-4 text-white/70" /></div><p className="mt-2 text-2xl font-bold text-foreground">{value}</p></div>)}
             </div>
-            {!metricsLoading && !metricsError && (personalSnapshot.favorite || personalSnapshot.mostPlayed) ? <div className="mt-3 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-amber-300/15 bg-amber-500/5 p-3"><p className="text-xs text-amber-200/70">{t({ it: 'Mazzo preferito', en: 'Favorite deck' })}</p><p className="mt-1 truncate font-semibold text-foreground">{personalSnapshot.favorite?.name || '—'}</p></div><div className="rounded-xl border border-cyan-300/15 bg-cyan-500/5 p-3"><p className="text-xs text-cyan-200/70">{t({ it: 'Più giocato', en: 'Most played' })}</p><p className="mt-1 truncate font-semibold text-foreground">{personalSnapshot.mostPlayed?.name || '—'}</p></div></div> : null}
+            {!metricsLoading && !metricsError && personalSnapshot.mostPlayed ? <div className="mt-3 rounded-xl border border-cyan-300/15 bg-cyan-500/5 p-3"><p className="text-xs text-cyan-200/70">{t({ it: 'Più giocato', en: 'Most played' })}</p><p className="mt-1 truncate font-semibold text-foreground">{personalSnapshot.mostPlayed.name}</p></div> : null}
           </section>
         )}
 
@@ -271,7 +271,6 @@ export default function ProfilePage() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:flex gap-2">
-            {user ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
             <Button
               variant="outline"
               onClick={handleRefreshDecks}
@@ -292,6 +291,9 @@ export default function ProfilePage() {
         </div>
 
         <ProfileDeckFilters controls={collection} adminMode={adminMode} targetProfiles={targetProfiles} />
+        <div className="mb-4 mt-2">
+            {user ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
+        </div>
 
         {filteredDecks.length > 0 ? (
           <DeckCollectionInsights
@@ -318,7 +320,7 @@ export default function ProfilePage() {
                   <Swords className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessun mazzo', en: 'No decks yet' })}</h3>
                   <p className="text-muted-foreground mb-4">
-                    {t({ it: 'Aggiungi il primo mazzo per iniziare a tracciare le partite', en: 'Add your first deck to start tracking battles' })}
+                    {t({ it: 'Aggiungi il primo mazzo per iniziare a tracciare le partite', en: 'Add your first deck to start tracking matches' })}
                   </p>
                   <Button
                     onClick={() => setShowAddModal(true)}

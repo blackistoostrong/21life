@@ -40,6 +40,12 @@ description: Apply the PM-led, specification-driven workflow for 21Life. Use for
 
 ## Current code map
 
+Artwork demand: native DeckImage/use-deck-image-uri request mounted artwork; profile and Playgroup catalog owners do not warm entire collections. deck-image-cache preserves selected URLs, bounds persistent background work to two, resolves only the primary fallback and leaves alternative image loading to art pickers. Native HoldPressable owns fresh-touch hold state; quick counter elimination uses the existing ConfirmModal pattern.
+
+Native keyboard ownership: `expo/components/ui/modal.tsx` owns IME avoidance for all shared dialogs, including custom deck/match forms. `keyboard-form-scroll-view.tsx` reveals focused inputs against the measured visible scroll viewport, including fixed action footers, without a second keyboard spacer. Commander result lists are ordinary nested scroll views; root scrolling screens retain KeyboardAwareScrollView.
+
+
+
 Android core candidate: .github/workflows/android-core.yml is called by Quality; required web is a fail-closed fan-in of web-checks and android-core. scripts/native-ci-config.mjs admits only explicit loopback CI; native-ci-source.mjs rejects tracked/staged source changes and verifies the build-generated migration manifest against exact checkout SQL bytes. run-ci-native-e2e.mjs owns three fresh fixture runs, APK/source proof, SDK oracle and redacted cleanup. expo/e2e/authenticated-live-game covers keyboard/damage/rotation/process reopening; archive flow remains separate. Native profile catalogs refresh on route focus and abort on blur, including returning from archive/restore. Actual three-run APK certification is pending; complete local Go renderer flows and cleanup passed35f707b7. See docs/DEV26_ANDROID_CORE.md and the project checklist.
 
 Current status28Nov: structural point6 is integrated through PR276/277; four entrypoints remain below800 nonempty lines. Recap is integrated Dev2ae5d50c. Statistical context is verified on runtime9280a594 (PR284 integration tracked in the checklist). Mandatory Android PR/backend-isolated core and final device evidence remain DEV26-04/12 work; the manual Android workflow is not that gate. See docs/DEV26_STATISTICS_CONTEXT.md.
@@ -129,6 +135,8 @@ Current status28Nov: structural point6 is integrated through PR276/277; four ent
 - Native rematch: `expo/hooks/use-native-live-rematch.ts` owns recap opening, scoped reference validation and cancellation. Shared reference policy/read protocol live in packages/domain and packages/data; local SDK adapters preserve each platform SDK. Renderers receive actions only.
 
 - Local table presets foundation: packages/domain/table-presets owns pure DTO/policies; packages/features/table-presets owns the portable controller, codec factory and copy, with thin lib/Expo adapters. Each codec adapter injects its installed Zod; Metro watches only that shared feature folder. packages/data/table-preset-storage owns keyed accepted-operation ordering and fresh CRUD; platform adapters supply localStorage/Web Locks or AsyncStorage and identity/clock. Scoped controllers now expose readonly snapshots; platform hooks bind committed callbacks, and keyed web/native setup containers own CRUD/preview/confirmation UI. The web wizard receives a composition slot. Selected-only fresh metadata projection preserves valid IDs beyond picker caps; final consolidated QA/integration and physical device checks remain open.
+
+- Approved UI/UX 9.3.0: `packages/features/playgroup-guide/copy.ts` owns shared localized onboarding copy; `components/playgroup-guide.tsx` and `expo/components/playgroup-guide.tsx` own scoped optional guidance. `components/dashboard-resume.tsx` / `expo/components/dashboard/playgroup-resume.tsx` compose account/group-specific resume. `packages/features/brand-icons/icons.ts` owns the shared icon catalog; platform BrandIcon renderers consume it. `expo/components/ui/text.tsx` selects bundled Inter faces; ManaLogo owns Marcellus wordmark. Canonical approved raster is `public/logo-def.png`, mirrored by `expo/assets/brand-master.png`; `expo/scripts/seal-assets.mjs` owns native derivatives and `scripts/sync-web-favicons.mjs` web icons. `DESIGN.md`, `PRODUCT.md` and `.impeccable/design.json` document the approved identity.
 
 ## Persistent checklist
 

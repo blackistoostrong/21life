@@ -1,0 +1,6 @@
+{
+  "method": "image_gen edit",
+  "source": "../logo-explorations/02-sigillo.png",
+  "prompt": "Edit the supplied selected 21life Sigillo logo, preserve its original identity, palette, materials and craft. Keep the same green emerald/silver fantasy seal, the same broken circular frame, the same two organic silver-and-leaf flourishes and EXACT upright numeral 21 in the same serif lettering. Make ONLY a proportion refinement: enlarge the central D20 die by approximately 18-22 percent relative to the unchanged outer seal diameter; reduce the circular metal band's radial thickness by approximately 40 percent, making the leaf flourishes somewhat slimmer so they do not crowd the enlarged die. Keep a clean continuous narrow dark breathing gap between die and ring; no collision or melting of the objects. The enlarged die should clearly dominate the composition. Preserve legible 21, face geometry, silver bevels, dark green enamel, overall circular silhouette, framing margins and near-black green background. Do not redesign, simplify to vector, change the font of21, introduce other numbers, add letters, wordmark or slogan. No glow, extra ornaments, particles, mockup or watermark. One refined square logo only.",
+  "output": "C:\\Users\\marco\\.codex\\generated_images\\01a22cb6-1eda-76b1-b912-3ba586415523\\exec-ae2ae074-b09c-4f18-90b3-25463e927311.png"
+}

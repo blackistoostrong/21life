@@ -1,5 +1,9 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
+
+- [ ] APK locale Expo57: il default Gradle MaxMetaspaceSize512m ha esaurito memoria in mergeExtDexRelease (02Dec2026). Verificare RAM libera e impostare esplicitamente heap/metaspace adeguati nel runner locale; riprendere senza clean per riutilizzare i task nativi riusciti. Non confondere daemon disappeared con un errore sorgente senza leggere il log del daemon.
+
 - [ ] Prima dei guard merge salvare stato/draft/head/mergeable effettivi e ref branch indipendente; il solo base.sha del PR non prova il ref corrente. Se il guard fallisce, riportare il predicato e fare readback prima di ogni retry: nessuna PUT da stato presunto.
 
 
@@ -101,3 +105,5 @@ che ne dipende; non equivale a un risultato positivo.
 
 - [ ] Maestro evidence: include hidden .maestro output inside the bounded artifact directory after recursive credential/JWT redaction. Authentication controls can move outside a small viewport after keyboard input: scroll to submit before tapping. A retained failed debug APK targets disposable CI and is never a release/Obtainium build.
 - [ ] Android core reproduction uses the same API35/default/x86_64 image,320x640/density160, three-button navigation and animation settings as CI. Expo Go can filter warning overlays present in standalone debug APKs. Close the specific visible debug banner before covered controls, retain logs and assert actual wizard/tab transitions. Reuse the retained APK during diagnosis before requesting another build.
+
+- [ ] Deploy web Docker: verificare il contesto effettivo, non solo il checkout completo. Se expo/hooks è escluso, escludere anche le fixture E2E che lo importano; non disabilitare TypeScript. Controllare versione Node reale del builder rispetto .node-version: Nixpacks24.10 non soddisfa24.21; usare il Dockerfile canonico e preservare gli arg pubblici configurati. Fallimento Dev01Dec recuperato via docker buildx history inspect/logs con ref breve anche dopo rimozione Dokploy.

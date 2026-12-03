@@ -1,9 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { Link, useRouter } from 'expo-router';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
-import { Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Share, StyleSheet, Switch, View } from 'react-native';
 import { showAppAlert } from '@/lib/app-alert';
 import { isPasswordPolicyValid, PasswordRequirements } from '@/components/auth/password-requirements';
 import { Button } from '@/components/ui/button';
@@ -364,8 +365,8 @@ export default function SettingsScreen() {
           if (loggingOut) return;
           setLoggingOut(true);
           void signOut().catch(() => showAppAlert(copy('error'), language === 'it'
-            ? 'Impossibile uscire. Controlla la connessione e riprova.'
-            : 'Could not sign out. Check your connection and try again.'))
+            ? 'Uscita non completata. Non è stato possibile confermare la disattivazione della sessione o delle notifiche su questo dispositivo. Riprova tra poco.'
+            : 'Sign-out could not complete. We could not confirm that this device’s session or notifications were disabled. Please try again shortly.'))
             .finally(() => setLoggingOut(false));
         }} style={styles.logout} />
       <Button

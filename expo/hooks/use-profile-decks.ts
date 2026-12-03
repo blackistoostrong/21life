@@ -26,7 +26,6 @@ import {
 } from '@/lib/deck-metadata';
 import { getSupabaseErrorMessage } from '@/lib/supabase-errors';
 import { supabase } from '@/lib/supabase';
-import { prefetchProfileDeckImages } from '@/lib/deck-image-cache';
 import { fetchCompleteProfileCatalog,fetchProfileCatalogPage } from '@/lib/profile-catalog-pages';
 import { fetchProfileDeckPerformance } from '@/lib/profile-deck-performance';
 import type { DeckPerformance, DeckWinRate, ProfileDeck } from '@/lib/types/profile';
@@ -62,12 +61,10 @@ export function useProfileDecks(userId: string | undefined) {
       if (!current()) return;
       const loadedDecks=deckRows as unknown as ProfileDeck[];
       setDecks(loadedDecks);setLoading(false);
-      prefetchProfileDeckImages(loadedDecks);
       void repairLoadedDeckArtwork(loadedDecks).then(repaired=>{
         if (!current()) return;
         const byId=new Map(repaired.map(deck=>[deck.id,deck]));
         setDecks(previous=>previous.map(deck=>byId.get(deck.id) || deck));
-        prefetchProfileDeckImages(repaired);
       }).catch(()=>{});
       try {
         const rollup=await fetchProfileDeckPerformance(supabase,userId,controller.signal);

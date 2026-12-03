@@ -36,6 +36,13 @@ beforeEach(() => {
   mocks.rpc.mockResolvedValue({ data: true, error: null });
 });
 describe("push session registration and revocation", () => {
+  it('can revoke a registered device after its registration quota is exhausted', async () => {
+    mocks.limit.mockImplementation(async (_user, bucket) => bucket === 'pushToken'
+      ? new Response(null, { status: 429 }) : null);
+    expect((await POST(request('POST', { token: 'ExponentPushToken[test]', platform: 'android' }))).status).toBe(429);
+    expect((await DELETE(request('DELETE', { token: 'ExponentPushToken[test]' }))).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith('revoke_push_device', expect.objectContaining({ p_revoke_session: true }));
+  });
   it("requires authentication", async () => {
     mocks.auth.mockResolvedValue({
       response: new Response(null, { status: 401 }),

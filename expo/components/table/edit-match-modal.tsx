@@ -1,15 +1,15 @@
+import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
   Switch,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { KeyboardFormScrollView, type KeyboardFormScrollViewRef } from '@/components/ui/keyboard-form-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
@@ -131,7 +131,7 @@ export function EditMatchModal({
 }: EditMatchModalProps) {
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const formScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const formScrollRef = useRef<KeyboardFormScrollViewRef>(null);
   const availableHeight = windowHeight;
   const modalBodyHeight = Math.min(
     windowHeight * 0.86,
@@ -281,14 +281,13 @@ export function EditMatchModal({
   );
 
   return (
-    <Modal visible={visible} onClose={() => { if (!creatingDeck) onClose(); }} scroll={false}>
+    <Modal visible={visible} onClose={() => { if (!creatingDeck) onClose(); }} scroll={false} footer={actionFooter}>
       <View style={[styles.shell, { height: modalBodyHeight }]}>
         <Text style={styles.title}>{labels.title}</Text>
         <Text style={styles.hint}>{labels.hint}</Text>
 
-        <KeyboardAwareScrollView
+        <KeyboardFormScrollView
           ref={formScrollRef}
-          bottomOffset={spacing.lg}
           style={styles.body}
           contentContainerStyle={styles.bodyContent}
           keyboardShouldPersistTaps="always"
@@ -450,15 +449,10 @@ export function EditMatchModal({
             onChangeText={setMatchNotes}
             placeholder={labels.notesPlaceholder}
             hint={labels.richTextHint}
-            onFocus={() => {
-              setTimeout(() => {
-                formScrollRef.current?.assureFocusedInputVisible();
-              }, 120);
-            }}
+            onFocus={() => formScrollRef.current?.assureFocusedInputVisible()}
           />
 
-        </KeyboardAwareScrollView>
-        <View style={styles.stickyActions}>{actionFooter}</View>
+        </KeyboardFormScrollView>
       </View>
     </Modal>
   );
@@ -466,6 +460,8 @@ export function EditMatchModal({
 
 const styles = StyleSheet.create({
   shell: {
+    maxHeight: '100%',
+    flexShrink: 1,
     position: 'relative',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -476,7 +472,7 @@ const styles = StyleSheet.create({
   },
   bodyContent: {
     gap: spacing.md,
-    paddingBottom: 92,
+    paddingBottom: spacing.lg,
   },
   title: {
     color: colors.foreground,
@@ -568,20 +564,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-  },
-  stickyActions: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    elevation: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSoft,
-    backgroundColor: colors.modalSurface,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
   },
   actionButton: {
     flex: 1,

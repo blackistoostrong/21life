@@ -89,7 +89,7 @@ export default function GuestClaimPage() {
               <div className="rounded-2xl bg-secondary/60 p-4"><b className="block text-2xl">{result.transferredMatches}</b><span className="text-xs text-muted-foreground">{copy({ it: 'partite trasferite', en: 'matches transferred' })}</span></div>
               <div className="rounded-2xl bg-secondary/60 p-4"><b className="block text-2xl">{result.transferredDecks}</b><span className="text-xs text-muted-foreground">{copy({ it: 'mazzi trasferiti', en: 'decks transferred' })}</span></div>
             </div>
-            <Button className="w-full" onClick={() => router.replace(`/table/${result.groupId}`)}>{copy({ it: 'Entra nell’Arena', en: 'Open Arena' })}<ArrowRight className="ml-2 h-4 w-4" /></Button>
+            <Button className="w-full" onClick={() => router.replace(`/table/${result.groupId}`)}>{copy({ it: 'Entra nell’Playgroup', en: 'Open Playgroup' })}<ArrowRight className="ml-2 h-4 w-4" /></Button>
           </CardContent>
         </Card>
       </main>

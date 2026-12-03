@@ -117,12 +117,12 @@ test('web live commands rematch validates real Dev references and creates a fres
   await page.getByRole('button',{name:/Reduce life for|Riduci punti vita di/}).first().click();
   await page.getByTestId('live-end').click();await page.getByTestId('live-winner').first().click();
   await page.getByTestId('live-win-last_standing').click();await page.getByTestId('live-save').click();
-  await expect(page.getByRole('button',{name:/New game . same decks|Nuova partita . stessi mazzi/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Rematch . same decks|Rivincita . stessi mazzi/})).toBeVisible();
   const ended=await admin.from('live_games').select('match_id,status').eq('id',previous.id).eq('group_id',groupId).single();
   expect(ended.error).toBeNull();expect(ended.data?.status).toBe('ended');matchId=ended.data!.match_id;expect(matchId).toBeTruthy();
   const queries:URL[]=[];
   page.on('request',request=>{const url=new URL(request.url());if(url.pathname.endsWith('/live_game_participants'))queries.push(url);});
-  await page.getByRole('button',{name:/New game . same decks|Nuova partita . stessi mazzi/}).click();
+  await page.getByRole('button',{name:/Rematch . same decks|Rivincita . stessi mazzi/}).click();
   await page.getByRole('button',{name:/^Confirm$|^Conferma$/}).click();
   await expect(page.getByTestId('live-end')).toBeVisible();
   await expect.poll(async()=>(await readJournal())?.needsCreate).toBe(false);

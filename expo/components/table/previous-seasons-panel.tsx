@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';

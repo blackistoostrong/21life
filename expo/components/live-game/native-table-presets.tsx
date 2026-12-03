@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import {useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Modal} from '@/components/ui/modal';

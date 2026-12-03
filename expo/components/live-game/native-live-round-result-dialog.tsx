@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/text';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
@@ -9,7 +10,7 @@ import type { LiveGamePlayer,LiveGameResultWarning,WinCondition } from '@/lib/li
 import type { ParticipantKey } from '@/lib/participant-keys';
 import { Ionicons } from '@expo/vector-icons';
 import type { Dispatch,SetStateAction } from 'react';
-import { Pressable,Text,View } from 'react-native';
+import { Pressable,View } from 'react-native';
 import { nativeLiveScreenStyles as styles } from './native-live-screen-styles';
 type Props={copy:ReturnType<typeof useLanguage>['copy'];language:ReturnType<typeof useLanguage>['language'];
  view:{showEndGame:boolean;endingGame:boolean;discardingGame:boolean;endIsDraw:boolean;endWinnerKey:ParticipantKey|'';
@@ -74,6 +75,8 @@ export function NativeLiveRoundResultDialog({copy,language,view,actions}:Props){
             <Text style={styles.winConditionTitle}>{copy('liveGameWhoWon')}</Text>
           </View>
           <Pressable
+            accessibilityRole="radio"
+            accessibilityState={{checked: endIsDraw}}
             style={[styles.drawOption, endIsDraw && styles.winnerOptionActive]}
             onPress={() => {
               setEndIsDraw((value) => !value);
@@ -98,6 +101,8 @@ export function NativeLiveRoundResultDialog({copy,language,view,actions}:Props){
           {!endIsDraw ? activePlayers.map((player: LiveGamePlayer) => (
             <Pressable
               key={player.participantKey}
+              accessibilityRole="radio"
+              accessibilityState={{checked: !endIsDraw && endWinnerKey === player.participantKey}}
               style={[styles.winnerOption, endWinnerKey === player.participantKey && styles.winnerOptionActive]}
               onPress={() => {
                 setEndIsDraw(false);

@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import type {ReactNode} from 'react';
-import {ActivityIndicator,Text,View} from 'react-native';
+import {ActivityIndicator,View} from 'react-native';
 import {Button} from '@/components/ui/button';
 import {colors} from '@/constants/theme';
 export function ArenaAnalyticsStatus({loading,error,language,onRetry,children}:{loading:boolean;error:boolean;language:'it'|'en';onRetry:()=>unknown;children:ReactNode}){

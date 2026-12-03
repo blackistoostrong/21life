@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, useState } from 'react';
 import { formatWinRate } from '@/lib/win-rate';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { ManaColorPills } from '@/components/ui/mana-color-pills';
 import { colors } from '@/constants/theme';
 import type { ArenaColorPairStat, ArenaColorStat } from '@/lib/arena-color-analytics';

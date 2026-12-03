@@ -60,7 +60,7 @@ export function ArenaMatchEditDialog({ groupId, canManageGroup, anyOccasionalCre
           <ModalCard size="xl">
             <CardHeader className="shrink-0 border-b border-border/70">
               <CardTitle className="text-foreground flex items-center gap-2">
-                <Pencil className="w-5 h-5" /> {t({ it: 'Modifica partita', en: 'Edit Battle' })}
+                <Pencil className="w-5 h-5" /> {t({ it: 'Modifica partita', en: 'Edit Match' })}
               </CardTitle>
               <CardDescription className="text-muted-foreground">
                 {t({ it: 'Aggiorna data, mazzi, vincitore e note.', en: 'Update date, decks, winner, and notes.' })}
@@ -311,7 +311,7 @@ export function ArenaMatchEditDialog({ groupId, canManageGroup, anyOccasionalCre
                   label={t({ it: 'Note (opzionali)', en: 'Notes (optional)' })}
                   value={editMatchNotes}
                   onChange={setEditMatchNotes}
-                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the battle...' })}
+                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the match...' })}
                   hint={t({
                     it: 'Usa la barra formato per grassetto, corsivo, barrato, a capo ed elenchi.',
                     en: 'Use the format toolbar for bold, italic, strike, line breaks, and bullet lists.',

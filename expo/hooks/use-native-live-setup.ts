@@ -97,7 +97,7 @@ export function useNativeLiveSetup(groupId: string, user: { id: string } | null,
           decks: getDeckOptions(reference.participantKey), preferredDeckId: reference.deckId});
       }
     }
-    return known.map(participant => ({...participant,
+    return known.sort((a,b) => Number(a.key.startsWith('guest:')) - Number(b.key.startsWith('guest:'))).map(participant => ({...participant,
       name: presetReferences.find(reference => reference.participantKey === participant.key)?.displayName ?? participant.name}));
   }, [getDeckOptions, guests, matches, members, presetReferences]);
   const latestParticipants = useRef(setupParticipants);
@@ -183,8 +183,8 @@ export function useNativeLiveSetup(groupId: string, user: { id: string } | null,
       return deck ? [deck] : [];
     });
     if (selectedDecks.length === 0) return;
-    void prefetchDeckImageUrls(selectedDecks.map((deck) => deck.commander_image), { background: true });
-    void prefetchCommanderNames(selectedDecks.map((deck) => deck.commander), { background: true });
+    void prefetchDeckImageUrls(selectedDecks.map((deck) => deck.commander_image));
+    void prefetchCommanderNames(selectedDecks.filter((deck) => !deck.commander_image?.trim()).map((deck) => deck.commander));
   }, [getDeckOptions, seatSetups]);
   useEffect(() => {
     if (!groupId || !userId || loading || !isCurrent() || setupHydratingRef.current || setupHydratedRef.current === `${userId}:${groupId}`) return;

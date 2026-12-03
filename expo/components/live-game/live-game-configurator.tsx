@@ -1,7 +1,8 @@
+import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import type { DeckOption } from '@/components/table/match-participant-row';
@@ -224,7 +225,7 @@ export function LiveGameConfigurator({
       <View style={styles.wizardHeader}>
         <View style={styles.progressRow}>
           {[0, 1, 2, 3].map((index) => (
-            <View key={index} style={[styles.progressStep, index <= step && styles.progressStepActive]}><Text style={[styles.progressNumber, index <= step && styles.progressNumberActive]}>{index + 1}</Text></View>
+            <View key={index} accessibilityLabel={`${index + 1}: ${[labels.playerCount, labels.startingLife, labels.layout, labels.seats][index]}`} style={[styles.progressStep, index <= step && styles.progressStepActive]}><Text style={[styles.progressNumber, index <= step && styles.progressNumberActive]}>{index + 1} · {[labels.playerCount, labels.startingLife, labels.layout, labels.seats][index]}</Text></View>
           ))}
         </View>
         <Pressable
@@ -276,6 +277,9 @@ export function LiveGameConfigurator({
           {lifePresets.map((life) => (
             <Pressable
               key={life}
+              accessibilityRole="radio"
+              accessibilityState={{checked: startingLife === life, disabled: creatingDeck}}
+              accessibilityLabel={`${labels.startingLife}: ${life}`}
               disabled={creatingDeck} onPress={() => { if (!creatingDeck) onStartingLifeChange(life); }}
               style={({ pressed }) => [
                 styles.lifeButton,
@@ -518,14 +522,14 @@ const styles = StyleSheet.create({
   miniPlayers: { flexDirection: 'row', gap: 14, paddingTop: 8 },
   wizardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   progressRow: { flex: 1, flexDirection: 'row', gap: 5 },
-  progressStep: { flex: 1, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border },
-  progressStepActive: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 5, elevation: 2 },
-  progressNumber: { color: colors.muted, fontSize: 10, fontWeight: '900' },
-  progressNumberActive: { color: '#fff' },
+  progressStep: { flex: 1, minHeight: 54, padding: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border },
+  progressStepActive: { backgroundColor: colors.primary },
+  progressNumber: { color: colors.muted, fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  progressNumberActive: { color: colors.primaryForeground },
   interactivePressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   stepBadge: { width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primaryLight, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 7, elevation: 4 },
-  stepText: { color: '#fff', fontSize: 12, fontWeight: '900' },
+  stepText: { color: colors.primaryForeground, fontSize: 12, fontWeight: '900' },
   sectionTitle: { flex: 1, color: colors.foreground, fontSize: 20, fontWeight: '800' },
   resetButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.surfaceMuted },
   resetText: { color: colors.muted, fontSize: 11, fontWeight: '700' },

@@ -60,7 +60,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#24282c"
+        "backgroundColor": "#070908"
       },
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [

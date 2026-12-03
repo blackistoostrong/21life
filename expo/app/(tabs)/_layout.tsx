@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useWindowDimensions, type ColorValue } from 'react-native';
+import { Pressable, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';
@@ -18,16 +19,22 @@ function TabIcon({ name, focusedName, color, focused }: TabIconProps) {
 }
 
 export default function TabsLayout() {
-  const { copy } = useLanguage();
+  const { copy, language } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const tabBarHeight = resolveTabBarHeight(insets.bottom);
+  const { width, fontScale } = useWindowDimensions();
+  const tabBarHeight = resolveTabBarHeight(insets.bottom) + Math.max(0, fontScale - 1) * 32;
   const horizontalInset = tabBarHorizontalInset(width);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarPosition: width >= 700 ? 'left' : 'bottom',
+        tabBarLabelPosition: width >= 700 ? 'beside-icon' : 'below-icon',
+        tabBarActiveBackgroundColor: width >= 700 ? colors.selectionTint : 'transparent',
+        tabBarButton: ({style,children,onPress,onLongPress,accessibilityState,accessibilityLabel,testID,'aria-selected':selected,'aria-label':ariaLabel}) => <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="tab" accessibilityState={{...accessibilityState,selected: typeof selected === 'boolean' ? selected : accessibilityState?.selected}} accessibilityLabel={ariaLabel ?? accessibilityLabel} testID={testID} style={[style,{minHeight:48}]}>{children}</Pressable>,
+        tabBarItemStyle: { minHeight: width >= 700 ? 56 + Math.max(0, fontScale - 1) * 24 : 48 },
+        tabBarLabel: ({children,color}) => <Text maxFontSizeMultiplier={2} style={{color,fontSize:12,fontFamily:'Inter_600SemiBold',textAlign:width >= 700 ? 'left' : 'center'}}>{children}</Text>,
         headerTransparent: true,
         headerTitleStyle: { color: colors.foreground, fontWeight: '700' },
         headerTintColor: colors.foreground,
@@ -36,17 +43,20 @@ export default function TabsLayout() {
           backgroundColor: colors.card,
           borderTopColor: colors.borderSoft,
           borderTopWidth: 1,
-          height: tabBarHeight,
-          paddingTop: spacing.xs,
+          height: width >= 700 ? undefined : tabBarHeight,
+          width: width >= 700 ? 200 : undefined,
+          minWidth: width >= 700 ? 200 : undefined,
+          paddingTop: width >= 700 ? Math.max(insets.top, spacing.md) : spacing.xs,
           paddingBottom: Math.max(spacing.sm, insets.bottom),
-          paddingLeft: horizontalInset,
-          paddingRight: horizontalInset,
+          paddingLeft: width >= 700 ? 12 : horizontalInset,
+          paddingRight: width >= 700 ? 12 : horizontalInset,
         },
         tabBarActiveTintColor: colors.primaryMuted,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: '600',
+          fontFamily: 'Inter_600SemiBold',
           marginTop: 2,
         },
       }}
@@ -54,7 +64,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: copy('arenasTab'),
+          title: language === 'it' ? 'Gruppi' : 'Groups',
+          tabBarAccessibilityLabel: 'Playgroup',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="grid-outline" focusedName="grid" color={color} focused={focused} />
           ),

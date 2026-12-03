@@ -1,8 +1,8 @@
+import { Text } from '@/components/ui/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type NativeSyntheticEvent,
@@ -149,6 +149,7 @@ export function RichTextInput({
             </View>
             <TextInput
               ref={inputRef}
+              accessibilityLabel={label || placeholder || copy('editNotes')}
               value={value}
               selection={selection}
               onChangeText={onChangeText}

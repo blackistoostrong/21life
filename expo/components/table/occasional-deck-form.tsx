@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { CommanderPicker } from '@/components/commander/commander-picker';
 import { Button } from '@/components/ui/button';

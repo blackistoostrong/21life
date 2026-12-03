@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { ARENA_SEASON_MONTHS } from '@/lib/arena-seasons';
 

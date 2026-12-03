@@ -1,7 +1,8 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
-import { Input } from '@/components/ui/input';
+import { ManaColorBadge } from '@/components/ui/mana-color-pills';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MANA_COLOR_LABELS, MANA_COLOR_ORDER } from '@/lib/mana-colors';
 import { getProfileDisplayName } from '@/lib/profile-display';
@@ -18,15 +19,28 @@ export function ProfileDeckFilters({ controls, adminMode, targetProfiles }: {
   const { copy: t } = useLanguage();
   const { visibleDecks, deckSearchQuery, setDeckSearchQuery, deckColorFilter, setDeckColorFilter,
     deckPlayerFilter, setDeckPlayerFilter, deckSort, setDeckSort } = controls;
-  return <>{visibleDecks.length > 0 && (
-    <div className="mb-6 grid gap-3 rounded-lg border border-border/70 bg-black/20 p-3 md:grid-cols-2 xl:grid-cols-4">
+  return <>{(visibleDecks.length > 0 || adminMode || deckSearchQuery || deckColorFilter.length > 0 || deckPlayerFilter !== 'all') && (
+    <div className="profile-deck-filters mb-6 rounded-xl border border-border bg-background p-3 sm:p-4">
+      <div className={`grid items-start gap-3 ${adminMode ? 'md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_14rem]' : 'md:grid-cols-[minmax(0,1fr)_15rem]'}`}>
+      <label className={`profile-filter-search flex min-h-12 min-w-0 items-center gap-3 rounded-lg border border-input px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring ${adminMode ? 'md:col-span-2 xl:col-span-1' : ''}`}>
+        <Search aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+        <input
+          value={deckSearchQuery}
+          aria-label={t({it:'Cerca mazzi',en:'Search decks'})}
+          onChange={(event) => setDeckSearchQuery(event.target.value)}
+          placeholder={t({ it: 'Cerca per nome o comandante...', en: 'Search by name or commander...' })}
+          type="text"
+          enterKeyHint="search"
+          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+        />
+      </label>
       {adminMode && (
         <Select
           value={deckPlayerFilter}
           onValueChange={setDeckPlayerFilter}
           disabled={targetProfiles.length === 0}
         >
-          <SelectTrigger className="border-border bg-background/50 text-foreground md:col-span-2 xl:col-span-1">
+          <SelectTrigger aria-label={t({it:'Filtra per giocatore',en:'Filter by player'})} className="min-h-12 border-border bg-background text-foreground">
             <SelectValue placeholder={t({ it: 'Filtra per giocatore', en: 'Filter by player' })} />
           </SelectTrigger>
           <SelectContent>
@@ -41,21 +55,8 @@ export function ProfileDeckFilters({ controls, adminMode, targetProfiles }: {
           </SelectContent>
         </Select>
       )}
-      <div className="relative min-w-0">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={deckSearchQuery}
-          onChange={(event) => setDeckSearchQuery(event.target.value)}
-          placeholder={t({ it: 'Cerca per nome o comandante...', en: 'Search by name or commander...' })}
-          className="border-border bg-background/50 pl-9 text-foreground placeholder:text-muted-foreground"
-        />
-      </div>
-      <div className="flex min-h-10 items-center gap-1 rounded-md border border-border bg-background/50 px-2" aria-label={t({ it: 'Filtra per colori', en: 'Filter by colors' })}>
-        <button type="button" onClick={() => setDeckColorFilter([])} className={`rounded px-1.5 py-1 text-xs font-bold ${deckColorFilter.length === 0 ? 'bg-emerald-500/20 text-emerald-200' : 'text-muted-foreground'}`}>{t({ it: 'Tutti', en: 'All' })}</button>
-        {MANA_COLOR_ORDER.map((color) => <button key={color} type="button" onClick={() => setDeckColorFilter((current) => current.includes(color) ? current.filter((item) => item !== color) : [...current, color])} className={`grid h-7 w-7 place-items-center rounded-full text-xs font-black ${deckColorFilter.includes(color) ? 'bg-emerald-400 text-emerald-950' : 'bg-secondary text-muted-foreground'}`} title={t(MANA_COLOR_LABELS[color])}>{color}</button>)}
-      </div>
       <Select value={deckSort} onValueChange={(value) => setDeckSort(value as typeof deckSort)}>
-        <SelectTrigger aria-label={t({ it: 'Ordina mazzi', en: 'Sort decks' })} className="border-border bg-background/50 text-foreground">
+        <SelectTrigger aria-label={t({ it: 'Ordina mazzi', en: 'Sort decks' })} className="min-h-12 border-border bg-background text-foreground">
           <SelectValue placeholder={t({ it: 'Ordina per', en: 'Sort by' })} />
         </SelectTrigger>
         <SelectContent>
@@ -67,6 +68,23 @@ export function ProfileDeckFilters({ controls, adminMode, targetProfiles }: {
           <SelectItem value="fastest">{t({ it: 'Vittoria più veloce', en: 'Fastest win' })}</SelectItem>
         </SelectContent>
       </Select>
+      </div>
+      <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div role="group" className="flex flex-wrap items-center gap-1 sm:gap-2" aria-label={t({ it: 'Filtra per colori', en: 'Filter by colors' })}>
+          <button type="button" aria-pressed={deckColorFilter.length === 0} onClick={() => setDeckColorFilter([])} className={`min-h-12 rounded-lg border px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${deckColorFilter.length === 0 ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-accent'}`}>{t({ it: 'Tutti', en: 'All' })}</button>
+          {MANA_COLOR_ORDER.map((color) => (
+            <button key={color} type="button" aria-pressed={deckColorFilter.includes(color)} aria-label={t(MANA_COLOR_LABELS[color])}
+              onClick={() => setDeckColorFilter((current) => current.includes(color) ? current.filter((item) => item !== color) : [...current, color])}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${deckColorFilter.includes(color) ? 'border-primary bg-primary/10' : 'border-transparent hover:border-border hover:bg-accent'}`}
+              title={t(MANA_COLOR_LABELS[color])}>
+              <span aria-hidden="true"><ManaColorBadge color={color} size="md" /></span>
+            </button>
+          ))}
+        </div>
+      <div className="self-end sm:self-auto">
+      <Button variant="ghost" onClick={() => { setDeckSearchQuery(''); setDeckColorFilter([]); setDeckPlayerFilter('all'); setDeckSort('recent'); }}>{t({it:'Azzera filtri',en:'Reset filters'})}</Button>
+      </div>
+      </div>
     </div>
   )}</>;
 }

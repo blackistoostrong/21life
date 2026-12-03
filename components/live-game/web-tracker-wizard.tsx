@@ -47,13 +47,13 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
   const setupComplete = seats.length === playerCount
     && seats.every((seat) => Boolean(seat.participantKey && seat.deckId));
   return (
-    <div className="min-h-dvh bg-[radial-gradient(circle_at_top,#08100a_0%,#08080e_48%,#000_100%)] px-3 pb-10 pt-[max(1rem,env(safe-area-inset-top))] text-foreground sm:px-6">
+    <div className="min-h-dvh bg-background px-3 pb-10 pt-[max(1rem,env(safe-area-inset-top))] text-foreground sm:px-6">
       <WebJournalWarning error={journalError} className="mx-auto mb-4 max-w-5xl" />
       <div className="mx-auto max-w-5xl">
         <div className="mb-5 flex items-center gap-3">
           <Button variant="ghost" size="icon" aria-label={copy({ it: 'Torna al playgroup', en: 'Back to playgroup' })} onClick={onExit}><ArrowLeft /></Button>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">Live tracker</p>
+
             <h1 className="truncate text-2xl font-black">{arenaName}</h1>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-2 text-xs text-muted-foreground">
@@ -63,8 +63,8 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
           </div>
         </div>
 
-        <div className="rounded-3xl border border-emerald-500/25 bg-card/90 shadow-2xl shadow-emerald-950/30 backdrop-blur-xl">
-          <div className="rounded-t-3xl border-b border-border bg-gradient-to-r from-emerald-500/10 to-cyan-500/5 p-5 sm:p-7">
+        <div className="rounded-xl border border-emerald-500/25 bg-card/90 shadow-2xl shadow-emerald-950/30 ">
+          <div className="rounded-t-3xl border-b border-border bg-card p-5 sm:p-7">
             <h2 className="text-xl font-black">{copy({ it: 'Configura la partita', en: 'Set up the game' })}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{copy({ it: 'Scegli layout, posti e mazzi. L’ultima configurazione viene ricordata.', en: 'Choose layout, seats and decks. Your last setup is remembered.' })}</p>
           </div>
@@ -74,12 +74,13 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
               {[0, 1, 2, 3].map((step) => (
                 <button
                   key={step}
+                  aria-current={step === setupStep ? 'step' : undefined}
                   type="button"
                   aria-label={`${copy({ it: 'Passaggio', en: 'Step' })} ${step + 1}`}
                   disabled={occasionalCreationBusy}
                   onClick={() => { if (!occasionalCreationBusy) setSetupStep(step); }}
-                  className={cn('h-1.5 flex-1 rounded-full py-3 transition', step <= setupStep ? 'bg-emerald-400 bg-clip-content' : 'bg-white/10 bg-clip-content')}
-                />
+                  className={cn('min-h-12 flex-1 border-b-2 px-1 text-xs transition', step === setupStep ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
+                >{step + 1} · {[copy({it:'Giocatori',en:'Players'}),copy({it:'Vita',en:'Life'}),copy({it:'Disposizione',en:'Layout'}),copy({it:'Mazzi',en:'Decks'})][step]}</button>
               ))}
               <Button
                 size="sm"
@@ -123,11 +124,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   {[2, 3, 4, 5, 6].map((count) => (
                     <button
                       key={count}
+                      aria-pressed={playerCount === count}
                       onClick={() => changePlayerCount(count)}
                       className={cn(
-                        'group relative aspect-square max-h-24 rounded-3xl border text-2xl font-black transition hover:-translate-y-1 active:scale-95',
+                        'group relative aspect-square max-h-24 rounded-xl border text-2xl font-black transition hover:-translate-y-1 active:scale-95',
                         playerCount === count
-                          ? 'border-emerald-300 bg-gradient-to-br from-emerald-500/40 to-teal-500/15 text-white shadow-xl shadow-emerald-950/40'
+                          ? 'border-primary bg-primary/15 text-foreground'
                           : 'border-white/10 bg-white/[.035] text-muted-foreground hover:border-emerald-400/50 hover:text-white',
                       )}
                     >
@@ -144,11 +146,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   {[20, 25, 30, 40, 60].map((life) => (
                     <button
                       key={life}
+                      aria-pressed={startingLife === life}
                       onClick={() => setStartingLife(life)}
                       className={cn(
-                        'relative flex h-16 items-center justify-center rounded-3xl border text-2xl font-black transition hover:-translate-y-1 active:scale-95 sm:h-20',
+                        'relative flex h-16 items-center justify-center rounded-xl border text-2xl font-black transition hover:-translate-y-1 active:scale-95 sm:h-20',
                         startingLife === life
-                          ? 'border-cyan-300 bg-gradient-to-br from-cyan-500/25 to-emerald-500/15 text-cyan-50 shadow-xl shadow-cyan-950/20'
+                          ? 'border-primary bg-primary/15 text-foreground'
                           : 'border-white/10 bg-white/[.035] text-muted-foreground hover:border-cyan-400/45 hover:text-white',
                       )}
                     >
@@ -156,7 +159,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                       {startingLife === life ? <Check className="absolute right-4 top-4 h-4 w-4 text-cyan-200" /> : null}
                     </button>
                   ))}
-                  <label className="flex h-16 items-center gap-3 rounded-3xl border border-white/10 bg-white/[.035] px-4 focus-within:border-cyan-400/60 sm:h-20 sm:px-5">
+                  <label className="flex h-16 items-center gap-3 rounded-xl border border-white/10 bg-white/[.035] px-4 focus-within:border-cyan-400/60 sm:h-20 sm:px-5">
                     <Heart className="h-6 w-6 text-rose-300" />
                     <span className="sr-only">{copy({ it: 'Punti vita personalizzati', en: 'Custom starting life' })}</span>
                     <input
@@ -189,7 +192,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                         onClick={() => setLayoutVariant(variant)}
                         aria-pressed={layoutVariant === variant}
                         className={cn(
-                          'group relative rounded-3xl border p-3 text-left transition hover:-translate-y-1 active:scale-[.98] sm:p-4',
+                          'group relative rounded-xl border p-3 text-left transition hover:-translate-y-1 active:scale-[.98] sm:p-4',
                           layoutVariant === variant
                             ? 'border-emerald-300 bg-emerald-500/15 shadow-xl shadow-emerald-950/30'
                             : 'border-white/10 bg-white/[.035] hover:border-emerald-400/45',
@@ -227,7 +230,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                     className="mx-auto w-full self-center"
                     style={{ maxWidth: 'min(100%, calc(52vh * 25 / 17))' }}
                   >
-                  <div className="relative aspect-[25/17] w-full overflow-hidden rounded-3xl border border-emerald-400/20 bg-[radial-gradient(circle_at_center,#0a120c_0%,#08080d_68%)] shadow-inner">
+                  <div className="relative aspect-[25/17] w-full overflow-hidden rounded-xl border border-emerald-400/20 bg-background shadow-inner">
                     <div className="pointer-events-none absolute inset-2 rounded-[1.15rem] border border-emerald-100/[.06]" />
                     {setupToolbarBand ? (
                       <span
@@ -239,7 +242,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                           height: `${setupToolbarBand.height / 6.8}%`,
                         }}
                       >
-                        {copy({ it: 'centro tavolo', en: 'table center' })}
+
                       </span>
                     ) : null}
                     {setupLayouts.map((layout, index) => {
@@ -277,7 +280,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   </div>
                   </div>
 
-                  <div className="rounded-3xl border border-white/10 bg-black/20 p-4">
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-4">
                     <p className="mb-3 text-xs font-black uppercase tracking-[.18em] text-emerald-300">{copy({ it: 'Posto', en: 'Seat' })} {setupSeatIndex + 1}</p>
                     <select
                       data-testid="live-player-select"
@@ -288,7 +291,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                       className="h-12 w-full rounded-xl border border-input bg-card px-3 font-semibold outline-none focus:border-emerald-400"
                     >
                       <option value="">{copy({ it: 'Scegli giocatore', en: 'Choose player' })}</option>
-                      {participants.map((entry) => (
+                      {[...participants].sort((a,b) => Number(a.isGuest)-Number(b.isGuest)).map((entry) => (
                         <option key={entry.key} value={entry.key} disabled={usedKeys.includes(entry.key) && entry.key !== activeSetupSeat?.participantKey}>{entry.displayName}</option>
                       ))}
                     </select>

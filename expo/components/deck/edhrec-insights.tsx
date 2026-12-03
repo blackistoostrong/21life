@@ -1,4 +1,5 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useEdhrecStats } from '@/hooks/use-edhrec-stats';
 import { colors } from '@/constants/theme';
