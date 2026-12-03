@@ -300,7 +300,7 @@ input,textarea { caret-color:#b5f374; }
 .dashboard-masthead > .web-panel-actions { padding-left:0; padding-right:0; border-top:0; }
 .dashboard-group-lead, .dashboard-group-lead:hover { background:hsl(var(--primary)); border-color:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
 .dashboard-group-lead .dashboard-group-title { font-size:clamp(28px, 3vw, 36px); line-height:1.15; font-weight:700; color:hsl(var(--primary-foreground)); }
-.dashboard-group-lead .text-muted-foreground, .dashboard-group-lead .dashboard-group-members { color:hsl(var(--primary-foreground) / .86); }
+.dashboard-group-lead .text-muted-foreground:not(button), .dashboard-group-lead .dashboard-group-members { color:hsl(var(--primary-foreground) / .86); }
 .dashboard-group-lead .dashboard-group-footer { border-color:hsl(var(--primary-foreground) / .25); }
 .dashboard-group-lead button { color:hsl(var(--foreground)); background:hsl(var(--background)); border-color:hsl(var(--background)); }
 .dashboard-group-lead button:hover { background:hsl(var(--card)); }

@@ -413,7 +413,7 @@ export default function DashboardPage() {
                   <CardHeader className="dashboard-group-header space-y-4 p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 space-y-2">
-                        <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors group-hover:text-emerald-200 sm:text-3xl">
+                        <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors sm:text-3xl">
                           <Link href={`/table/${group.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(event) => event.stopPropagation()}>{group.name}</Link>
                         </CardTitle>
                         <p className="dashboard-group-members text-sm text-muted-foreground">{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</p>
@@ -497,7 +497,7 @@ export default function DashboardPage() {
           {personalAnalytics ? (
             <dl>
               {[
-                { label: t({ it: 'Partite', en: 'Games' }), value: personalAnalytics.gamesPlayed },
+                { label: t({ it: 'Partite', en: 'Matches' }), value: personalAnalytics.gamesPlayed },
                 { label: t({ it: 'Win rate', en: 'Win rate' }), value: formatWinRate(personalAnalytics) },
                 { label: t({ it: 'Mazzi', en: 'Decks' }), value: personalAnalytics.uniqueDecks },
                 { label: t({ it: 'Vittorie', en: 'Wins' }), value: personalAnalytics.wins },
@@ -621,7 +621,7 @@ export default function DashboardPage() {
                 <div className="dashboard-mobile-metrics grid grid-cols-2 gap-3">
                   <Card className="border-border/70 bg-card/60">
                     <CardContent className="p-4">
-                      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{t({ it: 'Partite', en: 'Games' })}</p>
+                      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{t({ it: 'Partite', en: 'Matches' })}</p>
                       <p className="mt-1 text-2xl font-bold text-foreground">{personalAnalytics.gamesPlayed}</p>
                     </CardContent>
                   </Card>
