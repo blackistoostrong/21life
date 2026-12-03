@@ -272,13 +272,15 @@ test('profile collection preserves favorite priority, search, colors and metric 
   await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
   const grid = page.locator('.web-deck-grid');
   const names = grid.locator('h3');
-  await expect(grid.getByTitle('1 wins in 10 games', { exact: true })).toBeVisible();
+  const record = grid.getByTitle('1W-8L-1D', { exact: true });
+  await expect(record).toBeVisible();
+  await expect(record.getByText('11%', {exact:true})).toBeVisible();
   await expect(names).toHaveText(['Collection Alpha', 'Collection Gamma', 'Collection Beta']);
   await page.getByRole('combobox', { name: 'Sort decks', exact: true }).click();
   await page.getByRole('option', { name: 'Games played', exact: true }).click();
   await expect(names).toHaveText(['Collection Alpha', 'Collection Beta', 'Collection Gamma']);
   const colors = page.locator('[aria-label="Filter by colors"]');
-  await colors.getByRole('button', { name: 'U', exact: true }).click();
+  await colors.getByRole('button', { name: 'Blue', exact: true }).click();
   await expect(names).toHaveText(['Collection Alpha', 'Collection Gamma']);
   const search = page.getByPlaceholder('Search by name or commander...', { exact: true });
   await search.fill('Gamma commander');

@@ -68,7 +68,9 @@ popd
 
 echo [5/6] Build release APK
 pushd "%EXPO_DIR%\android"
-call "%EXPO_DIR%\android\gradlew.bat" :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --console=plain
+rem Expo57's default 512m metaspace exhausted during the verified 9.3 build.
+rem Bound parallel native work and use the same successful 4G/2G JVM budget.
+call "%EXPO_DIR%\android\gradlew.bat" :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" --max-workers=4 --console=plain
 if errorlevel 1 (
     popd
     goto :fail
