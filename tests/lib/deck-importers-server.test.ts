@@ -39,7 +39,7 @@ describe('fetchFromArchidekt commander options', () => {
         ...responses[url],
         commanders: [{ name: 'Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight' }],
       },
-      'https://archidekt.com/decks/22733112/': '<span>Estimated</span><span>Bracket:</span><b>Core</b><span>(2)</span>',
+      'https://archidekt.com/decks/22733112': '<span>Estimated</span><span>Bracket:</span><b>Core</b><span>(2)</span>',
     });
     const deck = await fetchDeckFromSource('archidekt', '22733112', { fresh: true });
     expect(deck.commanderOptions.map((option) => option.name)).toEqual([

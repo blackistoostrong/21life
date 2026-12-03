@@ -258,7 +258,8 @@ async function fetchEstimatedArchidektBracket(deckId: string, signal?: AbortSign
   const numericId = Number(deckId);
   if (!Number.isSafeInteger(numericId) || numericId <= 0) return null;
   try {
-    const response = await fetch(`https://archidekt.com/decks/${numericId}/`, {
+    // The HTML route is canonical without a trailing slash (the API keeps it).
+    const response = await fetch(`https://archidekt.com/decks/${numericId}`, {
       redirect: 'error',
       signal,
       headers: {
