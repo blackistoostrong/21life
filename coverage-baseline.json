@@ -294,10 +294,10 @@
     "statements": 100
   },
   "lib/deck-performance-analytics.ts": {
-    "lines": 98.11,
+    "lines": 98.07,
     "branches": 70.14,
-    "functions": 91.17,
-    "statements": 93.58
+    "functions": 90.62,
+    "statements": 93.33
   },
   "lib/deck-ranking-visibility.ts": {
     "lines": 100,

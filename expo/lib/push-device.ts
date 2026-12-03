@@ -161,19 +161,33 @@ export async function revokeCurrentDevice() {
   if (!previous || !session || previous.userId !== session.user.id) return;
   const token = previous.token,
     accessToken = session.access_token;
-  const result = await apiDelete(
+  const remove = (bearer: string) => apiDelete(
     "/api/push-tokens",
     { token },
     {
       authenticated: false,
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: { Authorization: `Bearer ${bearer}` },
       timeoutMs: 5_000,
     },
   );
+  let result = await remove(accessToken);
+  if (result.status === 401) {
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.data.session?.user.id === session.user.id) {
+      result = await remove(refreshed.data.session.access_token);
+    }
+  }
   if (result.status !== 200) {
     suspended = false;
-    throw new Error("PUSH_UNREGISTER_FAILED");
+    throw new PushRevocationError(result.status);
   }
   registered = null;
   await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
+}
+
+export class PushRevocationError extends Error {
+  constructor(readonly status: number) {
+    super('PUSH_UNREGISTER_FAILED');
+    this.name = 'PushRevocationError';
+  }
 }

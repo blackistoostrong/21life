@@ -14,7 +14,7 @@ export function getPlaygroupGuideCopy(language: string, mode: GuideMode) {
     join: it ? 'Ho un invito' : 'I have an invite',
     invite: it ? 'Invita e gestisci giocatori' : 'Invite and manage players',
     play: it ? 'Prepara la partita' : 'Prepare game',
-    record: it ? 'Registra risultato' : 'Record result',
+    record: it ? 'Registra partita' : 'Record Match',
     steps: mode === 'welcome' ? it ? [
       'Crea un Playgroup per riunire amici, mazzi e risultati.',
       'Hai un invito? Entra direttamente nel gruppo dei tuoi amici.',
@@ -24,11 +24,11 @@ export function getPlaygroupGuideCopy(language: string, mode: GuideMode) {
     ] : mode === 'group' ? it ? [
       'Invita gli utenti registrati. Gli inviti in attesa sono visibili nella gestione giocatori; per chi non ha un account puoi aggiungere un ospite.',
       'Prepara il tavolo: numero di giocatori, vita iniziale, disposizione, poi giocatori e mazzi. Le configurazioni salvate restano disponibili.',
-      'Gioca live usa il dispositivo condiviso come contavita. Registra risultato serve se la partita è già finita. Stagioni e statistiche possono aspettare.',
+      'Gioca usa il dispositivo condiviso come contavita. Registra partita serve se la partita è già finita. Stagioni e statistiche possono aspettare.',
     ] : [
       'Invite registered users. Pending invites remain visible in player management; add a guest for someone without an account.',
       'Prepare the table: player count, starting life, layout, then players and decks. Saved setups remain available.',
-      'Play live uses your shared device as a life counter. Record result is for a game already finished. Seasons and statistics can wait.',
+      'Play Game uses your shared device as a life counter. Record Match is for a game already finished. Seasons and statistics can wait.',
     ] : it ? [
       '+ e − modificano la vita; tieni premuto per variazioni di 10. Annulla e Ripristina recuperano le variazioni.',
       'Trascina fra due giocatori per aprire la conferma del danno: controlla fonte, bersaglio e quantità. I comandi del posto offrono anche le azioni esplicite.',

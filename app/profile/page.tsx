@@ -251,7 +251,6 @@ export default function ProfilePage() {
                 { label: t({ it: 'Mazzi attivi', en: 'Active decks' }), value: visibleDecks.length, tone: 'from-violet-500/20 to-violet-950/10', icon: Star },
               ].map(({ label, value, tone, icon: Icon }) => <div key={label} className={`rounded-xl border border-white/10 bg-gradient-to-br ${tone} p-3`}><div className="flex items-center justify-between text-xs text-muted-foreground"><span>{label}</span><Icon className="h-4 w-4 text-white/70" /></div><p className="mt-2 text-2xl font-bold text-foreground">{value}</p></div>)}
             </div>
-            {!metricsLoading && !metricsError && (personalSnapshot.favorite || personalSnapshot.mostPlayed) ? <div className="mt-3 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-amber-300/15 bg-amber-500/5 p-3"><p className="text-xs text-amber-200/70">{t({ it: 'Maggiore maestria', en: 'Highest mastery' })}</p><p className="mt-1 truncate font-semibold text-foreground">{personalSnapshot.favorite?.name || '—'}</p></div><div className="rounded-xl border border-cyan-300/15 bg-cyan-500/5 p-3"><p className="text-xs text-cyan-200/70">{t({ it: 'Più giocato', en: 'Most played' })}</p><p className="mt-1 truncate font-semibold text-foreground">{personalSnapshot.mostPlayed?.name || '—'}</p></div></div> : null}
           </section>
         )}
 
@@ -271,7 +270,6 @@ export default function ProfilePage() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:flex gap-2">
-            {user ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
             <Button
               variant="outline"
               onClick={handleRefreshDecks}
@@ -292,6 +290,9 @@ export default function ProfilePage() {
         </div>
 
         <ProfileDeckFilters controls={collection} adminMode={adminMode} targetProfiles={targetProfiles} />
+        <div className="mb-4 mt-2">
+            {user ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
+        </div>
 
         {filteredDecks.length > 0 ? (
           <DeckCollectionInsights

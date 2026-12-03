@@ -354,7 +354,7 @@
       "Do preserve native and web measurements where their platform conventions differ.",
       "Do keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.",
       "Do retain the 200-unit native tablet rail width and minimum width, safe-area padding, 48-unit navigation targets and grid calculations based on width remaining after the rail.",
-      "Do keep all five native Playgroup tabs visible in one equal-width fixed row, or two rows below width 360 or above font scale 1.1; never scroll them horizontally. Keep the native name/season header compact and the season label accessibility-only.",
+      "Do keep all five native Playgroup tabs visible in one equal-width fixed row, or two rows below width 360 or above font scale 1.1; never scroll them horizontally. Give the Playgroup a people mark and prominent name; show season dates in a compact tonal tile, keep the season label accessibility-only and invite code secondary. Use Play Game / Record Match (Gioca / Registra partita).",
       "Do keep the web language switcher in document flow and omit it on login and the fullscreen live table route.",
       "Do use the shared people geometry for Playgroup, a full-width notifications title with actions below, and a question-mark disclosure for ranking calculations and award methodology: inline on native, mouse hover or click with keyboard and Escape on web."
     ],

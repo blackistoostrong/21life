@@ -20,7 +20,6 @@ type TableDecksTabProps = {
   labels: {
     noDeckStatsTitle: string;
     noDeckStatsBody: string;
-    bestDeck: string;
     uniqueDecks: string;
     winRate: string;
     trackedDecks: string;
@@ -56,7 +55,6 @@ export function TableDecksTab({ commanderStats, labels }: TableDecksTabProps) {
   return (
     <View style={styles.section}>
       <View style={styles.summaryRow}>
-        <StatCard compact label={labels.bestDeck} value={visibleDecks[0]?.commander || '—'} />
         <StatCard compact label={labels.uniqueDecks} value={commanderStats.length} />
       </View>
 

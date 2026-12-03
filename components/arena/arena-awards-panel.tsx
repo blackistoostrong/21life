@@ -66,8 +66,6 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                             ? { icon: Crown, title: t({ it: 'Eterno Secondo', en: 'Runner-up' }), tone: 'text-amber-300', badge: 'border-amber-300/50 bg-amber-400/15 shadow-amber-400/25' }
                             : leadAward.kind === 'archenemy'
                               ? { icon: Skull, title: 'Archenemy', tone: 'text-red-300', badge: 'border-red-300/40 bg-red-400/10 shadow-red-400/20' }
-                              : leadAward.kind === 'comebacker'
-                                ? { icon: TrendingUp, title: 'Comebacker', tone: 'text-emerald-300', badge: 'border-emerald-300/40 bg-emerald-400/10 shadow-emerald-400/20' }
                                 : leadAward.kind === 'one_trick'
                                   ? { icon: Target, title: 'The one-trick', tone: 'text-blue-300', badge: 'border-blue-300/40 bg-blue-400/10 shadow-blue-400/20' }
                                   : leadAward.kind === 'combo_winner'
@@ -84,8 +82,6 @@ export function ArenaAwardsPanel({ status, awardsView, setAwardsView, arenaAward
                             ? t({ it: 'Il mazzo arrivato più spesso al secondo posto.', en: 'The deck that finished second most often.' })
                             : leadAward.kind === 'archenemy'
                               ? t({ it: 'Il mazzo sconfitto per primo più spesso.', en: 'The deck eliminated first most often.' })
-                              : leadAward.kind === 'comebacker'
-                                ? t({ it: 'Le vittorie ottenute dopo essere stato in svantaggio.', en: 'Wins earned after falling behind.' })
                                 : leadAward.kind === 'one_trick'
                                   ? t({ it: 'Il mazzo portato al tavolo più spesso.', en: 'The deck brought to the table most often.' })
                                   : leadAward.kind === 'combo_winner'

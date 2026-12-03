@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { TableArena } from '@/components/live-game/table-arena';
@@ -146,7 +146,7 @@ export default function CounterScreen() {
       ...recap.players.map((player) => `${player.displayName}: ${player.life} ${copy('quickGameLife')} · ${player.infect} ${copy('quickGamePoison')} · ${Object.values(player.commanderDamageFrom).reduce((sum, value) => sum + value, 0)} ${copy('quickGameCommanderDamage')}`),
     ].join('\n');
     return <Screen background="solid">
-      <ScrollView contentContainerStyle={styles.setupContent}>
+      <View style={styles.setupContent}>
         <Text style={styles.title}>{copy('quickGameSummary')}</Text>
         <Text style={styles.subtitle}>{formatLabel} · {durationMinutes} min · {winner ? copy('quickGameWinner').replace('{value}', winner.displayName) : copy('quickGameWinnerUnknown')}</Text>
         {recap.players.map((player) => <View key={player.participantKey} style={styles.recapPlayer}>
@@ -166,13 +166,13 @@ export default function CounterScreen() {
           void AsyncStorage.removeItem(STORAGE_KEY);
           router.back();
         }} />
-      </ScrollView>
+      </View>
     </Screen>;
   }
 
   if (!state) {
     return <Screen background="solid">
-      <ScrollView contentContainerStyle={styles.setupContent}>
+      <View style={styles.setupContent}>
         <Text style={styles.title}>{copy('quickGame')}</Text>
         <Text style={styles.subtitle}>{copy('quickGameSetupHint')}</Text>
         <View style={styles.formatRow}>
@@ -186,7 +186,7 @@ export default function CounterScreen() {
         </View>)}
         <Button label={copy('startGame')} icon="play" testID="counter-start-game" onPress={() => void start()} />
         <Button label={copy('back')} variant="ghost" onPress={() => router.back()} />
-      </ScrollView>
+      </View>
     </Screen>;
   }
 

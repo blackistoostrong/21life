@@ -22,7 +22,6 @@ type Props = {
     executioner: string;
     runnerUp: string;
     archenemy: string;
-    comebacker: string;
     oneTrick: string;
     comboWinner: string;
     junkMaster: string;
@@ -40,7 +39,6 @@ function getAwardVisual(kind: ArenaAward['kind']) {
     case 'executioner': return { icon: 'locate' as const, color: '#fda4af', backgroundColor: 'rgba(244,63,94,0.16)' };
     case 'runner_up': return { icon: 'trophy' as const, color: '#fde68a', backgroundColor: 'rgba(251,191,36,0.18)' };
     case 'archenemy': return { icon: 'skull' as const, color: '#fca5a5', backgroundColor: 'rgba(248,113,113,0.16)' };
-    case 'comebacker': return { icon: 'trending-up' as const, color: colors.primaryLight, backgroundColor: colors.selectionTintStrong };
     case 'one_trick': return { icon: 'locate' as const, color: '#93c5fd', backgroundColor: 'rgba(96,165,250,0.16)' };
     case 'combo_winner': return { icon: 'sparkles' as const, color: '#5eead4', backgroundColor: 'rgba(45,212,191,0.16)' };
     default: return { icon: 'ribbon' as const, color: '#bef264', backgroundColor: 'rgba(163,230,53,0.16)' };
@@ -76,8 +74,6 @@ export function TableAwardsTab({ awards, labels }: Props) {
               ? labels.runnerUp
               : leadAward.kind === 'archenemy'
                 ? labels.archenemy
-                : leadAward.kind === 'comebacker'
-                  ? labels.comebacker
                   : leadAward.kind === 'one_trick'
                     ? labels.oneTrick
                     : leadAward.kind === 'combo_winner'

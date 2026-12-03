@@ -261,8 +261,6 @@ export default function ProfileScreen() {
             <View style={styles.snapshot}><Text style={styles.snapshotLabel}>Win rate</Text><Text style={styles.snapshotValue}>{metricsLoading || metricsError ? '—' : formatWinRate(personalSnapshot)}</Text></View>
             <View style={styles.snapshot}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Mazzi' : 'Decks'}</Text><Text style={styles.snapshotValue}>{catalogError ? '—' : activeDecks.length}</Text></View>
           </View>
-          <Button label={`${copy('archivedDecks')} (${catalogError ? '—' : decks.length - activeDecks.length})`} icon="archive-outline" variant="ghost" size="sm" onPress={() => router.push('/archived-decks')} />
-          {!metricsLoading && !metricsError && personalSnapshot.favorite ? <Text style={styles.favorite}>{language === 'it' ? 'Maggiore maestria' : 'Highest mastery'} · {personalSnapshot.favorite.name}</Text> : null}
         </PhyrexianPanel>
 
         {activeDecks.length > 0 ? (
@@ -368,6 +366,8 @@ export default function ProfileScreen() {
             ]}
           />
         ) : null}
+
+      <Button label={`${copy('archivedDecks')} (${catalogError ? '—' : decks.length - activeDecks.length})`} icon="archive-outline" variant="ghost" size="sm" onPress={() => router.push('/archived-decks')} />
 
       {!catalogError && !decksLoading && filteredDecks.length === 0 ? (
         <PhyrexianPanel style={styles.emptyCard}>

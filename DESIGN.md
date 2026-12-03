@@ -168,7 +168,7 @@ Use the shared panel surface and clear borders to group related work. The dashbo
 
 All five native Playgroup section tabs remain visible: normally equal-width items in one fixed row, switching to two rows below 360 units or when font scale exceeds 1.1. They never scroll horizontally and keep their full labels without automatic font shrinking. This native policy supersedes the earlier scrolling-tab guidance; the web tab strip retains its own behavior.
 
-The native command panel keeps a compact Playgroup name/season header. Its season label is accessibility text only; visible season title and dates sit together in a compact text group without an eyebrow or a permanent “Play live” explanation. Its secondary Record result action uses the small text variant for a single-line default-phone label while retaining the panel's minimum target height. Back actions retain a 48-unit target.
+The Playgroup command panel is the focal surface: a shared people mark, a prominent group name, supporting description and a compact, separately toned season tile with dates. The invite code remains secondary. Its season label is accessibility text only; no eyebrow or permanent gameplay explanation. Actions read Play Game / Record Match (Gioca / Registra partita), with Resume game preserved for an active session. Back actions retain a 48-unit target. Profile archive navigation sits below filters; the redundant highest-mastery annotation and best-deck ranking summary are omitted. Comebacker is retired from award generation and rendering; historical metrics are preserved.
 
 The notifications screen gives its title a full-width row and places its wrapping actions below it. Notification cards use full borders rather than a decorative side stripe; known legacy product titles normalize to Playgroup without rewriting user-authored names or bodies. Compact deck cards likewise omit the decorative left accent. Ranking numerals use dark on-primary text over their lime or bronze badge surfaces.
 
@@ -205,3 +205,5 @@ The shared icon registry is `packages/features/brand-icons/icons.ts`, with web S
 - **Don't** claim remote persistence from a local recap or pending journal state.
 - **Don't** confuse leaving a game screen with pausing its clock, discarding it or saving its final result.
 - **Don't** treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.
+
+Shared native modals avoid the keyboard at the container level, including their footer. Scrolling forms also follow the focused input; custom scrolling screens must retain this behavior. Logout confirms push-device revocation before clearing credentials, ends only the current session, and must not attribute every service error to connectivity.

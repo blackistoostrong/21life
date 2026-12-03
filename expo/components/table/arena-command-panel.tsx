@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/button';
 import { PanelWithActions } from '@/components/ui/panel-with-actions';
-import { colors } from '@/constants/theme';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { colors, spacing, radii } from '@/constants/theme';
 
 type ArenaCommandPanelProps = {
   name: string;
@@ -31,6 +32,7 @@ export function ArenaCommandPanel({
   return (
     <PanelWithActions
       variant="strong"
+      style={styles.panel}
       actions={(
         <>
           <Button
@@ -50,16 +52,25 @@ export function ArenaCommandPanel({
         </>
       )}
     >
-      <Text style={styles.name}>{name}</Text>
+      <View style={styles.heading}>
+        <View style={styles.groupMark}><BrandIcon name="playgroup" size={28} color={colors.primary} /></View>
+        <Text style={styles.name} accessibilityRole="header">{name}</Text>
+      </View>
       {description ? <Text style={styles.description}>{description}</Text> : null}
-      {season ? <View style={styles.season} accessibilityLabel={season.label}><Ionicons name="calendar-outline" size={17} color={colors.muted} /><View style={styles.seasonCopy}><Text style={styles.seasonTitle}>{season.title}</Text><Text style={styles.seasonDates}>{season.dates}</Text></View></View> : null}
-      <Text style={styles.inviteMeta}>{labels.invite}: {inviteCode}</Text>
+      <View style={styles.details}>
+        {season ? <View style={styles.season} accessibilityLabel={season.label}><Ionicons name="calendar-outline" size={18} color={colors.primary} /><View style={styles.seasonCopy}><Text style={styles.seasonTitle}>{season.title}</Text><Text style={styles.seasonDates}>{season.dates}</Text></View></View> : null}
+        <View style={styles.invite}><Ionicons name="key-outline" size={15} color={colors.muted} /><Text style={styles.inviteMeta}>{labels.invite}: <Text style={styles.inviteCode}>{inviteCode}</Text></Text></View>
+      </View>
     </PanelWithActions>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: { backgroundColor: colors.primarySurface, borderColor: colors.borderAccent },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  groupMark: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   name: {
+    flex: 1,
     color: colors.foreground,
     fontSize: 26,
     fontWeight: '700',
@@ -70,11 +81,14 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   inviteMeta: {
-    color: colors.primaryMuted,
+    color: colors.muted,
     fontSize: 12,
     fontWeight: '600',
   },
-  season: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  details: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
+  invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
+  inviteCode: { color: colors.primaryLight, fontWeight: '700' },
+  season: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radii.md, padding: spacing.md, maxWidth: '100%' },
   seasonCopy: { flex: 1, gap: 2 },
   seasonTitle: { color: colors.foreground, fontSize: 13, fontWeight: '800' },
   seasonDates: { color: colors.muted, fontSize: 12 },

@@ -392,17 +392,17 @@ export default function TablePage() {
         {decksError && <ArenaCatalogError resource="decks" onRetry={() => loadArenaDecks(members.map(member => member.id))} />}
         <PanelWithActions
           variant="strong"
-          className="relative mb-5 sm:mb-8"
+          className="relative mb-5 border-primary/35 bg-primary/10 sm:mb-6"
           actions={(
             <>
               <Button
                 onClick={() => router.push(`/table/${groupId}/play`)}
-                className="flex-1 bg-gradient-to-r from-emerald-600 via-teal-600 to-teal-600 font-bold shadow-lg shadow-emerald-950/30 hover:from-emerald-500 hover:to-teal-500"
+                className="flex-1 font-bold"
               >
                 <Swords className="mr-2 h-4 w-4" />
                 {activeLiveGameId
                   ? t({ it: 'Riprendi partita', en: 'Resume game' })
-                  : t({ it: 'Gioca live', en: 'Play live' })}
+                  : t({ it: 'Gioca', en: 'Play Game' })}
               </Button>
               <Button
                 onClick={() => {
@@ -414,7 +414,7 @@ export default function TablePage() {
                 className="flex-1 border-emerald-500/35 bg-emerald-500/5 font-semibold text-foreground hover:bg-emerald-500/15"
               >
                 <Target className="mr-2 h-4 w-4" />
-                {t({ it: 'Registra risultato', en: 'Record result' })}
+                {t({ it: 'Registra partita', en: 'Record Match' })}
               </Button>
               <Button
                 type="button"
@@ -468,7 +468,7 @@ export default function TablePage() {
 
           <div className="mt-1 flex min-w-0 items-center gap-2 lg:pr-24">
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="break-words text-2xl font-bold text-foreground">{group.name}</h1>
+              <h1 className="break-words text-3xl font-bold leading-tight text-foreground">{group.name}</h1>
               {canManageGroup && (
                 <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => { if (group?.id === groupId) setArenaSettingsOwner(arenaSettingsContext); }} aria-label={t({ it: 'Modifica playgroup', en: 'Edit playgroup' })}>
                   <Pencil className="h-4 w-4" />
@@ -477,16 +477,16 @@ export default function TablePage() {
             </div>
           </div>
           {group.description ? <p className="text-sm text-muted-foreground">{group.description}</p> : null}
-          <p className="font-mono text-xs font-semibold text-emerald-300">
+          <p className="text-sm font-semibold text-primary">
             {t({ it: 'Invito', en: 'Invite' })}: {group.invite_code}
           </p>
         </PanelWithActions>
 
         {seasonContext ? (
-          <Card className="mb-5 border-emerald-500/25 bg-emerald-950/15">
+          <Card className="mb-5 w-fit max-w-full border-border bg-card">
             <CardContent className="py-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                <p className="text-sm font-semibold text-primary">
                   {formatArenaSeasonLabel(
                     seasonContext.currentSeasonStart,
                     seasonContext.currentSeasonEnd,

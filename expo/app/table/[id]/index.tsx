@@ -744,7 +744,6 @@ export default function TableScreen() {
             labels={{
               noDeckStatsTitle: copy('noDeckStatsTitle'),
               noDeckStatsBody: copy('noDeckStatsBody'),
-              bestDeck: copy('bestDeck'),
               uniqueDecks: copy('uniqueDecks'),
               winRate: copy('winRate'),
               trackedDecks: copy('trackedDecks'),
@@ -779,13 +778,12 @@ export default function TableScreen() {
               executioner: 'Executioner',
               runnerUp: copy('awardRunnerUp'),
               archenemy: copy('awardArchenemy'),
-              comebacker: copy('awardComebacker'),
               oneTrick: copy('awardOneTrick'),
               comboWinner: copy('awardComboWinner'),
               junkMaster: copy('awardJunkMaster'),
               descriptions: {
                 fastest: copy('awardFastestHint'), group_slugger: copy('awardSluggerHint'), executioner: copy('awardExecutionerHint'),
-                runner_up: copy('awardRunnerUpHint'), archenemy: copy('awardArchenemyHint'), comebacker: copy('awardComebackerHint'),
+                runner_up: copy('awardRunnerUpHint'), archenemy: copy('awardArchenemyHint'),
                 one_trick: copy('awardOneTrickHint'), combo_winner: copy('awardComboWinnerHint'), junk_master: copy('awardJunkMasterHint'),
               },
               trackedGames: copy('trackedGames'),

@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
 import { useReducedMotion } from '@/lib/reduced-motion';
@@ -73,7 +73,7 @@ export function Modal({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.keyboardAvoid}>
+      <KeyboardAvoidingView behavior="padding" style={styles.keyboardAvoid}>
         <View
           style={[
             styles.root,
@@ -95,7 +95,7 @@ export function Modal({
             {panel}
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }

@@ -62,8 +62,8 @@
   "lib/arena-analytics-bundle.ts": {
     "lines": 96.42,
     "branches": 73.75,
-    "functions": 92.59,
-    "statements": 94.44
+    "functions": 92.45,
+    "statements": 94.39
   },
   "lib/arena-archidekt-sync.ts": {
     "lines": 100,

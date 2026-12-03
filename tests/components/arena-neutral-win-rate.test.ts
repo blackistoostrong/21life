@@ -37,6 +37,6 @@ it('excludes a draw-only player from the displayed unweighted player average',()
 it('does not invent zero-percent deck rates when the ranked deck selection is empty',()=>{
  const rendered=renderToStaticMarkup(createElement(ArenaDeckSummary,{visibleDeckStats:[],totalDecks:0}))
   .replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
- expect(rendered).not.toContain('0%');expect(rendered).toContain('— win rate');
+ expect(rendered).not.toContain('0%');expect(rendered).not.toContain('Best Deck');
  expect(rendered).toMatch(/Avg Win Rate\s+—/);
 });
