@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import { DeckImage } from '@/components/deck/deck-image';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Input } from '@/components/ui/input';
 import { colors } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';
@@ -161,12 +160,11 @@ export function CommanderPicker({
       ) : null}
 
       {!searching && results.length > 0 && !selectedCommander ? (
-        <KeyboardAwareScrollView
+        <ScrollView
           style={styles.resultsScroll}
           nestedScrollEnabled
           keyboardShouldPersistTaps="always"
           keyboardDismissMode="none"
-          bottomOffset={12}
         >
           <View style={styles.results}>
             {results.map((commander) => (
@@ -189,7 +187,7 @@ export function CommanderPicker({
               </Pressable>
             ))}
           </View>
-        </KeyboardAwareScrollView>
+        </ScrollView>
       ) : null}
 
       {!selectedCommander && searchQuery.trim().length >= 2 && !searching && results.length === 0 ? (
@@ -266,13 +264,12 @@ export function CommanderPicker({
           ) : null}
 
           {partnerResults.length > 0 ? (
-            <KeyboardAwareScrollView
+            <ScrollView
               style={styles.partnerResultsScroll}
               nestedScrollEnabled
               keyboardShouldPersistTaps="always"
               keyboardDismissMode="none"
-              bottomOffset={12}
-            >
+                >
               <View style={styles.results}>
                 {partnerResults.map((result) => (
                   <Pressable
@@ -294,7 +291,7 @@ export function CommanderPicker({
                   </Pressable>
                 ))}
               </View>
-            </KeyboardAwareScrollView>
+            </ScrollView>
           ) : null}
 
           {!searchingPartner && partnerSearchQuery.length >= 2 && partnerResults.length === 0 ? (

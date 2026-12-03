@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardFormScrollView } from '@/components/ui/keyboard-form-scroll-view';
 import { CommanderPicker } from '@/components/commander/commander-picker';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
@@ -457,7 +457,7 @@ export function AddDeckModal({
 
   return (
     <>
-    <Modal visible={visible} onClose={onClose} scroll={false}>
+    <Modal visible={visible} onClose={onClose} scroll={false} footer={actionFooter}>
       <View style={[styles.shell, { height: modalBodyHeight }]}>
         <Text style={styles.title}>{labels.title}</Text>
 
@@ -475,7 +475,7 @@ export function AddDeckModal({
           ))}
         </View>
 
-        <KeyboardAwareScrollView
+        <KeyboardFormScrollView
           style={styles.body}
           contentContainerStyle={styles.bodyContent}
           keyboardShouldPersistTaps="always"
@@ -686,8 +686,7 @@ export function AddDeckModal({
             </>
           )
         ) : null}
-        </KeyboardAwareScrollView>
-        <View style={styles.stickyActions}>{actionFooter}</View>
+        </KeyboardFormScrollView>
       </View>
     </Modal>
 
@@ -743,6 +742,8 @@ export function AddDeckModal({
 
 const styles = StyleSheet.create({
   shell: {
+    maxHeight: '100%',
+    flexShrink: 1,
     position: 'relative',
     gap: 14,
     paddingHorizontal: 16,
@@ -754,7 +755,7 @@ const styles = StyleSheet.create({
   },
   bodyContent: {
     gap: 14,
-    paddingBottom: 92,
+    paddingBottom: 16,
   },
   title: { color: colors.foreground, fontSize: 20, fontWeight: '700' },
   tabRow: {
@@ -851,19 +852,5 @@ const styles = StyleSheet.create({
   batchInfo: { flex: 1, gap: 2 },
   alreadySaved: { color: '#fbbf24', fontSize: 11, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  stickyActions: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    elevation: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSoft,
-    backgroundColor: colors.modalSurface,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
   actionButton: { flex: 1, minWidth: 132 },
 });
