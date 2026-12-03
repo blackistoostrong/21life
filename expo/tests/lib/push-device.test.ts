@@ -56,6 +56,25 @@ beforeEach(() => {
   m.del.mockResolvedValue({ status: 200 });
 });
 describe("native registration lifecycle", () => {
+  it('does not consume another registration request for an acknowledged device on focus', async () => {
+    const service = await import('@/lib/push-device');
+    await service.registerCurrentDevice('u', 'it');
+    await service.registerCurrentDevice('u', 'it');
+    expect(m.post).toHaveBeenCalledTimes(1);
+    await service.registerCurrentDevice('u', 'en');
+    expect(m.post).toHaveBeenCalledTimes(2);
+    m.getToken.mockResolvedValueOnce({ data: 'ExponentPushToken[rotated]' });
+    await service.registerCurrentDevice('u', 'en');
+    expect(m.post).toHaveBeenCalledTimes(3);
+  });
+  it('retries an unacknowledged registration rather than caching its failure', async () => {
+    m.post.mockResolvedValueOnce({ status: 429 });
+    const service = await import('@/lib/push-device');
+    await service.registerCurrentDevice('u', 'it');
+    await service.registerCurrentDevice('u', 'it');
+    expect(m.post).toHaveBeenCalledTimes(2);
+    expect(service.getPushState()).toBe('registered');
+  });
   it('refreshes an expired bearer once before confirming device revocation', async () => {
     m.store.set('21life-push-device', JSON.stringify({ userId: 'u', token: 'ExponentPushToken[cold]' }));
     m.del.mockResolvedValueOnce({ status: 401 }).mockResolvedValueOnce({ status: 200 });

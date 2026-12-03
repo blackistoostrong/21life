@@ -26,7 +26,7 @@ export function ArenaMemberRoster({ members, group, userId, adminMode, canManage
                     <CardDescription>
                       {t({
                         it: 'Giocatori registrati con accesso al playgroup. Uscire o essere rimossi non cancella le partite già registrate.',
-                        en: 'Registered players with access to this playgroup. Leaving or being removed does not delete past battles.',
+                        en: 'Registered players with access to this playgroup. Leaving or being removed does not delete past matches.',
                       })}
                     </CardDescription>
                   </CardHeader>

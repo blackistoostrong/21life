@@ -149,6 +149,7 @@ export function RichTextInput({
             </View>
             <TextInput
               ref={inputRef}
+              accessibilityLabel={label || placeholder || copy('editNotes')}
               value={value}
               selection={selection}
               onChangeText={onChangeText}

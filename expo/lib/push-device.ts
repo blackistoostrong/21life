@@ -13,6 +13,7 @@ let suspended = false;
 let running: Promise<void> | null = null;
 let registered: { userId: string; token: string; accessToken: string } | null =
   null;
+let acknowledged: { userId: string; token: string; accessToken: string; locale: string } | null = null;
 let state: PushState = "idle";
 let retry: (() => void) | null = null;
 const subscribers = new Set<() => void>();
@@ -109,16 +110,22 @@ export async function registerCurrentDevice(
         getToken: async () =>
           (await notifications.getExpoPushTokenAsync({ projectId })).data,
         save: async (token) => {
+          if (acknowledged?.userId === userId && acknowledged.token === token
+            && acknowledged.accessToken === accessToken && acknowledged.locale === locale) return { status: 200 };
           registered = { userId, token, accessToken };
           await SecureStore.setItemAsync(
             PUSH_TOKEN_KEY,
             JSON.stringify({ userId, token }),
           );
-          return apiPost(
+          const saved = await apiPost(
             "/api/push-tokens",
             { token, platform: Platform.OS, locale },
             options,
           );
+          if (saved.status === 200 && !saved.error && isCurrent()) {
+            acknowledged = { userId, token, accessToken, locale };
+          }
+          return saved;
         },
         remove: (token) =>
           apiDelete(
@@ -148,6 +155,7 @@ export async function revokeCurrentDevice() {
   )
     return;
   suspended = true;
+  acknowledged = null;
   cancelPushRegistration();
   // Permission dialogs and OS token acquisition cannot be aborted and may never
   // settle. Generation cancellation prevents a later save; a POST already sent

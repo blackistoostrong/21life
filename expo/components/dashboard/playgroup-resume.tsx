@@ -7,7 +7,7 @@ import { fetchActiveLiveGame } from '@/lib/live-game-service';
 import { supabase } from '@/lib/supabase';
 import { toUserParticipantKey } from '@/lib/participant-keys';
 
-export function PlaygroupResume({ accountId, groupId, onResume }: { accountId: string; groupId: string; onResume: () => void }) {
+export function PlaygroupResume({ accountId, groupId, onResume, featured = false }: { featured?: boolean; accountId: string; groupId: string; onResume: () => void }) {
   const { language } = useLanguage();
   const [result, setResult] = useState<{ key: string; active: boolean; pending: boolean } | null>(null);
   const key = JSON.stringify([accountId, groupId]);
@@ -30,5 +30,5 @@ export function PlaygroupResume({ accountId, groupId, onResume }: { accountId: s
     return () => { active = false; clearTimeout(timeout); abort.abort(); };
   }, [accountId, groupId, key]));
   if (result?.key !== key || (!result.active && !result.pending)) return null;
-  return <Button label={result.pending ? language === 'it' ? 'Recupera salvataggio' : 'Recover pending save' : language === 'it' ? 'Riprendi partita' : 'Resume game'} onPress={onResume} />;
+  return <Button variant={featured ? 'outline' : 'primary'} label={result.pending ? language === 'it' ? 'Recupera salvataggio' : 'Recover pending save' : language === 'it' ? 'Riprendi partita' : 'Resume game'} onPress={onResume} />;
 }

@@ -6,7 +6,7 @@ export type KeyboardFormScrollViewRef = { assureFocusedInputVisible: () => void 
 
 /** The enclosing modal owns IME space; this scroll only reveals its focused field. */
 export const KeyboardFormScrollView = forwardRef<KeyboardFormScrollViewRef, ScrollViewProps & { bottomOffset?: number }>(function KeyboardFormScrollView(
-  { onFocus, onBlur, onLayout, onScroll, bottomOffset = spacing.lg, ...props }, ref,
+  { onFocus, onBlur, onLayout, onScroll, onContentSizeChange, bottomOffset = spacing.lg, ...props }, ref,
 ) {
   const scroll = useRef<ScrollView>(null);
   const focused = useRef<ReturnType<typeof TextInput.State.currentlyFocusedInput>>(null);
@@ -41,6 +41,7 @@ export const KeyboardFormScrollView = forwardRef<KeyboardFormScrollViewRef, Scro
     onFocus={event => { focused.current = TextInput.State.currentlyFocusedInput(); onFocus?.(event); reveal(); }}
     onBlur={event => { focused.current = null; onBlur?.(event); }}
     onLayout={event => { onLayout?.(event); reveal(); }}
+    onContentSizeChange={(width, height) => { onContentSizeChange?.(width, height); reveal(); }}
     scrollEventThrottle={16}
     onScroll={event => { offset.current = event.nativeEvent.contentOffset.y; onScroll?.(event); }}
   />;

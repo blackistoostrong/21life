@@ -25,7 +25,7 @@ export function ArenaMembershipDialogs({group, controls}: {group: Group | null; 
               <CardDescription>
                 {t({
                   it: 'Perderai accesso a questo playgroup, ma le partite già registrate resteranno nello storico del gruppo.',
-                  en: 'You will lose access to this playgroup, but battles already recorded will remain in the group history.',
+                  en: 'You will lose access to this playgroup, but matches already recorded will remain in the group history.',
                 })}
               </CardDescription>
             </CardHeader>
@@ -84,7 +84,7 @@ export function ArenaMembershipDialogs({group, controls}: {group: Group | null; 
               <CardDescription className="text-muted-foreground">
                 {t({
                   it: 'Questa azione rimuove playgroup, partite e iscrizioni collegate. Non può essere annullata.',
-                  en: 'This removes the playgroup, battles, and memberships. It cannot be undone.',
+                  en: 'This removes the playgroup, matches, and memberships. It cannot be undone.',
                 })}
               </CardDescription>
             </CardHeader>

@@ -92,7 +92,7 @@ export function ProfileAccountPanel({ user, currentProfile, adminMode, controls,
                   <p className="mb-3 text-sm text-emerald-200/70">
                     {t({
                       it: 'Questo nome viene mostrato nelle classifiche e nelle partite. Lo username resta invariato.',
-                      en: 'This name is shown in rankings and battles. Your username stays unchanged.',
+                      en: 'This name is shown in rankings and matches. Your username stays unchanged.',
                     })}
                   </p>
                   <div className="grid gap-3 sm:grid-cols-[1fr_auto]">

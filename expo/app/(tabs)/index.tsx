@@ -145,9 +145,9 @@ export default function DashboardScreen() {
         }
       >
         <View style={{gap:16}}>
-          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><ManaLogo size="sm" showText /><NotificationInboxButton /></View>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><ManaLogo size="lg" showText /><NotificationInboxButton /></View>
           <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text>{groups.length === 0 && <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>}</View>
-          <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
+          <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" icon="enter-outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} variant="outline" icon="add" onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
         </View>
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations
@@ -158,10 +158,11 @@ export default function DashboardScreen() {
         {groupsError && <View><Text accessibilityRole="alert">{language === 'it' ? 'Elenco Playgroup non aggiornato. Riprova.' : 'Playgroup list is not current. Retry.'}</Text><Button label={language === 'it' ? 'Riprova' : 'Retry'} onPress={() => void refreshGroups()} /></View>}
         {groups.length === 0 && !groupsError ? null : (
           <View style={styles.arenaList}>
-            {groups.map((group) => (
+            {groups.map((group, index) => (
               <View key={group.id} style={[styles.arenaItem, useArenaGrid && styles.arenaItemTablet]}>
                 <ArenaCard
                   group={group}
+                  featured={index === 0}
                   accountId={user?.id}
                   arenaLabel={copy('arenaLabel')}
                   playersLabel={copy('players')}

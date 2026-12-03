@@ -207,3 +207,7 @@ The shared icon registry is `packages/features/brand-icons/icons.ts`, with web S
 - **Don't** treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.
 
 Shared native modals avoid the keyboard at the container level, including their footer. Scrolling forms also follow the focused input; custom scrolling screens must retain this behavior. Logout confirms push-device revocation before clearing credentials, ends only the current session, and must not attribute every service error to connectivity.
+
+Home amplification, PM3Dec2026: retain the A palette, Sigillo and typography. Increase the masthead's brand presence, give the first existing Playgroup in list order a solid primary-lime surface with dark text and a dark Open action, and keep subsequent groups quieter. This is a visual lead, not a pinned/recommended group; preserve ordering and per-group resume. Supporting Create/Join actions are outlined. Avoid new imagery, decorative gradients and repeated framed metrics. The web home follows the same hierarchy.
+
+Use game for the interactive Play Game command and match for saved results, Edit Match, Record Match, history and rankings. Italian uses Gioca, Modifica partita and Registra partita. Internal identifiers and historical data keep their existing contracts.

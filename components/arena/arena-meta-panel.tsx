@@ -26,7 +26,7 @@ export function ArenaMetaPanel({ status, analyticsPayload, colorAnalytics, synci
                     {t({ it: 'Nessun dato meta ancora', en: 'No meta data yet' })}
                   </h3>
                   <p className="text-muted-foreground">
-                    {t({ it: 'Gioca partite con mazzi tracciati per vedere il meta colori del playgroup.', en: 'Play tracked-deck battles to see this playgroup\'s color meta.' })}
+                    {t({ it: 'Gioca partite con mazzi tracciati per vedere il meta colori del playgroup.', en: 'Play tracked-deck matches to see this playgroup\'s color meta.' })}
                   </p>
                 </CardContent>
               </Card>

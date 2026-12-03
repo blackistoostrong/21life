@@ -99,7 +99,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
                   </div>
                   {selectedParticipantKeys.filter((key) => key.startsWith('guest:')).length === 0 ? (
                     <p className="rounded-lg border border-border/70 bg-background/35 px-3 py-2 text-xs text-muted-foreground">
-                      {t({ it: 'Nessun guest selezionato. Aggiungi un guest per includerlo nella partita.', en: 'No guests selected. Add a guest to include them in this battle.' })}
+                      {t({ it: 'Nessun guest selezionato. Aggiungi un guest per includerlo nella partita.', en: 'No guests selected. Add a guest to include them in this match.' })}
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -208,7 +208,7 @@ export function ArenaMatchCreateDialog({ groupId, members, guests, form, anyOcca
                   label={t({ it: 'Note (opzionali)', en: 'Notes (optional)' })}
                   value={matchNotes}
                   onChange={setMatchNotes}
-                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the battle...' })}
+                  placeholder={t({ it: 'Cronaca della partita...', en: 'Epic saga of the match...' })}
                   hint={t({
                     it: 'Usa la barra formato per grassetto, corsivo, barrato, a capo ed elenchi.',
                     en: 'Use the format toolbar for bold, italic, strike, line breaks, and bullet lists.',

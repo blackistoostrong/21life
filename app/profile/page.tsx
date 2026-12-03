@@ -320,7 +320,7 @@ export default function ProfilePage() {
                   <Swords className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessun mazzo', en: 'No decks yet' })}</h3>
                   <p className="text-muted-foreground mb-4">
-                    {t({ it: 'Aggiungi il primo mazzo per iniziare a tracciare le partite', en: 'Add your first deck to start tracking battles' })}
+                    {t({ it: 'Aggiungi il primo mazzo per iniziare a tracciare le partite', en: 'Add your first deck to start tracking matches' })}
                   </p>
                   <Button
                     onClick={() => setShowAddModal(true)}

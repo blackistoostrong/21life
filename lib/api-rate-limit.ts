@@ -34,6 +34,7 @@ export const API_RATE_LIMITS = {
   arenaInvitation: { maxRequests: 60, windowSeconds: 60 * 60 },
   arenaMembership: { maxRequests: 20, windowSeconds: 60 * 60 },
   pushToken: { maxRequests: 30, windowSeconds: 60 * 60 },
+  pushTokenRevoke: { maxRequests: 60, windowSeconds: 60 },
   matchCompleted: { maxRequests: 120, windowSeconds: 10 * 60 },
   notifications: { maxRequests: 120, windowSeconds: 10 * 60 },
   guestClaimPreview: { maxRequests: 60, windowSeconds: 10 * 60 },

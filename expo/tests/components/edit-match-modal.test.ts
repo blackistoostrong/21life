@@ -32,7 +32,7 @@ function nodes(value: unknown): Node[] {
   if (Array.isArray(value)) return value.flatMap(nodes);
   if (!isValidElement(value)) return [];
   const node = value as Node;
-  return [node, ...nodes(node.props.children)];
+  return [node, ...nodes(node.props.children), ...nodes(node.props.footer)];
 }
 function fixture() {
   const members = ['a', 'b', 'c'].map(id => ({ id, username: id, display_name: id.toUpperCase() }));

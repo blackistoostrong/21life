@@ -340,7 +340,7 @@ export default function DashboardPage() {
       <main className="web-container mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-4 sm:py-8">
         <PanelWithActions
           variant="strong"
-          className="dashboard-heading mb-6 sm:mb-8"
+          className="dashboard-heading dashboard-masthead mb-6 sm:mb-8"
           actions={(
             <>
               <Button
@@ -356,7 +356,7 @@ export default function DashboardPage() {
               </Button>
               <Button
                 onClick={() => setShowCreateModal(true)}
-                className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                variant="outline" className="flex-1 border-border"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 {t({ it: 'Crea playgroup', en: 'Create Playgroup' })}
@@ -365,14 +365,14 @@ export default function DashboardPage() {
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold text-foreground sm:text-2xl lg:text-3xl">{t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
+            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
             {adminMode && (
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
                 {t({ it: 'Vista amministratore', en: 'Admin view' })}
               </span>
             )}
           </div>
-          <p className="text-muted-foreground">{t({ it: 'Crea o entra in un playgroup per tracciare le partite', en: 'Create or join a playgroup to track your battles' })}</p>
+          {groups.length === 0 && <p className="text-muted-foreground">{t({ it: 'Crea o entra in un playgroup per tracciare le partite', en: 'Create or join a playgroup to track your matches' })}</p>}
         </PanelWithActions>
 
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
@@ -387,7 +387,7 @@ export default function DashboardPage() {
               <Skull className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessun playgroup', en: 'No playgroups yet' })}</h3>
               <p className="text-muted-foreground mb-4">
-                {t({ it: 'Crea un playgroup per iniziare a tracciare le partite del tuo gruppo', en: 'Create a playgroup to begin tracking battles with your group' })}
+                {t({ it: 'Crea un playgroup per iniziare a tracciare le partite del tuo gruppo', en: 'Create a playgroup to begin tracking matches with your group' })}
               </p>
               <Button
                 onClick={() => setShowCreateModal(true)}
@@ -400,12 +400,12 @@ export default function DashboardPage() {
           </Card>
         ) : (
           <MotionList className="dashboard-groups grid gap-5 lg:grid-cols-2">
-            {groups.map((group) => (
+            {groups.map((group, index) => (
               <MotionItem
                 key={group.id}
               >
                 <Card
-                  className="dashboard-group group relative h-full cursor-pointer overflow-hidden border-border/70 bg-card/70 shadow-xl shadow-black/25 transition-all hover:border-emerald-400/60 hover:bg-card/85 hover:shadow-emerald-950/30"
+                  className={`dashboard-group ${index === 0 ? 'dashboard-group-lead' : ''} group relative h-full cursor-pointer overflow-hidden border-border/70 bg-card/70 transition-colors`}
                   onClick={() => router.push(`/table/${group.id}`)}
                 >
                   <div className="dashboard-group-decoration pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/70 to-transparent" />
@@ -413,14 +413,10 @@ export default function DashboardPage() {
                   <CardHeader className="dashboard-group-header space-y-4 p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-emerald-300/85">
-                          <span>{t({ it: 'Playgroup', en: 'Playgroup' })}</span>
-                          <span className="h-1 w-1 rounded-full bg-emerald-300/70" />
-                          <span>{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</span>
-                        </div>
                         <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors group-hover:text-emerald-200 sm:text-3xl">
                           <Link href={`/table/${group.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(event) => event.stopPropagation()}>{group.name}</Link>
                         </CardTitle>
+                        <p className="dashboard-group-members text-sm text-muted-foreground">{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</p>
                       </div>
                       <Button
                         variant="ghost"
@@ -475,7 +471,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="dashboard-group-footer flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-sm text-muted-foreground">
-                        {t({ it: 'Apri cronologia, ranking e record battle', en: 'Open history, rankings, and record battle' })}
+                        {t({ it: 'Partite, classifiche e premi', en: 'Matches, rankings and awards' })}
                       </span>
                       <Button
                         type="button"
@@ -832,7 +828,7 @@ export default function DashboardPage() {
                   <Button
                     type="submit"
                     disabled={joining || !joiningCode.trim()}
-                    className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                    variant="outline" className="flex-1 border-border"
                   >
                     {joining ? t({ it: 'Accesso...', en: 'Joining...' }) : t({ it: 'Entra', en: 'Join' })}
                   </Button>
@@ -861,7 +857,7 @@ export default function DashboardPage() {
                   <Input
                     value={newGroupName}
                     onChange={(e) => setNewGroupName(e.target.value)}
-                    placeholder={t({ it: 'Partite del venerdi sera', en: 'Friday Night Battles' })}
+                    placeholder={t({ it: 'Partite del venerdi sera', en: 'Friday Night Matches' })}
                     required
                     className="bg-background/50 border-border text-foreground placeholder:text-muted-foreground"
                   />
@@ -887,7 +883,7 @@ export default function DashboardPage() {
                   <Button
                     type="submit"
                     disabled={creating}
-                    className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800"
+                    variant="outline" className="flex-1 border-border"
                   >
                     {creating ? t({ it: 'Creazione...', en: 'Creating...' }) : t({ it: 'Crea', en: 'Create' })}
                   </Button>

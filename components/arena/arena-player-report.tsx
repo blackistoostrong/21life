@@ -59,7 +59,7 @@ export function ArenaPlayerReport({ status, playerStats, playerRanksByIndex, tot
                     <CardContent className="py-8 text-center">
                       <User className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground">
-                        {t({ it: 'Nessuna partita nel periodo selezionato.', en: 'No battles in the selected period.' })}
+                        {t({ it: 'Nessuna partita nel periodo selezionato.', en: 'No matches in the selected period.' })}
                       </p>
                     </CardContent>
                   </Card>
@@ -94,7 +94,7 @@ export function ArenaPlayerReport({ status, playerStats, playerRanksByIndex, tot
                         <span className="text-sm font-medium">{t({ it: 'Partite totali', en: 'Total Games' })}</span>
                       </div>
                       <p className="text-2xl font-bold text-foreground">{totalMatches ?? '—'}</p>
-                      <p className="text-sm text-muted-foreground">{t({ it: 'partite registrate', en: 'battles recorded' })}</p>
+                      <p className="text-sm text-muted-foreground">{t({ it: 'partite registrate', en: 'matches recorded' })}</p>
                     </CardContent>
                   </Card>
                   <Card className="bg-card/50 border-border">

@@ -508,12 +508,12 @@ export default function TablePage() {
             <TabsList className="grid h-auto w-full min-w-0 grid-cols-5 gap-1 border border-border/70 bg-card/60 p-1 xl:inline-flex xl:h-11 xl:w-auto">
               <TabsTrigger
                 value="matches"
-                aria-label={t({ it: 'Partite', en: 'Battles' })}
-                title={t({ it: 'Partite', en: 'Battles' })}
+                aria-label={t({ it: 'Partite', en: 'Matches' })}
+                title={t({ it: 'Partite', en: 'Matches' })}
                 className="h-9 min-w-0 px-1.5 text-xs data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 md:px-3 md:text-sm"
               >
                 <Calendar className="h-4 w-4 shrink-0 md:mr-2" />
-                <span className="whitespace-nowrap">{t({ it: 'Partite', en: 'Battles' })}</span>
+                <span className="whitespace-nowrap">{t({ it: 'Partite', en: 'Matches' })}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="players"

@@ -293,3 +293,14 @@ input,textarea { caret-color:#b5f374; }
 .web-flow-help ol { padding-left:22px; display:grid; gap:10px; margin-block:14px; }
 .web-flow-help .help-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
 @media (min-width:1024px) { .dashboard-overview { grid-template-columns:minmax(0,1fr) 300px; gap:40px; } }
+
+/* Home: a single lime anchor gives the Playgroup list a clear opening. */
+.dashboard-masthead { border:0; background:transparent; box-shadow:none; }
+.dashboard-masthead > :first-child { padding-left:0; padding-right:0; }
+.dashboard-masthead > .web-panel-actions { padding-left:0; padding-right:0; border-top:0; }
+.dashboard-group-lead, .dashboard-group-lead:hover { background:hsl(var(--primary)); border-color:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
+.dashboard-group-lead .dashboard-group-title { font-size:clamp(28px, 3vw, 36px); line-height:1.15; font-weight:700; color:hsl(var(--primary-foreground)); }
+.dashboard-group-lead .text-muted-foreground, .dashboard-group-lead .dashboard-group-members { color:hsl(var(--primary-foreground) / .86); }
+.dashboard-group-lead .dashboard-group-footer { border-color:hsl(var(--primary-foreground) / .25); }
+.dashboard-group-lead button { color:hsl(var(--foreground)); background:hsl(var(--background)); border-color:hsl(var(--background)); }
+.dashboard-group-lead button:hover { background:hsl(var(--card)); }

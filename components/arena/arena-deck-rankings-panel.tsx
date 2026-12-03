@@ -32,7 +32,7 @@ export function ArenaDeckRankingsPanel({ status, deckStats, visibleDeckStats, de
                 <CardContent className="py-12 text-center">
                   <Swords className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessuna statistica mazzo', en: 'No deck stats yet' })}</h3>
-                  <p className="text-muted-foreground">{t({ it: 'Aggiungi mazzi e gioca partite per vedere le statistiche', en: 'Add decks and play battles to see deck statistics' })}</p>
+                  <p className="text-muted-foreground">{t({ it: 'Aggiungi mazzi e gioca partite per vedere le statistiche', en: 'Add decks and play matches to see deck statistics' })}</p>
                 </CardContent>
               </Card>
             ) : (

@@ -42,13 +42,13 @@ export function ArenaHistoryPanel({ season, history, seasonContext, matchDayGrou
               <Card className="phyrexian-panel">
                 <CardContent className="py-12 text-center">
                   <Skull className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessuna partita', en: 'No battles yet' })}</h3>
-                  <p className="text-muted-foreground mb-4">{t({ it: 'Registra la prima partita per iniziare a tracciare i risultati', en: 'Record your first battle to begin tracking' })}</p>
+                  <h3 className="text-lg font-medium text-foreground mb-2">{t({ it: 'Nessuna partita', en: 'No matches yet' })}</h3>
+                  <p className="text-muted-foreground mb-4">{t({ it: 'Registra la prima partita per iniziare a tracciare i risultati', en: 'Record your first match to begin tracking' })}</p>
                   <Button
                     onClick={onCreateMatch}
                     className="bg-gradient-to-r from-emerald-600 to-teal-700"
                   >
-                    <Target className="w-4 h-4 mr-2" /> {t({ it: 'Registra la prima partita', en: 'Record First Battle' })}
+                    <Target className="w-4 h-4 mr-2" /> {t({ it: 'Registra la prima partita', en: 'Record First Match' })}
                   </Button>
                 </CardContent>
               </Card>

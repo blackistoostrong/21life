@@ -281,7 +281,7 @@ export function EditMatchModal({
   );
 
   return (
-    <Modal visible={visible} onClose={() => { if (!creatingDeck) onClose(); }} scroll={false}>
+    <Modal visible={visible} onClose={() => { if (!creatingDeck) onClose(); }} scroll={false} footer={actionFooter}>
       <View style={[styles.shell, { height: modalBodyHeight }]}>
         <Text style={styles.title}>{labels.title}</Text>
         <Text style={styles.hint}>{labels.hint}</Text>
@@ -449,15 +449,10 @@ export function EditMatchModal({
             onChangeText={setMatchNotes}
             placeholder={labels.notesPlaceholder}
             hint={labels.richTextHint}
-            onFocus={() => {
-              setTimeout(() => {
-                formScrollRef.current?.assureFocusedInputVisible();
-              }, 120);
-            }}
+            onFocus={() => formScrollRef.current?.assureFocusedInputVisible()}
           />
 
         </KeyboardFormScrollView>
-        <View style={styles.stickyActions}>{actionFooter}</View>
       </View>
     </Modal>
   );
@@ -465,6 +460,8 @@ export function EditMatchModal({
 
 const styles = StyleSheet.create({
   shell: {
+    maxHeight: '100%',
+    flexShrink: 1,
     position: 'relative',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -475,7 +472,7 @@ const styles = StyleSheet.create({
   },
   bodyContent: {
     gap: spacing.md,
-    paddingBottom: 92,
+    paddingBottom: spacing.lg,
   },
   title: {
     color: colors.foreground,
@@ -567,20 +564,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-  },
-  stickyActions: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    elevation: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSoft,
-    backgroundColor: colors.modalSurface,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
   },
   actionButton: {
     flex: 1,
