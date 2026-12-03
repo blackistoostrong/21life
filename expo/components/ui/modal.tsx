@@ -1,4 +1,4 @@
-import { PropsWithChildren, type ReactNode, useState } from 'react';
+import { PropsWithChildren, type ReactNode } from 'react';
 import {
   Modal as RNModal,
   Pressable,
@@ -37,14 +37,12 @@ export function Modal({
   const { width } = useWindowDimensions();
   const isDialog = presentation === 'dialog' || width >= 720;
   const reducedMotion = useReducedMotion();
-  const [footerHeight, setFooterHeight] = useState(0);
   const panel = (
     <View style={styles.wrapper}>
       {!isDialog ? <View style={styles.sheetHandle} /> : null}
       <PhyrexianPanel variant="modal" style={styles.card} padded={false}>
         {scroll ? (
           <KeyboardFormScrollView
-            bottomOffset={(footer ? footerHeight : 0) + Math.max(insets.bottom, spacing.md) + spacing.lg}
             contentContainerStyle={[
               styles.scrollContent,
               footer ? styles.scrollWithFooter : styles.scrollStandalone,
@@ -62,7 +60,7 @@ export function Modal({
             {children}
           </View>
         )}
-        {footer ? <View style={styles.footer} onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View> : null}
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
       </PhyrexianPanel>
     </View>
   );
