@@ -287,6 +287,7 @@ export function EditMatchModal({
         <Text style={styles.hint}>{labels.hint}</Text>
 
         <KeyboardAwareScrollView
+          mode="layout"
           ref={formScrollRef}
           bottomOffset={spacing.lg}
           style={styles.body}

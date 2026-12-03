@@ -42,6 +42,7 @@ export function Modal({
       <PhyrexianPanel variant="modal" style={styles.card} padded={false}>
         {scroll ? (
           <KeyboardAwareScrollView
+            mode="layout"
             contentContainerStyle={[
               styles.scrollContent,
               footer ? styles.scrollWithFooter : styles.scrollStandalone,
