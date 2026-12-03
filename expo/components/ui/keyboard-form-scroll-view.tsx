@@ -5,8 +5,8 @@ import { spacing } from '@/constants/theme';
 export type KeyboardFormScrollViewRef = { assureFocusedInputVisible: () => void };
 
 /** The enclosing modal owns IME space; this scroll only reveals its focused field. */
-export const KeyboardFormScrollView = forwardRef<KeyboardFormScrollViewRef, ScrollViewProps>(function KeyboardFormScrollView(
-  { onFocus, onBlur, onLayout, ...props }, ref,
+export const KeyboardFormScrollView = forwardRef<KeyboardFormScrollViewRef, ScrollViewProps & { bottomOffset?: number }>(function KeyboardFormScrollView(
+  { onFocus, onBlur, onLayout, bottomOffset = spacing.lg, ...props }, ref,
 ) {
   const scroll = useRef<ScrollView>(null);
   const focused = useRef<number | null>(null);
@@ -16,10 +16,10 @@ export const KeyboardFormScrollView = forwardRef<KeyboardFormScrollViewRef, Scro
     frame.current = requestAnimationFrame(() => {
       frame.current = null;
       if (focused.current !== null && Keyboard.isVisible()) {
-        scroll.current?.scrollResponderScrollNativeHandleToKeyboard(focused.current, spacing.lg, true);
+        scroll.current?.scrollResponderScrollNativeHandleToKeyboard(focused.current, bottomOffset, true);
       }
     });
-  }, []);
+  }, [bottomOffset]);
   useImperativeHandle(ref, () => ({ assureFocusedInputVisible: reveal }), [reveal]);
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidShow', reveal);
