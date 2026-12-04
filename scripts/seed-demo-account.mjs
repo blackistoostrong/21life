@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { randomBytes } from 'node:crypto';
 
 const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@phyrexianarena.local';
 const DEMO_USERNAME = 'demo';
@@ -243,8 +242,12 @@ if (!url || !serviceRoleKey) {
   process.exit(1);
 }
 
+const demoPassword = env.DEMO_USER_PASSWORD;
+if (!demoPassword) {
+  console.error('Set DEMO_USER_PASSWORD in the private environment before seeding.');
+  process.exit(1);
+}
 const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
-const demoPassword = env.DEMO_USER_PASSWORD || `DemoArena!${randomBytes(3).toString('hex')}`;
 
 let demoUser = await findDemoUserId(admin, DEMO_EMAIL);
 
@@ -283,7 +286,6 @@ const seeded = await seedDemoTemplate(admin, demoUser.id);
 console.log('Demo account ready.');
 console.log(`DEMO_USER_ID=${demoUser.id}`);
 console.log(`DEMO_USER_EMAIL=${DEMO_EMAIL}`);
-console.log(`DEMO_USER_PASSWORD=${demoPassword}`);
 console.log(`Playgroup invite code: ${seeded.inviteCode}`);
 console.log('');
 console.log('Add these to the local environment and the matching Dokploy application:');
@@ -291,5 +293,4 @@ console.log('DEMO_MODE_ENABLED=true');
 console.log('NEXT_PUBLIC_DEMO_MODE=true');
 console.log(`DEMO_USER_ID=${demoUser.id}`);
 console.log(`DEMO_USER_EMAIL=${DEMO_EMAIL}`);
-console.log(`DEMO_USER_PASSWORD=${demoPassword}`);
 console.log('CRON_SECRET=<generate a long random secret>');
