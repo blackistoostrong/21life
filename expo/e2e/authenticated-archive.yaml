@@ -12,11 +12,11 @@ env:
     commands:
       - openLink: ${METRO_URL}
 - extendedWaitUntil:
-    visible: "Email or username|Email o username|What.s new in 9.3.0|Novità 9.3.0"
+    visible: "Email or username|Email o username|What.s new in [0-9.]+|Novità [0-9.]+"
     timeout: 60000
 - runFlow:
     when:
-      visible: "What.s new in 9.3.0|Novità 9.3.0"
+      visible: "What.s new in [0-9.]+|Novità [0-9.]+"
     commands:
       - tapOn: "OK"
 - extendedWaitUntil:

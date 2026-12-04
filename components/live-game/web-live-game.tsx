@@ -66,6 +66,7 @@ import {
   getSquareTableLayouts,
   getViewportTableOrientation,
   mapPlayersToSeats,
+  shouldExpandLiveToolbar,
 } from '@/lib/live-game-table-layout';
 import { buildRouletteSequence } from '@/lib/live-game-roulette';
 import { WebJournalWarning } from '@/components/live-game/web-journal-warning';
@@ -404,9 +405,10 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
   const toolbarCrossSize = centerToolbarBand?.axis === 'vertical'
     ? centerToolbarBand.width
     : centerToolbarBand?.height ?? 0;
-  const toolbarControlSize = Math.max(44, Math.min(56, toolbarCrossSize - 12, (toolbarMainSize - 96) / 9));
+  const expandedToolbar = shouldExpandLiveToolbar(tableSize.width, tableSize.height, toolbarMainSize, 10);
+  const toolbarControlSize = expandedToolbar ? 48 : Math.max(44, Math.min(56, toolbarCrossSize - 12, (toolbarMainSize - 96) / 9));
   const toolbarButtonStyle = { width: toolbarControlSize, height: toolbarControlSize };
-  const toolbarDurationStyle = centerToolbarBand?.axis === 'vertical'
+  const toolbarDurationStyle = expandedToolbar ? {width:48,height:48} : centerToolbarBand?.axis === 'vertical'
     ? { width: toolbarControlSize, height: Math.min(80, toolbarControlSize * 1.5) }
     : { width: Math.min(88, toolbarControlSize * 1.65), height: toolbarControlSize };
 
@@ -490,12 +492,18 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
             height: centerToolbarBand.height,
           }}
         >
-        <div className={cn('flex h-full w-full items-center gap-2 overflow-auto border border-border bg-background p-1.5 shadow-2xl backdrop-blur-xl', centerToolbarBand.axis === 'vertical' ? 'flex-col' : 'flex-row')}>
+        <div className={cn('flex h-full w-full items-center border border-border bg-background p-1.5 shadow-2xl backdrop-blur-xl', expandedToolbar ? 'justify-between overflow-hidden' : 'gap-2 overflow-auto', centerToolbarBand.axis === 'vertical' ? 'flex-col' : 'flex-row')}>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={() => setExitChoiceOpen(true)} title="Back"><ArrowLeft /></Button>
-          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', centerToolbarBand.axis === 'vertical' && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onRetry={() => void flush()} />{duration}</div>
+          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', (expandedToolbar || centerToolbarBand.axis === 'vertical') && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onRetry={() => void flush()} /><span className="max-w-full break-all text-center">{duration}</span></div>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={undoLastMutation} disabled={!undoDepth} title="Undo"><RotateCcw /></Button>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={redoLastMutation} disabled={!redoDepth} title="Redo"><Redo2 /></Button>
-          <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti',en:'Tools'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>
+          {expandedToolbar ? <>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} disabled={activePlayers.length<2} aria-label={copy({it:'Assegna danno',en:'Assign damage'})} title={copy({it:'Assegna danno',en:'Assign damage'})} onClick={()=>{if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Giocatore casuale',en:'Random player'})} title={copy({it:'Giocatore casuale',en:'Random player'})} onClick={()=>runRoulette(activePlayers.map(player=>player.participantKey))}><Dices/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Dado o moneta',en:'Dice or coin'})} title={copy({it:'Dado o moneta',en:'Dice or coin'})} onClick={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}><Box/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Avversario casuale',en:'Random opponent'})} title={copy({it:'Avversario casuale',en:'Random opponent'})} aria-pressed={randomOpponentMode} onClick={()=>setRandomOpponentMode(value=>!value)}><UserRound/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Vista orizzontale',en:'Landscape view'})} title={copy({it:'Vista orizzontale',en:'Landscape view'})} aria-pressed={fullscreen} onClick={()=>enterTrackerLandscape()}><Maximize2/></Button>
+          </> : <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti',en:'Tools'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>}
           <Button data-testid="live-end" variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={openEnd} title="End game"><Flag /></Button>
 
         </div>

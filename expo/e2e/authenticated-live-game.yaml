@@ -13,11 +13,11 @@ env:
     commands:
       - openLink: ${METRO_URL}
 - extendedWaitUntil:
-    visible: "Email or username|Email o username|What.s new in 9.3.0|Novità 9.3.0"
+    visible: "Email or username|Email o username|What.s new in [0-9.]+|Novità [0-9.]+"
     timeout: 60000
 - runFlow:
     when:
-      visible: "What.s new in 9.3.0|Novità 9.3.0"
+      visible: "What.s new in [0-9.]+|Novità [0-9.]+"
     commands:
       - tapOn: "OK"
 - extendedWaitUntil:
@@ -80,12 +80,12 @@ env:
 - tapOn: "Play Game|Gioca"
 - scrollUntilVisible:
     element:
-      text: "(Number of players|Numero di giocatori): 2"
+      text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
     direction: DOWN
     centerElement: true
-- tapOn: "(Number of players|Numero di giocatori): 2"
+- tapOn: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
 - assertVisible:
-    text: "(Number of players|Numero di giocatori): 2"
+    text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
     selected: true
 - scrollUntilVisible:
     element:
@@ -127,6 +127,26 @@ env:
 - tapOn: ${MAESTRO_PLAYER_2}
 - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2"
 - tapOn: "Confirm|Conferma"
+- runFlow:
+    when:
+      true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "(Seat|Posto) 3:.*"
+          direction: DOWN
+      - tapOn: "(Seat|Posto) 3:.*"
+      - tapOn: ${MAESTRO_PLAYER_3}
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 3"
+      - tapOn: "Confirm|Conferma"
+      - scrollUntilVisible:
+          element:
+            text: "(Seat|Posto) 4:.*"
+          direction: DOWN
+      - tapOn: "(Seat|Posto) 4:.*"
+      - tapOn: ${MAESTRO_PLAYER_4}
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 4"
+      - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
       text: "Start game|Inizia partita"
@@ -142,8 +162,34 @@ env:
       - tapOn: "Close guide|Chiudi guida"
 - tapOn: ${MAESTRO_PLAYER_1 + " -1"}
 - assertVisible: "39"
+- runFlow:
+    when:
+      true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+    commands:
+      - assertNotVisible: "Tools|Strumenti"
+      - assertVisible: "Assign damage|Assegna danno"
+      - assertVisible: "Die or coin|Dado o moneta"
+      - assertVisible: "Random player|Giocatore casuale"
+      - assertVisible: "Random opponents|Random avversari"
+      - takeScreenshot: tablet-toolbar-portrait
 - setOrientation: LANDSCAPE_LEFT
 - assertVisible: "39"
+- runFlow:
+    when:
+      true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+    commands:
+      - assertNotVisible: "Tools|Strumenti"
+      - assertVisible: "Assign damage|Assegna danno"
+      - assertVisible: "Die or coin|Dado o moneta"
+      - assertVisible: "Random player|Giocatore casuale"
+      - assertVisible: "Random opponents|Random avversari"
+      - takeScreenshot: tablet-toolbar-landscape
+      - tapOn: "Assign damage|Assegna danno"
+      - assertVisible: "Who deals the damage.|Chi infligge il danno."
+      - tapOn: "Close|Chiudi"
+      - tapOn: "Die or coin|Dado o moneta"
+      - assertVisible: "d20"
+      - tapOn: "Close|Chiudi"
 - setOrientation: PORTRAIT
 - pressKey: Home
 - killApp

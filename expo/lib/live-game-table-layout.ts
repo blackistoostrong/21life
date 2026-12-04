@@ -32,6 +32,14 @@ const GRID_GAP = 2;
 export const CENTER_TOOLBAR_HEIGHT = 66;
 export const CENTER_TOOLBAR_WIDTH = 72;
 
+/** Expanded windows expose all tools only when 48-unit targets and 8-unit gaps fit. */
+export function shouldExpandLiveToolbar(width: number, height: number, mainLength: number, controlCount: number): boolean {
+  return [width, height, mainLength, controlCount].every(Number.isFinite)
+    && Math.min(width, height) >= 600
+    && controlCount > 0
+    && mainLength >= controlCount * 48 + (controlCount - 1) * 8 + 16;
+}
+
 export type CenterToolbarBand = {
   left: number;
   top: number;

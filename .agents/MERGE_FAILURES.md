@@ -1,5 +1,10 @@
 # Registro dei merge falliti
 
+## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
+- Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
+- La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.
+- Prevenzione: contratto incluso in test:scripts e checklist prima di nuove build. Documentazione di distribuzione pubblica limitata ad Android/web per richiesta PM. Nuova pubblicazione subordinata alla scelta PM della versione; conservare il tag remoto esistente finché non interviene autorizzazione esplicita contraria.
+
 ## 2026-12-03 — riallineamento main nel candidato9.3
 - Il merge locale origin/main361196ee in b7c93541 ha prodotto24conflitti: versioni9.2.1/9.3, owner live rifattorizzati, manifest/lock, documentazione e golden wizard. Nessun merge remoto/tag/build/deploy dipendente eseguito. Il warning attributi origin/main deriva dai marker temporanei dentro .gitattributes.
 - Readback PR289 OPEN/draftfalse/headb7c93541/MERGEABLE; ref Dev89746b66 e main361196ee invariati. Main ha5commit di storia non antenati del candidato, con fix già evoluti nei nuovi owner Dev: confrontare contenuto e prove, non reintrodurre le implementazioni monolitiche9.2.
