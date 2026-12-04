@@ -41,6 +41,9 @@ header { background: var(--background); backdrop-filter: none; border-color: var
 .button-arrow { width: 18px; height: 18px; flex: 0 0 auto; }
 .nav-app { display: none; }
 .card, .channel-card { background: var(--panel); border-color: var(--line); border-radius: 14px; }
+@media (min-width: 1001px) {
+  .channel-card { display: grid; grid-template-rows: 34px auto 1fr auto 72px; }
+}
 .card .number { display: none; }
 .page-hero h1, h2 { font-family: Marcellus, Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
 .page-hero h1 { line-height: 1.13; margin-top: 0; }
