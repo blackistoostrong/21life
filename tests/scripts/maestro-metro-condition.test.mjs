@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
+test('the shared live flow keeps its two-player default for manual runners',()=>{
+  const yaml=readFileSync('expo/e2e/authenticated-live-game.yaml','utf8');
+  const expression=yaml.match(/\(Number of players\|Numero di giocatori\): \$\{([^}\r\n]+)\}/)?.[1];
+  assert.ok(expression);
+  assert.equal(runInNewContext(expression,{}),'2');
+  assert.equal(runInNewContext(expression,{MAESTRO_PLAYER_COUNT:'2'}),'2');
+  assert.equal(runInNewContext(expression,{MAESTRO_PLAYER_COUNT:'4'}),'4');
+});
+
 for (const flow of ['authenticated-live-game', 'authenticated-archive']) {
   test(`${flow} opens Metro only for an explicitly populated shell parameter`, () => {
     const yaml = readFileSync(`expo/e2e/${flow}.yaml`, 'utf8');

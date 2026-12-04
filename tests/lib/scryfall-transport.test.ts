@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createScryfallTransport } from '../../packages/data/scryfall-transport';
+import packageJson from '../../package.json';
 
 const url = (name: string) => `https://api.scryfall.com/cards/named?exact=${name}`;
 const json = (body: unknown, status = 200, headers?: Record<string, string>) =>
@@ -141,7 +142,7 @@ describe('shared Scryfall transport', () => {
     const client = createScryfallTransport({ fetch: fetcher, intervalMs: 0 });
     await client(url('server'));
     expect(observedHeaders[0]).toMatchObject({ Accept: 'application/json',
-      'User-Agent': '21Life/9.3.0 (support@21life.win)' });
+      'User-Agent': `21Life/${packageJson.version} (support@21life.win)` });
     vi.stubGlobal('document', {});
     try {
       await client(url('browser'));

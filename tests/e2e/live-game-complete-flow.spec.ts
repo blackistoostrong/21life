@@ -75,7 +75,20 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   const arenaA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect.soft(arenaA11y.violations.filter((entry) => ['serious', 'critical'].includes(entry.impact ?? ''))).toEqual([]);
   await page.screenshot({path:`artifacts/dev26/uiux-implementation/web-${test.info().project.name}-live.png`});
-  await page.getByRole('button',{name:'Tools',exact:true}).click();
+  const compactWindow=Math.min(page.viewportSize()!.width,page.viewportSize()!.height)<600;
+  if(compactWindow){
+    await page.getByRole('button',{name:'Tools',exact:true}).click();
+  }else{
+    await expect(page.getByRole('button',{name:'Tools',exact:true})).toHaveCount(0);
+    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Landscape view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+    const boxes=await page.getByTestId('live-center-toolbar').locator(':scope > div > *').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return{x:box.x,y:box.y,width:box.width,height:box.height};}));
+    expect(boxes).toHaveLength(10);
+    const vertical=toolbarBox!.height>toolbarBox!.width;
+    const centers=boxes.map(box=>vertical?box.y+box.height/2:box.x+box.width/2);
+    const gaps=centers.slice(1).map((center,index)=>center-centers[index]);
+    expect(Math.max(...gaps)-Math.min(...gaps)).toBeLessThan(1);
+    for(const box of boxes){expect(box.width).toBeGreaterThanOrEqual(48);expect(box.height).toBeGreaterThanOrEqual(48);}
+  }
   await page.getByRole('button',{name:'Assign damage',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Damage source',exact:true})).toBeVisible();
   await expect(page.getByRole('combobox',{name:'Damage target',exact:true})).toBeVisible();

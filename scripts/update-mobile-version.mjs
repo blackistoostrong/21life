@@ -22,6 +22,7 @@ if (versionCode > 2_100_000_000) {
 }
 
 const root = resolve(import.meta.dirname, '..');
+const pendingUpdates = [];
 
 function update(relativePath, replacements) {
   const path = resolve(root, relativePath);
@@ -34,8 +35,7 @@ function update(relativePath, replacements) {
     content = content.replace(pattern, replacement);
   }
 
-  writeFileSync(path, content);
-  console.log(`Updated ${relativePath}`);
+  pendingUpdates.push({ path, relativePath, content });
 }
 
 const packageVersion = [/^(\s*"version"\s*:\s*")[^"]+("\s*,)/m, `$1${version}$2`];
@@ -49,7 +49,8 @@ update('package-lock.json', [packageVersion, packageLockProjectVersion]);
 update('expo/package.json', [packageVersion]);
 update('expo/package-lock.json', [packageVersion, packageLockProjectVersion]);
 update('README.md', [
-  [/(img\.shields\.io\/badge\/Android-v)[^-]+(-7c3aed)/, `$1${version}$2`],
+  [/(img\.shields\.io\/badge\/Android-v)\d+\.\d+\.\d+(?=-)/, (_match, prefix) => `${prefix}${version}`],
+  [/(alt="Android version )\d+\.\d+\.\d+("\s*\/?>)/, `$1${version}$2`],
 ]);
 update('expo/app.json', [
   packageVersion,
@@ -67,11 +68,17 @@ update('expo/lib/legal-site.ts', [
 ]);
 for (const relativePath of [
   'expo/lib/remote-image.ts',
-  'expo/lib/scryfall-search.ts',
+  'packages/data/scryfall-transport.ts',
   'expo/tests/lib/remote-image.test.ts',
 ]) {
   update(relativePath, [
     [/21Life\/\d+\.\d+\.\d+/, `21Life/${version}`],
   ]);
+}
+// Validate every field before changing any file. Presentation changes such as a
+// badge colour must never prevent an otherwise coherent release build.
+for (const { path, relativePath, content } of pendingUpdates) {
+  writeFileSync(path, content);
+  console.log(`Updated ${relativePath}`);
 }
 console.log(`Version ${version} (code ${versionCode}) synchronized.`);

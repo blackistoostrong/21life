@@ -5,17 +5,20 @@ import { createClient } from '@supabase/supabase-js';
 import { nativeCiConfiguration } from './native-ci-config.mjs';
 import { runMaestroAsync } from '../expo/scripts/maestro-command.mjs';
 import { assertStagingBackendReachable, assertStagingPreviewReachable } from './staging-backend-preflight.mjs';
-import { runNodeCommand } from './qa-command.mjs';
+import { runNodeCommand, runProcessCommand } from './qa-command.mjs';
 import { assertNativeCiSource } from './native-ci-source.mjs';
 
 const config = nativeCiConfiguration(process.env);
+if(process.argv.slice(2).some(argument=>argument!=='--tablet'))throw Error('Unknown native CI mode');
+const tablet=process.argv.includes('--tablet');
+const attempts=tablet?[1]:[1,2,3];
 const sha = assertNativeCiSource(process.cwd(), process.env.GITHUB_SHA);
 await assertStagingBackendReachable(config.url, config.serviceKey);
 await assertStagingPreviewReachable(process.env.NEXT_PUBLIC_SITE_URL);
 if (await runNodeCommand(['expo/scripts/e2e-android-preflight.mjs']) !== 0) throw Error('Native CI device preflight failed');
 const apk = resolve('expo/android/app/build/outputs/apk/debug/app-debug.apk');
 const apkSha256 = createHash('sha256').update(readFileSync(apk)).digest('hex');
-const directory = resolve(process.env.RUNNER_TEMP, 'native-ci');
+const directory = resolve(process.env.RUNNER_TEMP, tablet?'native-ci-tablet':'native-ci');
 mkdirSync(directory, { recursive: true });
 const admin = createClient(config.url, config.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const outcomes = [];
@@ -33,7 +36,7 @@ function redact(directory, secrets) {
   }
 }
 
-for (const attempt of [1, 2, 3]) {
+for (const attempt of attempts) {
   const groupId = randomUUID();
   const password = randomBytes(32).toString('base64url');
   const tag = `nci_${randomBytes(6).toString('hex')}`;
@@ -43,7 +46,7 @@ for (const attempt of [1, 2, 3]) {
   mkdirSync(debug, { recursive: true });
   let passed = false;
   try {
-    for (const index of [0, 1]) {
+    for (const index of tablet?[0,1,2,3]:[0,1]) {
       const username = `${tag}_${index}`;
       const email = `${username}@example.com`;
       const result = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { username } });
@@ -77,17 +80,22 @@ for (const attempt of [1, 2, 3]) {
     if (!session?.accessToken || !session.refreshToken) throw Error('Native CI login API did not return a session');
     const env = { ...process.env, MAESTRO_E2E_USERNAME: users[0].email, MAESTRO_E2E_PASSWORD: password,
       MAESTRO_PLAYER_1: users[0].username, MAESTRO_PLAYER_2: users[1].username,
-      MAESTRO_METRO_URL: '', MAESTRO_RESUME_URL: `phyrexianarena-dev://table/${groupId}/play` };
+      MAESTRO_PLAYER_3:users[2]?.username??'',MAESTRO_PLAYER_4:users[3]?.username??'',MAESTRO_PLAYER_COUNT:String(users.length),
+      MAESTRO_METRO_URL: '', MAESTRO_TABLET:tablet?'true':'', MAESTRO_RESUME_URL: `phyrexianarena-dev://table/${groupId}/play` };
     for (const flow of ['authenticated-live-game', 'authenticated-archive']) {
+      // Maestro can reconnect ADB between flows. Re-establish the local debug
+      // transport before launching; failed UI suites are never retried here.
+      if(await runProcessCommand('adb',['wait-for-device'],{stdio:'inherit',timeout:15000})!==0)throw Error('Native CI device transport unavailable');
+      for(const port of [8081,3000,54321])if(await runProcessCommand('adb',['reverse',`tcp:${port}`,`tcp:${port}`],{stdio:'inherit'})!==0)throw Error('Native CI debug port forwarding failed');
       const status = await runMaestroAsync(['test', '--debug-output', join(debug, flow), resolve(`expo/e2e/${flow}.yaml`)], { env, stdio: 'inherit' });
       if (status !== 0) throw Error(`Native CI attempt ${attempt} failed: ${flow}`);
     }
     const matches = await admin.from('matches').select('id,is_draw,match_participants(user_id,is_winner)').eq('group_id', groupId);
     check(matches);
     const match = matches.data?.[0];
-    if (matches.data?.length !== 1 || !match.is_draw || match.match_participants.length !== 2
+    if (matches.data?.length !== 1 || !match.is_draw || match.match_participants.length !== users.length
       || match.match_participants.some(row => row.is_winner || !users.some(user => user.id === row.user_id))
-      || new Set(match.match_participants.map(row => row.user_id)).size !== 2) throw Error('Native CI saved-match oracle failed');
+      || new Set(match.match_participants.map(row => row.user_id)).size !== users.length) throw Error('Native CI saved-match oracle failed');
     const deck = await admin.from('decks').select('is_archived,source_type').eq('id', decks[0]).single();
     check(deck);
     if (deck.data.is_archived || deck.data.source_type !== 'manual') throw Error('Native CI restored-deck oracle failed');
@@ -113,8 +121,8 @@ for (const attempt of [1, 2, 3]) {
       // Always redact failure artifacts, including failures during cleanup.
       redact(debug, [password, config.serviceKey, config.anonKey]);
       outcomes.push({ attempt, passed, cleanupVerified });
-      writeFileSync(join(directory, 'proof.json'), JSON.stringify({ sha, apkSha256, package: 'com.phyrexianarena.app.dev', outcomes }, null, 2));
+      writeFileSync(join(directory, 'proof.json'), JSON.stringify({ sha, apkSha256, deviceClass:tablet?'tablet':'phone', package: 'com.phyrexianarena.app.dev', outcomes }, null, 2));
     }
   }
-  console.log(`Native CI attempt ${attempt}/3 passed; saved match, restored deck and fixture cleanup verified.`);
+  console.log(`Native CI ${tablet?'tablet':'phone'} attempt ${attempt}/${attempts.length} passed; saved match, restored deck and fixture cleanup verified.`);
 }

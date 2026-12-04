@@ -47,7 +47,7 @@ export function createScryfallTransport(options: Options = {}) {
       // Browsers supply their own User-Agent; setting it can be rejected or
       // trigger a CORS preflight. Server/native requests identify the app.
       const headers: Record<string, string> = { Accept: 'application/json' };
-      if (typeof document === 'undefined') headers['User-Agent'] = '21Life/9.3.0 (support@21life.win)';
+      if (typeof document === 'undefined') headers['User-Agent'] = '21Life/9.3.1 (support@21life.win)';
       const response = await (options.fetch ?? fetch)(url, {
         headers,
         signal,
