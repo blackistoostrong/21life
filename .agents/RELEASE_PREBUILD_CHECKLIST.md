@@ -1,6 +1,26 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
+
+- [ ] APK locale Expo57: il default Gradle MaxMetaspaceSize512m ha esaurito memoria in mergeExtDexRelease (02Dec2026). Verificare RAM libera e impostare esplicitamente heap/metaspace adeguati nel runner locale; riprendere senza clean per riutilizzare i task nativi riusciti. Non confondere daemon disappeared con un errore sorgente senza leggere il log del daemon.
+
+- [ ] Prima dei guard merge salvare stato/draft/head/mergeable effettivi e ref branch indipendente; il solo base.sha del PR non prova il ref corrente. Se il guard fallisce, riportare il predicato e fare readback prima di ogni retry: nessuna PUT da stato presunto.
+
+
+- [ ] Collaudi con E2E_BASE_URL: verificare preview login200HTML prima di creare utenze; una preview scaduta non è un ROSSO del prodotto. Il runner rifiuta host produzione e controlla raggiungibilità prima del preflight backend e provisioning. Per realtime verificare esplicitamente join/ACK del round creato localmente: il solo badge Synced non certifica una sottoscrizione attiva.
+
+- [ ] Build locale Windows: prima di spostare .next, identificare e fermare esclusivamente il preview del checkout, poi verificare che il processo sia terminato. process.kill invia l'arresto ma non ne attende il completamento;26Nov renameEPERM ha fermato correttamente la compilazione prima del build. Non cancellare ricorsivamente cache o fermare processi non identificati.
+
+- [ ] Collaudi Dev remoti: preflight Auth health e REST JSON con querylimit0 prima delle fixture;502 prima del test non è una regressione applicativa. Dopo cold boot verificare gateway Dev e allocazioni overlay; non riavviare VM/Docker condivisi per correggere un singolo container Dev. Incidente26Nov documentato in SUPABASE_OPERATIONS.
+
+- [ ] Riallineamento branch mobile concorrenti: controllare conflitti e marker sia PROJECT_CHECKLIST sia MERGE_FAILURES; preservare entrambe le aggiunte. Ricertificare combinazione logout/journal/lifecycle sullo SHA finale, senza attribuire al merge i risultati dei singoli rami.
+
+- [ ] JobExpo CI con test condivisi root: `npm ci` sia root sia Expo; il PASS locale con entrambi i node_modules non certifica un runner con il solo Expo. Verificare check remoti prima del merge e APK dal commit finale di Dev.
+
+- [ ] Se cambiano backup/restore: le query sul sorgente devono essere server-side READ ONLY; SQL di ripristino soltanto emesso nel pacchetto ed eseguito sul clone. Eseguire la regressione backup-source-readonly e verificare che la prova reale rifiuti una mutazione. Incidente Dev documentato in docs/DEV26_BACKUP_INCIDENT.md.
+
 Leggere il [registro dei merge falliti](MERGE_FAILURES.md) prima di iniziare.
+Se Next interrompe il build con `SecurityFatalError`, conservare advisory/report e correggere la versione compatibile prima di riprovare. La compilazione precedente al gate non certifica il build; il suggerimento di ripetere il comando non sostituisce la patch.
 Controllare tutti i punti applicabili PRIMA di lanciare ogni build, creare o
 pubblicare un tag, oppure avviare un deploy. Registrare le prove e gli SHA nella
 voce del task in `PROJECT_CHECKLIST.md`. Un punto non verificato blocca il passo
@@ -65,3 +85,25 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Back-merge main/Dev: controllare checklist concorrenti; zero marker di conflitto e zero file unmerged prima di build/deploy.
 - [ ] Unit test importazione: fixture offline per API esterne; HTTP403 esterni non giustificano bypass dei controlli merge.
 - [ ] Shared web Button style changes: run desktop/mobile life-feedback E2E with normal/system/app reduced motion before promotion.
+
+## Prossima release — mandato PM 2026-11-16
+
+- [ ] Il candidato finale deve includere ENTRAMBI: recupero offline live game PR246 (archiviazione riuscita prima di sostituire il journal, reset flag terminali/history, sync escluso durante bootstrap) e rinomina GitHub PR247/248 a blackistoostrong/21life. Verificare il contenuto sui rami effettivamente rilasciati, inclusa la variante F-Droid se richiesta; la sola presenza delle PR non basta.
+- [ ] Eseguire regressioni recupero/persistenza/sync e controlli web/Expo sul candidato finale, senza ridurre le soglie o ignorare dipendenze segnalate. Pubblicare anche il candidato statico aggiornato (link, client compatibile, CSP) registrato in docs/GITHUB_USERNAME_RENAME_2026-11-16.md; backup/candidato in artifacts/github-rename.
+- [ ] Nessuna nuova APK/IPA o distribuzione prima della prossima release autorizzata: il PM ha rinviato esplicitamente le pubblicazioni. Nessun obbligo di aggiornare F-Droid9.2.1 per il solo cambio username.
+
+- [ ] Promozione9.3.0: migrazione20261119181403_grant_arena_catalog_realtime_select verificata SOLO Dev. Prima di applicarla in produzione servono autorizzazione PM esplicita e verifica della policy membership/RLS; non estendere grant a INSERT o anon. Provare ricezione membro e rifiuto nonmembro. Nessuna applicazione produzione attestata da questo checkpoint.
+- [ ] Promozione9.3.0: migrazione20261119193048_enforce_arena_guest_deck_group_scope verificata SOLO Dev. Prima della produzione: autorizzazione PM esplicita, conteggio mismatch guest/deck nullo, vincolo composto validato e unico rapporto FK guest/deck per preservare embedding PostgREST; rigetto23503 su insert/update tra gruppi e CRUD/cascade positivi. Nessun dato incoerente cancellato o riparato automaticamente; migrazione fail-closed se ne esistono.
+- [ ] Promozione9.3.0: migrazioni20261120074242 e20261120080129 per save_arena_match_v1 verificate SOLO Dev. Prima della produzione servono autorizzazione PM e test invoker/RLS, binding actor, rollback header/partecipanti/notifiche e replay esatto; conflitti logici HTTP409/PT409, nessun fallback client alle scritture multiple. Migrazioni applicate immutabili; i client vanno collegati e verificati prima di chiudere la tranche. Nessuna applicazione produzione attestata.
+
+- [ ] Branch dipendente da PR squashed: confrontare ancestry/delta prima del riallineamento. Conflitti documentali si risolvono per hunk preservando le aggiunte; verificare identità runtime prima di riutilizzare prove del candidato precedente. Incidente28Nov PR283.
+
+- [ ] Android prebuild richiede anche il plugin custom with-push-configuration: Firebase client obbligatorio nel progetto, pure in debug. CI isolato usa solo fixture sintetica validata e cloud auto-init spento; non usare secret Dev e non certificare push con questa fixture.
+- [ ] Native CI post-build: the web build regenerates migration-manifest.json from exact checkout bytes. Preserve the complete pre-build clean-tree gate; after build reject all other tracked/staged changes and require the manifest to equal exact regeneration, without changing SQL/checksums. Local Metro with CI=true disables watch/reload: restart and bind the server to the new SHA before testing a product fix.
+
+- [ ] Maestro optional links: test the original shell parameter in JavaScript, not an inline alias that may remain unevaluated. Verify empty/missing parameters skip openLink and populated parameters preserve it; wait for initial login readiness on a cold debug bundle. ADB device availability alone does not prove emulator boot/driver readiness.
+
+- [ ] Maestro evidence: include hidden .maestro output inside the bounded artifact directory after recursive credential/JWT redaction. Authentication controls can move outside a small viewport after keyboard input: scroll to submit before tapping. A retained failed debug APK targets disposable CI and is never a release/Obtainium build.
+- [ ] Android core reproduction uses the same API35/default/x86_64 image,320x640/density160, three-button navigation and animation settings as CI. Expo Go can filter warning overlays present in standalone debug APKs. Close the specific visible debug banner before covered controls, retain logs and assert actual wizard/tab transitions. Reuse the retained APK during diagnosis before requesting another build.
+
+- [ ] Deploy web Docker: verificare il contesto effettivo, non solo il checkout completo. Se expo/hooks è escluso, escludere anche le fixture E2E che lo importano; non disabilitare TypeScript. Controllare versione Node reale del builder rispetto .node-version: Nixpacks24.10 non soddisfa24.21; usare il Dockerfile canonico e preservare gli arg pubblici configurati. Fallimento Dev01Dec recuperato via docker buildx history inspect/logs con ref breve anche dopo rimozione Dokploy.

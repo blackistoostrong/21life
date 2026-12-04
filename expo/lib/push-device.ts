@@ -13,6 +13,7 @@ let suspended = false;
 let running: Promise<void> | null = null;
 let registered: { userId: string; token: string; accessToken: string } | null =
   null;
+let acknowledged: { userId: string; token: string; accessToken: string; locale: string } | null = null;
 let state: PushState = "idle";
 let retry: (() => void) | null = null;
 const subscribers = new Set<() => void>();
@@ -109,16 +110,22 @@ export async function registerCurrentDevice(
         getToken: async () =>
           (await notifications.getExpoPushTokenAsync({ projectId })).data,
         save: async (token) => {
+          if (acknowledged?.userId === userId && acknowledged.token === token
+            && acknowledged.accessToken === accessToken && acknowledged.locale === locale) return { status: 200 };
           registered = { userId, token, accessToken };
           await SecureStore.setItemAsync(
             PUSH_TOKEN_KEY,
             JSON.stringify({ userId, token }),
           );
-          return apiPost(
+          const saved = await apiPost(
             "/api/push-tokens",
             { token, platform: Platform.OS, locale },
             options,
           );
+          if (saved.status === 200 && !saved.error && isCurrent()) {
+            acknowledged = { userId, token, accessToken, locale };
+          }
+          return saved;
         },
         remove: (token) =>
           apiDelete(
@@ -148,8 +155,11 @@ export async function revokeCurrentDevice() {
   )
     return;
   suspended = true;
+  acknowledged = null;
   cancelPushRegistration();
-  await running;
+  // Permission dialogs and OS token acquisition cannot be aborted and may never
+  // settle. Generation cancellation prevents a later save; a POST already sent
+  // is covered by the server session revocation below.
   const { data } = await supabase.auth.getSession();
   const session = data.session;
   const stored = await SecureStore.getItemAsync(PUSH_TOKEN_KEY);
@@ -159,18 +169,33 @@ export async function revokeCurrentDevice() {
   if (!previous || !session || previous.userId !== session.user.id) return;
   const token = previous.token,
     accessToken = session.access_token;
-  const result = await apiDelete(
+  const remove = (bearer: string) => apiDelete(
     "/api/push-tokens",
     { token },
     {
       authenticated: false,
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: { Authorization: `Bearer ${bearer}` },
+      timeoutMs: 5_000,
     },
   );
+  let result = await remove(accessToken);
+  if (result.status === 401) {
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.data.session?.user.id === session.user.id) {
+      result = await remove(refreshed.data.session.access_token);
+    }
+  }
   if (result.status !== 200) {
     suspended = false;
-    throw new Error("PUSH_UNREGISTER_FAILED");
+    throw new PushRevocationError(result.status);
   }
   registered = null;
   await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
+}
+
+export class PushRevocationError extends Error {
+  constructor(readonly status: number) {
+    super('PUSH_UNREGISTER_FAILED');
+    this.name = 'PushRevocationError';
+  }
 }

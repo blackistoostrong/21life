@@ -73,7 +73,6 @@ describe('deck performance analytics', () => {
       'group_slugger',
       'executioner',
       'archenemy',
-      'comebacker',
       'one_trick',
       'combo_winner',
       'junk_master',

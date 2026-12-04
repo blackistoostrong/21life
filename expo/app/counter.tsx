@@ -1,13 +1,15 @@
+import { Text } from '@/components/ui/text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { TableArena } from '@/components/live-game/table-arena';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { colors, radii, spacing } from '@/constants/theme';
@@ -51,6 +53,7 @@ export default function CounterScreen() {
   const [history, setHistory] = useState<LiveGameState[]>([]);
   const [redo, setRedo] = useState<LiveGameState[]>([]);
   const [highlight, setHighlight] = useState<ParticipantKey | null>(null);
+  const [pendingEliminate, setPendingEliminate] = useState<ParticipantKey | null>(null);
   const [recap, setRecap] = useState<LiveGameState | null>(null);
   const [recapEndedAt, setRecapEndedAt] = useState(0);
   const [searchIndex, setSearchIndex] = useState<number | null>(null);
@@ -145,7 +148,7 @@ export default function CounterScreen() {
       ...recap.players.map((player) => `${player.displayName}: ${player.life} ${copy('quickGameLife')} · ${player.infect} ${copy('quickGamePoison')} · ${Object.values(player.commanderDamageFrom).reduce((sum, value) => sum + value, 0)} ${copy('quickGameCommanderDamage')}`),
     ].join('\n');
     return <Screen background="solid">
-      <ScrollView contentContainerStyle={styles.setupContent}>
+      <View style={styles.setupContent}>
         <Text style={styles.title}>{copy('quickGameSummary')}</Text>
         <Text style={styles.subtitle}>{formatLabel} · {durationMinutes} min · {winner ? copy('quickGameWinner').replace('{value}', winner.displayName) : copy('quickGameWinnerUnknown')}</Text>
         {recap.players.map((player) => <View key={player.participantKey} style={styles.recapPlayer}>
@@ -165,13 +168,13 @@ export default function CounterScreen() {
           void AsyncStorage.removeItem(STORAGE_KEY);
           router.back();
         }} />
-      </ScrollView>
+      </View>
     </Screen>;
   }
 
   if (!state) {
     return <Screen background="solid">
-      <ScrollView contentContainerStyle={styles.setupContent}>
+      <View style={styles.setupContent}>
         <Text style={styles.title}>{copy('quickGame')}</Text>
         <Text style={styles.subtitle}>{copy('quickGameSetupHint')}</Text>
         <View style={styles.formatRow}>
@@ -185,7 +188,7 @@ export default function CounterScreen() {
         </View>)}
         <Button label={copy('startGame')} icon="play" testID="counter-start-game" onPress={() => void start()} />
         <Button label={copy('back')} variant="ghost" onPress={() => router.back()} />
-      </ScrollView>
+      </View>
     </Screen>;
   }
 
@@ -276,7 +279,7 @@ export default function CounterScreen() {
           ? { type: 'adjust', sourceKey, targetKey, amount, mode, drain }
           : { type: 'adjust_many', sourceKey, amount, scope: effectiveScope, mode: mode === 'infect' ? 'infect' : 'life', drain });
       }}
-      onEliminate={(key) => mutate({ type: 'eliminate', targetKey: key, eliminatedAt: new Date().toISOString() })}
+      onEliminate={setPendingEliminate}
       onRevive={(key) => mutate({ type: 'revive', targetKey: key, startingLife: format === 'commander' ? 40 : 20 })}
       onPickRandom={(pool) => {
         const choices = pool?.length ? pool : activePlayers.map((player) => player.participantKey);
@@ -286,6 +289,22 @@ export default function CounterScreen() {
       }}
       onAdjustCounter={(key, counter, amount) => mutate({ type: 'adjust_counter', targetKey: key, counter, amount })}
       onSetEmblem={(key, emblem, active) => mutate({ type: 'set_emblem', targetKey: key, emblem, active })}
+    />
+    <ConfirmModal
+      visible={Boolean(pendingEliminate)}
+      title={copy('liveGameConfirmEliminate')}
+      message={`${state.players.find((player) => player.participantKey === pendingEliminate)?.displayName ?? ''}\n${copy('liveGameEliminateHint')}`}
+      icon="skull-outline"
+      tone="danger"
+      onClose={() => setPendingEliminate(null)}
+      actions={[
+        { label: copy('cancel'), variant: 'ghost', onPress: () => setPendingEliminate(null) },
+        { label: copy('liveGameEliminate'), variant: 'destructive', onPress: () => {
+          if (!pendingEliminate) return;
+          mutate({ type: 'eliminate', targetKey: pendingEliminate, eliminatedAt: new Date().toISOString() });
+          setPendingEliminate(null);
+        } },
+      ]}
     />
   </View>;
 }

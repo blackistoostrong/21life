@@ -9,6 +9,7 @@ All distributed assets have a documented origin and redistribution right.
 | Web artwork | `public/logo-*.png`, `public/icon-*.png`, `public/apple-touch-icon.png` | Derived from the approved native brand master | Authorized project brand asset | APPROVED |
 | Color-identity indicators | Code-defined colored circles with text initials | Original project UI; no third-party symbols | MIT | APPROVED |
 | Commander card imagery | Downloaded at runtime from Scryfall; not bundled in the APK | Wizards of the Coast / credited artists | Wizards Fan Content Policy and source terms | Runtime only |
+| GitHub 9.3 screenshots | `docs/screenshots/android-home.png`, `android-playgroup.png`, `web-live-table.png` | Actual app captures with disposable demo data; card artwork and artists listed in [screenshot credits](screenshots/README.md) | Project UI; artwork shown as freely accessible unofficial fan content under the linked Wizards policy | Documented for GitHub; separate F-Droid review required |
 
 Store/repository screenshots must be added here before publication, including
 their capture source and confirmation that every visible third-party asset is

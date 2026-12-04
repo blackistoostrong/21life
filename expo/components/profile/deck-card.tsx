@@ -1,8 +1,9 @@
+import { Text } from '@/components/ui/text';
 import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';
 import { Button } from '@/components/ui/button';
 import { memo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DeckImage } from '@/components/deck/deck-image';
 import { DeckExternalLinkChip } from '@/components/deck/deck-external-link-chip';
@@ -11,6 +12,7 @@ import { DeckMasteryBadge } from '@/components/profile/deck-mastery-badge';
 import { ManaColorPills } from '@/components/ui/mana-color-pills';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
+import {formatWinRate} from '@/lib/win-rate';
 import { getDeckMastery } from '@/lib/deck-mastery';
 import { getDeckDisplayColors } from '@/lib/deck-metadata';
 import type { AppLanguage } from '@/lib/i18n/types';
@@ -34,6 +36,7 @@ type DeckCardProps = {
   archiveLabel?: string;
   hideDetails?: boolean;
   hideDelete?: boolean;
+  metricsAvailable?: boolean;
 };
 
 function externalLinkTone(sourceType: string | null | undefined): 'violet' | 'blue' | 'purple' {
@@ -59,6 +62,7 @@ export const DeckCard = memo(function DeckCard({
   archiveLabel,
   hideDetails = false,
   hideDelete = false,
+  metricsAvailable = true,
 }: DeckCardProps) {
   const { copy } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -108,9 +112,9 @@ export const DeckCard = memo(function DeckCard({
         </View>
 
         <View style={styles.performanceRow}>
-          <DeckMasteryBadge gamesPlayed={gamesPlayed} wins={wins} language={language} />
+          {metricsAvailable ? <DeckMasteryBadge gamesPlayed={gamesPlayed} wins={wins} language={language} /> : null}
           <View style={styles.winRateStat}>
-            <Text style={styles.statValue}>{winRate?.winRate ?? 0}%</Text>
+            <Text style={styles.statValue}>{metricsAvailable ? formatWinRate(winRate??{gamesPlayed:0,wins:0}) : '—'}</Text>
             <Text style={styles.statLabel}>{copy('winRate')}</Text>
           </View>
         </View>

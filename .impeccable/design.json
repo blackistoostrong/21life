@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T15:21:31.1918727Z",
+  "title": "Design System: 21Life",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pale lime",
+        "tonalRamp": [
+          "oklch(15% .025 128)",
+          "oklch(27% .06 128)",
+          "oklch(38% .09 128)",
+          "oklch(49% .12 128)",
+          "oklch(61% .15 128)",
+          "oklch(72% .16 128)",
+          "oklch(84% .13 128)",
+          "oklch(95% .045 128)"
+        ]
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Lime hover",
+        "tonalRamp": [
+          "oklch(15% .02 128)",
+          "oklch(27% .05 128)",
+          "oklch(38% .075 128)",
+          "oklch(49% .10 128)",
+          "oklch(61% .12 128)",
+          "oklch(72% .13 128)",
+          "oklch(84% .10 128)",
+          "oklch(95% .035 128)"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "Dark lime ink",
+        "tonalRamp": [
+          "oklch(15% .02 130)",
+          "oklch(27% .04 130)",
+          "oklch(38% .055 130)",
+          "oklch(49% .06 130)",
+          "oklch(61% .06 130)",
+          "oklch(72% .055 130)",
+          "oklch(84% .04 130)",
+          "oklch(95% .02 130)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Green black",
+        "tonalRamp": [
+          "oklch(15% .008 155)",
+          "oklch(27% .012 155)",
+          "oklch(38% .015 155)",
+          "oklch(49% .016 155)",
+          "oklch(61% .016 155)",
+          "oklch(72% .015 155)",
+          "oklch(84% .012 155)",
+          "oklch(95% .005 155)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Table surface",
+        "tonalRamp": [
+          "oklch(15% .01 145)",
+          "oklch(27% .025 145)",
+          "oklch(38% .03 145)",
+          "oklch(49% .035 145)",
+          "oklch(61% .035 145)",
+          "oklch(72% .03 145)",
+          "oklch(84% .025 145)",
+          "oklch(95% .01 145)"
+        ]
+      },
+      "elevated": {
+        "role": "neutral",
+        "displayName": "Help surface",
+        "tonalRamp": [
+          "oklch(15% .015 150)",
+          "oklch(27% .03 150)",
+          "oklch(38% .04 150)",
+          "oklch(49% .045 150)",
+          "oklch(61% .045 150)",
+          "oklch(72% .04 150)",
+          "oklch(84% .03 150)",
+          "oklch(95% .012 150)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Soft white ink",
+        "tonalRamp": [
+          "oklch(15% .005 150)",
+          "oklch(27% .008 150)",
+          "oklch(38% .01 150)",
+          "oklch(49% .012 150)",
+          "oklch(61% .012 150)",
+          "oklch(72% .01 150)",
+          "oklch(84% .008 150)",
+          "oklch(95% .005 150)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Sage secondary ink",
+        "tonalRamp": [
+          "oklch(15% .01 145)",
+          "oklch(27% .02 145)",
+          "oklch(38% .025 145)",
+          "oklch(49% .03 145)",
+          "oklch(61% .03 145)",
+          "oklch(72% .025 145)",
+          "oklch(84% .02 145)",
+          "oklch(95% .008 145)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Sage boundary",
+        "tonalRamp": [
+          "oklch(15% .015 150)",
+          "oklch(27% .025 150)",
+          "oklch(38% .035 150)",
+          "oklch(49% .04 150)",
+          "oklch(61% .04 150)",
+          "oklch(72% .035 150)",
+          "oklch(84% .025 150)",
+          "oklch(95% .01 150)"
+        ]
+      },
+      "border-accent": {
+        "role": "neutral",
+        "displayName": "Emphasized sage boundary",
+        "tonalRamp": [
+          "oklch(15% .02 145)",
+          "oklch(27% .035 145)",
+          "oklch(38% .05 145)",
+          "oklch(49% .06 145)",
+          "oklch(61% .06 145)",
+          "oklch(72% .05 145)",
+          "oklch(84% .035 145)",
+          "oklch(95% .015 145)"
+        ]
+      },
+      "native-input": {
+        "role": "neutral",
+        "displayName": "Native input inset",
+        "tonalRamp": [
+          "oklch(15% .008 155)",
+          "oklch(27% .012 155)",
+          "oklch(38% .015 155)",
+          "oklch(49% .016 155)",
+          "oklch(61% .016 155)",
+          "oklch(72% .015 155)",
+          "oklch(84% .012 155)",
+          "oklch(95% .005 155)"
+        ]
+      },
+      "native-destructive": {
+        "role": "tertiary",
+        "displayName": "Native danger",
+        "tonalRamp": [
+          "oklch(15% .025 26)",
+          "oklch(27% .075 26)",
+          "oklch(38% .12 26)",
+          "oklch(49% .17 26)",
+          "oklch(61% .20 26)",
+          "oklch(72% .15 26)",
+          "oklch(84% .09 26)",
+          "oklch(95% .025 26)"
+        ]
+      },
+      "web-destructive": {
+        "role": "tertiary",
+        "displayName": "Web danger surface",
+        "tonalRamp": [
+          "oklch(15% .025 26)",
+          "oklch(27% .075 26)",
+          "oklch(38% .12 26)",
+          "oklch(49% .17 26)",
+          "oklch(61% .20 26)",
+          "oklch(72% .15 26)",
+          "oklch(84% .09 26)",
+          "oklch(95% .025 26)"
+        ]
+      },
+      "web-on-destructive": {
+        "role": "neutral",
+        "displayName": "Web danger dark label",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "21Life wordmark",
+        "purpose": "Approved Marcellus regular brand text; native sm uses 22 and md uses 27, with image plates 40 and 54. Other logo variants retain their own sizes."
+      },
+      "hero": {
+        "displayName": "Native hero",
+        "purpose": "Native theme heading scale; not a universal web heading size."
+      },
+      "body": {
+        "displayName": "Interface body",
+        "purpose": "Native body scale, static Inter regular; content maximum multiplier 2 where supplied. Web uses the actual Fontsource CSS alias Inter Variable, followed by Inter and system fallbacks."
+      },
+      "caption": {
+        "displayName": "Compact native controls",
+        "purpose": "Native navigation labels support multiplier 2. Bottom navigation adds 32 × max(0, fontScale − 1) units; tablet items have minimum height 56 + 24 × max(0, fontScale − 1), with inner Pressable minimum 48. Only the unread badge caps scaling at 1; its button accessibility label exposes the actual unread count."
+      }
+    },
+    "shadows": [
+      {
+        "name": "web-panel",
+        "value": "none",
+        "purpose": "Opaque identity panels rely on borders and tone."
+      },
+      {
+        "name": "native-panel",
+        "value": "shadowOpacity: 0; elevation: 2",
+        "purpose": "React Native panel preset; platform-specific value, not CSS."
+      },
+      {
+        "name": "native-panel-strong",
+        "value": "shadowOpacity: 0; elevation: 3",
+        "purpose": "React Native stronger panel preset."
+      },
+      {
+        "name": "native-modal",
+        "value": "shadowColor: #000; shadowOffset: {width:0,height:28}; shadowOpacity: .55; shadowRadius: 48; elevation: 24",
+        "purpose": "Native modal preset; do not copy this as a CSS declaration."
+      }
+    ],
+    "motion": [
+      {
+        "name": "web-button-transition",
+        "value": "200ms",
+        "purpose": "Shared button utility transition duration."
+      },
+      {
+        "name": "web-button-active",
+        "value": "translateY(1px) scale(.985)",
+        "purpose": "Shared web button active feedback."
+      },
+      {
+        "name": "native-button-pressed",
+        "value": "opacity: .9; scale: .975; translateY: 1",
+        "purpose": "Native shared button pressed feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "native-compact",
+        "value": "360px"
+      },
+      {
+        "name": "native-phone",
+        "value": "600px"
+      },
+      {
+        "name": "native-tablet-rail",
+        "value": "700px"
+      },
+      {
+        "name": "desktop-shell",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Web primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Principal action; final shared web button appearance.",
+      "html": "<button class=\"ds-primary\">Gioca live</button>",
+      "css": ".ds-primary{font:600 14px 'Inter Variable',Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:1px solid hsl(var(--primary,89.291 84.106% 70.392%));border-radius:10px;background:hsl(var(--primary,89.291 84.106% 70.392%));color:hsl(var(--primary-foreground,96.522 51.111% 8.824%));white-space:normal;transition:all 200ms}.ds-primary:hover{background:#c9f69e;border-color:#c9f69e}.ds-primary:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-primary:active{transform:translateY(1px) scale(.985)}.ds-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Web outline button",
+      "kind": "button",
+      "description": "Secondary action alongside the primary workflow.",
+      "html": "<button class=\"ds-outline\">Registra risultato</button>",
+      "css": ".ds-outline{font:600 14px 'Inter Variable',Inter,sans-serif;min-height:48px;padding:8px 16px;border:1px solid hsl(var(--input,135.789 14.961% 24.902%));border-radius:10px;background:rgba(0,0,0,.3);color:hsl(var(--foreground,135 20% 96.078%));transition:all 200ms}.ds-outline:hover{background:hsl(var(--accent,133.846 21.311% 11.961%));border-color:rgba(52,211,153,.4)}.ds-outline:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-outline:active{transform:translateY(1px) scale(.985)}.ds-outline:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Web ghost button",
+      "kind": "button",
+      "description": "Lower emphasis action, illustrated by dismissing optional initial guidance; no persistent or reopenable Help navigation.",
+      "html": "<button class=\"ds-ghost\">Salta</button>",
+      "css": ".ds-ghost{font:600 14px 'Inter Variable',Inter,sans-serif;min-height:48px;padding:8px 16px;border:0;border-radius:10px;background:transparent;color:hsl(var(--foreground,135 20% 96.078%));transition:all 200ms}.ds-ghost:hover{background:hsl(var(--accent,133.846 21.311% 11.961%))}.ds-ghost:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-ghost:active{transform:translateY(1px) scale(.985)}"
+    },
+    {
+      "name": "Web input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Shared input with visible label and focus ring.",
+      "html": "<label class=\"ds-field\">Nome del Playgroup<input class=\"ds-input\" placeholder=\"Nome\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;font:400 14px 'Inter Variable',Inter,sans-serif;color:hsl(var(--foreground,135 20% 96.078%))}.ds-input{font:inherit;min-height:48px;padding:8px 12px;border:1px solid hsl(var(--input,135.789 14.961% 24.902%));border-radius:9px;background:hsl(var(--background,150 12.5% 3.137%));color:inherit;caret-color:hsl(var(--primary,89.291 84.106% 70.392%))}.ds-input::placeholder{color:hsl(var(--muted-foreground,124.286 9.459% 70.980%))}.ds-input:hover{border-color:hsl(var(--input,135.789 14.961% 24.902%))}.ds-input:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-input:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Web panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Identity surface; padding here follows a dashboard summary.",
+      "html": "<section class=\"ds-panel\"><strong>Playgroup</strong><p>Le tue partite e i tuoi mazzi.</p></section>",
+      "css": ".ds-panel{font:400 14px 'Inter Variable',Inter,sans-serif;background:hsl(var(--card,128.571 17.073% 8.039%));color:hsl(var(--foreground,135 20% 96.078%));border:1px solid hsl(var(--border,135.789 14.961% 24.902%));border-radius:14px;padding:24px;box-shadow:none}.ds-panel p{color:hsl(var(--muted-foreground,124.286 9.459% 70.980%))}"
+    },
+    {
+      "name": "Native filter chip",
+      "kind": "chip",
+      "description": "HTML appearance translation of the native filter chip: 32-unit visual height with 8-unit hit slop on each side in native. Browser focus styling is illustrative, not native certification.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Tutti</button>",
+      "css": ".ds-chip{font:600 12px/16px Inter,sans-serif;padding:8px 12px;border:1px solid #36493b;border-radius:999px;background:#0e110f;color:#aebcaf}.ds-chip[aria-pressed=true]{color:#f3f7f4;border-color:#c9f69e;background:#0c2111}.ds-chip:focus-visible{outline:2px solid #b5f374;outline-offset:2px}"
+    },
+    {
+      "name": "Web tab navigation",
+      "kind": "nav",
+      "description": "Desktop shared tab strip; active underline and primary tint apply at 1024px, with horizontal overflow and selected state.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Playgroup\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Giocatori</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Mazzi</button></div>",
+      "css": ".ds-tabs{display:flex;justify-content:flex-start;overflow-x:auto;background:hsl(var(--card,128.571 17.073% 8.039%));padding:4px;border-radius:6px}.ds-tab{font:500 14px 'Inter Variable',Inter,sans-serif;min-height:48px;white-space:nowrap;border:0;border-radius:4px;padding:6px 12px;background:transparent;color:hsl(var(--muted-foreground,124.286 9.459% 70.980%))}.ds-tab[aria-selected=true]{background:hsl(var(--primary,89.291 84.106% 70.392%) / .12);color:hsl(var(--primary,89.291 84.106% 70.392%));box-shadow:inset 0 -2px hsl(var(--primary,89.291 84.106% 70.392%))}.ds-tab:hover{color:hsl(var(--foreground,135 20% 96.078%))}.ds-tab:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:-2px}"
+    },
+    {
+      "name": "Web destructive button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Bright destructive web surface with dark text; native retains its own destructive treatment.",
+      "html": "<button class=\"ds-destructive\">Scarta partita</button>",
+      "css": ".ds-destructive{font:600 14px 'Inter Variable',Inter,sans-serif;min-height:48px;padding:8px 16px;border:0;border-radius:10px;background:hsl(var(--destructive,0 84% 60%));color:hsl(var(--destructive-foreground,0 0% 3%));transition:all 200ms}.ds-destructive:hover{background:hsl(var(--destructive,0 84% 60%) / .9)}.ds-destructive:focus-visible{outline:2px solid hsl(var(--ring,89.291 84.106% 70.392%));outline-offset:2px}.ds-destructive:active{transform:translateY(1px) scale(.985)}.ds-destructive:disabled{opacity:.5;pointer-events:none}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Approved direction A / refined Sigillo",
+    "overview": "The approved identity is direction A with the refined Sigillo: a legible table interface on dark green-black surfaces, with pale lime actions and a restrained illustrated seal. This describes the current 9.3.0 implementation, not a new identity proposal. The shared device is a working surface for Commander players. Life totals, player identity, selections and recovery actions take priority over decoration. Web and Android share the core palette, assets and icon geometry while retaining their own navigation and measurements.",
+    "keyCharacteristics": [
+      "Pale lime actions with dark labels.",
+      "Opaque surfaces separated by visible borders.",
+      "Inter interface text; Marcellus only for the 21Life brand wordmark.",
+      "Approved Sigillo identity with a transparent display derivative and immutable opaque masters."
+    ],
+    "rules": [],
+    "dos": [
+      "Do use the approved transparent Sigillo for UI display, preserve opaque masters and launcher assets, and use Marcellus only for the brand wordmark.",
+      "Do preserve native and web measurements where their platform conventions differ.",
+      "Do keep life totals, seat identity, error recovery and current selection easy to distinguish on a shared device.",
+      "Do retain the 200-unit native tablet rail width and minimum width, safe-area padding, 48-unit navigation targets and grid calculations based on width remaining after the rail.",
+      "Do keep all five native Playgroup tabs visible in one equal-width fixed row, or two rows below width 360 or above font scale 1.1; never scroll them horizontally. Give the Playgroup a people mark and prominent name; show season dates in a compact tonal tile, keep the season label accessibility-only and invite code secondary. Use Play Game / Record Match (Gioca / Registra partita).",
+      "Do keep the web language switcher in document flow and omit it on login and the fullscreen live table route.",
+      "Do use the shared people geometry for Playgroup, a full-width notifications title with actions below, and a question-mark disclosure for ranking calculations and award methodology: inline on native, mouse hover or click with keyboard and Escape on web.",
+      "Do amplify the home using the approved larger Sigillo masthead and a primary-lime lead Playgroup with dark text and a dark Open action; keep the list order, quieter following groups and per-group resume. Use Game for live play, Match for saved results, with Italian Gioca / Modifica partita / Registra partita."
+    ],
+    "donts": [
+      "Don't claim remote persistence from a local recap or pending journal state.",
+      "Don't confuse leaving a game screen with pausing its clock, discarding it or saving its final result.",
+      "Don't treat this source extraction as browser, emulator, TalkBack or accessibility certification. Finish review requires current rendered captures and interaction evidence.",
+      "Don't restore an opaque black plate behind UI logos. Use public/brand/sigillo-transparent.png and its derived UI assets; public/logo-def.png, expo/assets/brand-master.png and OS launcher assets retain their existing immutable master policy.",
+      "Don't claim that the generated transparent display derivative is byte-identical to the opaque source foreground; provenance records both hashes and the exact embedded prompt, and metadata embedding preserves the generated RGBA pixels.",
+      "Don't restore persistent or reopenable Help buttons, including in live tools. Optional initial guidance and its dismissal remain; ranking and award calculation disclosure is a distinct, specific control.",
+      "Don't show completed history-load counters after a successful fully verified load, or hide loading, error, partial, cached or unverified status and recovery when applicable."
+    ]
+  }
+}

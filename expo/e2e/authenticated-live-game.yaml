@@ -1,54 +1,170 @@
 appId: com.phyrexianarena.app.dev
 env:
   METRO_URL: ${MAESTRO_METRO_URL}
+  RESUME_URL: ${MAESTRO_RESUME_URL}
 ---
 - launchApp:
     clearState: true
+    permissions:
+      notifications: deny
 - runFlow:
     when:
-      true: ${METRO_URL != ""}
+      true: ${typeof MAESTRO_METRO_URL === "string" && MAESTRO_METRO_URL.length > 0}
     commands:
       - openLink: ${METRO_URL}
+- extendedWaitUntil:
+    visible: "Email or username|Email o username|What.s new in 9.3.0|Novità 9.3.0"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "What.s new in 9.3.0|Novità 9.3.0"
+    commands:
+      - tapOn: "OK"
+- extendedWaitUntil:
+    visible:
+      id: login-identifier
+    timeout: 60000
 - tapOn:
     id: login-identifier
 - inputText:
     text: ${MAESTRO_E2E_USERNAME}
     label: Disposable staging login
+- pressKey: Back
+- scrollUntilVisible:
+    element:
+      id: login-password
+    direction: DOWN
 - tapOn:
     id: login-password
+- extendedWaitUntil:
+    visible:
+      id: login-password
+      focused: true
+    timeout: 10000
 - inputText:
     text: ${MAESTRO_E2E_PASSWORD}
     label: Disposable staging password
-- hideKeyboard
+- pressKey: Back
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: DOWN
 - tapOn:
     id: login-submit
 - extendedWaitUntil:
+    visible: "IMP synthetic playgroup|Profile|Profilo|Don.t allow|Non consentire"
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: ".*:id/permission_deny_button"
+    commands:
+      - tapOn:
+          id: ".*:id/permission_deny_button"
+- extendedWaitUntil:
     visible: "IMP synthetic playgroup"
     timeout: 20000
-- tapOn: "IMP synthetic playgroup"
-- tapOn: "Play [Gg]ame|Gioca partita"
-- tapOn: "2"
+- tapOn: "Open|Apri"
+- runFlow:
+    when:
+      visible:
+        text: "Open debugger to view warnings\\."
+    commands:
+      - tapOn:
+          text: "!, Open debugger to view warnings\\."
+          point: "93%,50%"
+- scrollUntilVisible:
+    element:
+      text: "Play Game|Gioca"
+    direction: DOWN
+- tapOn: "Play Game|Gioca"
+- scrollUntilVisible:
+    element:
+      text: "(Number of players|Numero di giocatori): 2"
+    direction: DOWN
+    centerElement: true
+- tapOn: "(Number of players|Numero di giocatori): 2"
+- assertVisible:
+    text: "(Number of players|Numero di giocatori): 2"
+    selected: true
+- scrollUntilVisible:
+    element:
+      text: "Next|Avanti"
+    direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Starting life|Vita iniziale"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "Next|Avanti"
+    direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Table layout|Disposizione del tavolo"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "Next|Avanti"
+    direction: DOWN
 - tapOn: "Next|Avanti"
+- extendedWaitUntil:
+    visible: "Assign seats|Assegna i posti"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "(Seat|Posto) 1:.*"
+    direction: DOWN
 - tapOn: "(Seat|Posto) 1:.*"
 - tapOn: ${MAESTRO_PLAYER_1}
-- tapOn: "(Choose deck|Scegli mazzo): IMP synthetic deck 1"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1"
 - tapOn: "Confirm|Conferma"
+- scrollUntilVisible:
+    element:
+      text: "(Seat|Posto) 2:.*"
+    direction: DOWN
 - tapOn: "(Seat|Posto) 2:.*"
 - tapOn: ${MAESTRO_PLAYER_2}
-- tapOn: "(Choose deck|Scegli mazzo): IMP synthetic deck 2"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2"
 - tapOn: "Confirm|Conferma"
+- scrollUntilVisible:
+    element:
+      text: "Start game|Inizia partita"
+    direction: DOWN
 - tapOn: "Start game|Inizia partita"
 - extendedWaitUntil:
     visible: "End game|Fine partita"
     timeout: 20000
-- tapOn: ${MAESTRO_PLAYER_1 + " -1"}
 - runFlow:
     when:
       visible: "Close guide|Chiudi guida"
     commands:
       - tapOn: "Close guide|Chiudi guida"
+- tapOn: ${MAESTRO_PLAYER_1 + " -1"}
+- assertVisible: "39"
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: "39"
+- setOrientation: PORTRAIT
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "End game|Fine partita|Your Playgroups|I tuoi [Pp]laygroup"
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        text: "Open debugger to view warnings\\."
+    commands:
+      - tapOn:
+          text: "!, Open debugger to view warnings\\."
+          point: "93%,50%"
+- openLink: ${RESUME_URL}
+- extendedWaitUntil:
+    visible: "End game|Fine partita"
+    timeout: 60000
+- assertVisible: "39"
 - tapOn: "End game|Fine partita"
 - tapOn: "Draw|Patta"
 - tapOn: "Confirm & save|Conferma e salva"

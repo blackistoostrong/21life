@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 
 type Props = Omit<ComponentProps<typeof Button>, 'onClick' | 'children'> & {
@@ -15,6 +15,10 @@ export function HoldActionButton({ children, onShort, onLong, holdMs = 500, stop
   const timer = useRef<number | null>(null);
   const longTriggered = useRef(false);
 
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+
   const cancel = () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
@@ -24,7 +28,9 @@ export function HoldActionButton({ children, onShort, onLong, holdMs = 500, stop
     <Button
       {...props}
       onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary) return;
         if (stopPropagation) event.stopPropagation();
+        cancel();
         longTriggered.current = false;
         timer.current = window.setTimeout(() => {
           longTriggered.current = true;

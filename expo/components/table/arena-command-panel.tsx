@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/button';
 import { PanelWithActions } from '@/components/ui/panel-with-actions';
-import { colors } from '@/constants/theme';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { colors, spacing, radii } from '@/constants/theme';
 
 type ArenaCommandPanelProps = {
   name: string;
@@ -30,6 +32,7 @@ export function ArenaCommandPanel({
   return (
     <PanelWithActions
       variant="strong"
+      style={styles.panel}
       actions={(
         <>
           <Button
@@ -40,6 +43,7 @@ export function ArenaCommandPanel({
           />
           <Button
             label={labels.recordBattle}
+            size="sm"
             variant="outline"
             icon="create-outline"
             onPress={onRecordBattle}
@@ -48,16 +52,25 @@ export function ArenaCommandPanel({
         </>
       )}
     >
-      <Text style={styles.name}>{name}</Text>
+      <View style={styles.heading}>
+        <View style={styles.groupMark}><BrandIcon name="playgroup" size={28} color={colors.primary} /></View>
+        <Text style={styles.name} accessibilityRole="header">{name}</Text>
+      </View>
       {description ? <Text style={styles.description}>{description}</Text> : null}
-      {season ? <View style={styles.season}><View style={styles.seasonIcon}><Ionicons name="calendar" size={17} color={colors.primaryLight} /></View><View style={styles.seasonCopy}><Text style={styles.seasonEyebrow}>{season.label}</Text><Text style={styles.seasonTitle}>{season.title}</Text></View><Text style={styles.seasonDates}>{season.dates}</Text></View> : null}
-      <Text style={styles.inviteMeta}>{labels.invite}: {inviteCode}</Text>
+      <View style={styles.details}>
+        {season ? <View style={styles.season} accessibilityLabel={season.label}><Ionicons name="calendar-outline" size={18} color={colors.primary} /><View style={styles.seasonCopy}><Text style={styles.seasonTitle}>{season.title}</Text><Text style={styles.seasonDates}>{season.dates}</Text></View></View> : null}
+        <View style={styles.invite}><Ionicons name="key-outline" size={15} color={colors.muted} /><Text style={styles.inviteMeta}>{labels.invite}: <Text style={styles.inviteCode}>{inviteCode}</Text></Text></View>
+      </View>
     </PanelWithActions>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: { backgroundColor: colors.primarySurface, borderColor: colors.borderAccent },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  groupMark: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   name: {
+    flex: 1,
     color: colors.foreground,
     fontSize: 26,
     fontWeight: '700',
@@ -68,17 +81,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   inviteMeta: {
-    color: colors.primaryMuted,
+    color: colors.muted,
     fontSize: 12,
     fontWeight: '600',
-    fontFamily: 'monospace',
   },
-  season: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, padding: 9, borderWidth: 1, borderColor: colors.selectionBorder, borderRadius: 12, backgroundColor: colors.selectionTint },
-  seasonIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.selectionTintStrong },
+  details: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
+  invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
+  inviteCode: { color: colors.primaryLight, fontWeight: '700' },
+  season: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radii.md, padding: spacing.md, maxWidth: '100%' },
   seasonCopy: { flex: 1, gap: 2 },
-  seasonEyebrow: { color: colors.primaryMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.9, textTransform: 'uppercase' },
   seasonTitle: { color: colors.foreground, fontSize: 13, fontWeight: '800' },
-  seasonDates: { color: colors.muted, fontSize: 11, textAlign: 'right' },
+  seasonDates: { color: colors.muted, fontSize: 12 },
   playButton: {
     flex: 1.12,
     minHeight: 54,

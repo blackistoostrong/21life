@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useState } from 'react';
-import { Modal as RNModal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal as RNModal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';

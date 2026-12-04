@@ -60,7 +60,7 @@ export async function DELETE(request: Request) {
       { error: "Invalid push session" },
       { status: 401 },
     );
-  const limited = await enforceUserRateLimit(auth.user.id, "pushToken");
+  const limited = await enforceUserRateLimit(auth.user.id, "pushTokenRevoke");
   if (limited) return limited;
   const admin = getSupabaseAdminClient();
   if (!admin)

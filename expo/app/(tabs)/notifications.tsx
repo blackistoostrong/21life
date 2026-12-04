@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/screen';
 import { Button } from '@/components/ui/button';
@@ -74,8 +75,10 @@ export default function NotificationsScreen() {
     <Screen>
       <View style={styles.header}>
         <Text style={styles.title}>{copy('notifications')}</Text>
+        <View style={styles.headerActions}>
         <Button label={copy('markAllRead')} disabled={readBusy || !items.some((item) => !item.read_at)} onPress={() => void markAllRead()} variant="outline" size="sm" icon="checkmark-done" />
         <Button label={language === 'it' ? 'Aggiorna' : 'Refresh'} disabled={refreshing} icon="refresh-outline" variant="ghost" size="sm" onPress={() => void load()} />
+        </View>
       </View>
 
       <View style={styles.list}>
@@ -86,7 +89,7 @@ export default function NotificationsScreen() {
           const localized = localizeNotification(item, language);
           const accent = item.type === 'season_completed' ? '#d946ef' : item.type === 'match_completed' ? '#f59e0b' : item.type === 'arena_invite' ? '#8b5cf6' : '#38bdf8';
           return (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} key={item.id} onPress={() => void openItem(item)} style={[styles.item, !item.read_at && styles.unread, { borderLeftColor: accent }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} key={item.id} onPress={() => void openItem(item)} style={[styles.item, !item.read_at && styles.unread]}>
               <View style={styles.itemTop}><Ionicons name={item.type === 'season_completed' ? 'trophy-outline' : item.type === 'match_completed' ? 'flag-outline' : item.type === 'arena_invite' ? 'mail-open-outline' : 'people-outline'} size={23} color={accent} /><Text style={styles.itemTitle}>{localized.title}</Text>{!item.read_at ? <View style={styles.unreadDot} /> : null}</View>
               <Text style={styles.itemBody}>{localized.body}</Text>
               <Text style={styles.time}>{new Date(item.created_at).toLocaleTimeString(language === 'it' ? 'it-IT' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</Text>
@@ -100,11 +103,12 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   day: { color: colors.muted, fontSize: 13, fontWeight: '700', marginTop: 12 },
-  header: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
-  title: { flex: 1, color: colors.foreground, fontSize: 28, fontWeight: '800' },
+  header: { gap: spacing.md, marginBottom: spacing.lg },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  title: { color: colors.foreground, fontSize: 28, fontWeight: '800' },
   list: { gap: spacing.sm },
   empty: { color: colors.muted, textAlign: 'center', padding: spacing.xl },
-  item: { borderRadius: radii.lg, borderWidth: 1, borderLeftWidth: 4, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: spacing.md },
+  item: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: spacing.md },
   unread: { borderColor: colors.primary, backgroundColor: colors.selectionTint },
   itemTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { fontSize: 18, fontWeight: '800' },

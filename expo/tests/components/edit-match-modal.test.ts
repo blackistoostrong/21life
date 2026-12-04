@@ -15,9 +15,10 @@ vi.mock('react', async original => ({
   useRef: () => ({ current: null }),
   useEffect: (effect: () => void) => { if (!hooks.initialized) effect(); },
 }));
+vi.mock('@/components/ui/text', () => ({ Text: 'Text' }));
 vi.mock('react-native', () => ({ View: 'View', Text: 'Text', Pressable: 'Pressable', Switch: 'Switch', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({ width: 1024, height: 1366 }) }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-vi.mock('react-native-keyboard-controller', () => ({ KeyboardAwareScrollView: 'ScrollView' }));
+vi.mock('@/components/ui/keyboard-form-scroll-view', () => ({ KeyboardFormScrollView: 'ScrollView' }));
 vi.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 vi.mock('@/components/ui/modal', () => ({ Modal: 'Modal' }));
 vi.mock('@/components/ui/button', () => ({ Button: 'Button' }));
@@ -31,7 +32,7 @@ function nodes(value: unknown): Node[] {
   if (Array.isArray(value)) return value.flatMap(nodes);
   if (!isValidElement(value)) return [];
   const node = value as Node;
-  return [node, ...nodes(node.props.children)];
+  return [node, ...nodes(node.props.children), ...nodes(node.props.footer)];
 }
 function fixture() {
   const members = ['a', 'b', 'c'].map(id => ({ id, username: id, display_name: id.toUpperCase() }));
@@ -126,5 +127,16 @@ describe('parallel occasional creation', () => {
   expect(render().find(n => n.type === 'Button' && n.props.label === 'Save')!.props.disabled).toBe(true);
   forms[1].props.onSavingChange(false);
   expect(render().find(n => n.type === 'Button' && n.props.label === 'Save')!.props.disabled).toBe(false);
+ });
+});
+
+describe('unknown historical date',()=>{
+ beforeEach(()=>{hooks.values=[];hooks.cursor=0;hooks.initialized=false;});
+ it('preserves null when editing an undated match without choosing a replacement date',async()=>{
+   const {props,render}=fixture();props.match!.played_at=null;
+   render().find(node=>node.type==='DateField')!.props.onChange('');
+   await render().find(node=>node.type==='Button' && node.props.label==='Save')!.props.onPress();
+   expect(props.onSave).toHaveBeenCalledWith(expect.objectContaining({matchPlayedAtIso:null}));
+   expect(props.onError).not.toHaveBeenCalled();
  });
 });

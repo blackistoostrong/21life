@@ -6,6 +6,7 @@ import { loadGroupsCache, saveGroupsCache } from '@/lib/arena-cache';
 export function useGroups(userId: string | undefined) {
   const [groups, setGroups] = useState<ArenaGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error,setError] = useState(false);
 
   const refresh = useCallback(async (showLoading = true) => {
     if (!userId) {
@@ -15,6 +16,7 @@ export function useGroups(userId: string | undefined) {
     }
 
     if (showLoading) setLoading(true);
+    setError(false);
     try {
       const { data: memberData, error: memberError } = await supabase
         .from('group_members')
@@ -47,6 +49,7 @@ export function useGroups(userId: string | undefined) {
       setGroups(loadedGroups);
       await saveGroupsCache(userId, loadedGroups);
     } catch (error) {
+      setError(true);
       console.error('Error fetching groups:', error);
     } finally {
       setLoading(false);
@@ -70,5 +73,5 @@ export function useGroups(userId: string | undefined) {
     return () => { cancelled = true; };
   }, [refresh, userId]);
 
-  return { groups, loading, refresh, setGroups };
+  return { groups, loading, error, refresh, setGroups };
 }

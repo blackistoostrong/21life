@@ -10,7 +10,7 @@
     "app/**/*.{ts,tsx,css}",
     "components/**/*.{ts,tsx}",
     "hooks/**/*.{ts,tsx}",
-    "lib/**/*.{ts,tsx}",
+    "lib/**/*.{ts,tsx,mjs}",
     "tests/**/*.ts",
     "*.{ts,tsx,js,mjs,cjs}"
   ],

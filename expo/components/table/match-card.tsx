@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { formatGameDuration } from '@/lib/live-game-duration';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { FormattedMarkdown } from '@/components/ui/formatted-markdown';

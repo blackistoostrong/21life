@@ -27,10 +27,10 @@ export function ManaLogo({ size = 'md', className, showText = false, layout = 'h
     <div className={cn('flex items-center', isStacked ? 'flex-col gap-3 text-center' : s.gap, className)}>
       <div className={cn('relative flex-shrink-0', isStacked ? s.stackedImg : s.img)}>
         <Image
-          src="/logo-transparent.png"
+          src="/brand/sigillo-transparent.png"
           alt={showText ? '' : primaryText}
           fill
-          className="object-contain drop-shadow-lg"
+          className="object-contain"
           sizes={isStacked ? s.stackedImageSizes : s.imageSizes}
           priority
         />
@@ -38,9 +38,9 @@ export function ManaLogo({ size = 'md', className, showText = false, layout = 'h
       {showText && (
         <div className={cn('flex min-w-0 flex-col items-center', isStacked ? 'gap-1' : 'items-start')}>
           <span
-            style={{ fontFamily: 'var(--font-cinzel)' }}
+            style={{ fontFamily: 'Marcellus, serif', fontWeight: 400, fontSynthesis: 'none' }}
             className={cn(
-              'bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text font-bold leading-none tracking-[0.055em] text-transparent drop-shadow-[0_1px_8px_rgba(255,255,255,0.16)]',
+              'leading-none tracking-normal text-foreground',
               isStacked ? s.stackedTitle : s.title,
             )}
           >
@@ -71,7 +71,7 @@ export function PhyrexianSymbol({ size = 'md', className }: Omit<ManaLogoProps, 
   return (
     <div className={cn('relative flex-shrink-0', sizes[size], className)}>
       <Image
-        src="/logo-transparent.png"
+        src="/brand/sigillo-transparent.png"
         alt="21Life"
         fill
         className="object-contain"

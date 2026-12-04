@@ -1,3 +1,4 @@
+import {getArenaAnalyticsSince} from '@/lib/arena-analytics-bundle';
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildArenaAnalyticsView,
@@ -71,7 +72,7 @@ describe('arena analytics bundle', () => {
       alternate_wins: 0,
       eliminations: 0,
       group_damage_dealt: damage,
-      median_winning_duration_seconds: null,
+      median_winning_duration_seconds: 1200 + index * 600,
     }));
     const podium = buildArenaAnalyticsView({ totalMatches: 3, decks })
       .awards.filter((award) => award.kind === 'group_slugger');
@@ -81,6 +82,9 @@ describe('arena analytics bundle', () => {
       { rank: 2, deckId: 'deck-1', value: 45 },
       { rank: 3, deckId: 'deck-2', value: 30 },
     ]);
+    const awards = buildArenaAnalyticsView({ totalMatches: 3, decks }).awards;
+    expect(awards.filter(award => award.kind === 'fastest').map(award => award.deckId)).toEqual(['deck-0', 'deck-1', 'deck-2']);
+    expect(awards.some(award => String(award.kind) === 'comebacker')).toBe(false);
   });
 
   it('keeps identical commanders separate by physical deck and owner', () => {
@@ -107,4 +111,12 @@ describe('arena analytics bundle', () => {
     });
     expect(new Date(getAnalyticsSince('30d')!).getHours()).toBe(0);
   });
+});
+
+it('uses the same normalized date boundary for history export and native aggregates',()=>{
+  expect(getArenaAnalyticsSince('all')).toBeNull();
+  expect(getArenaAnalyticsSince('all',null)).toBeNull();
+  expect(getArenaAnalyticsSince('all','2026-01-01')).toBe('2026-01-01T00:00:00.000Z');
+  const lower=getArenaAnalyticsSince('7d');expect(lower).not.toBeNull();
+  expect(new Date(lower!).getHours()).toBe(0);
 });

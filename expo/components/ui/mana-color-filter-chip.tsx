@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Pressable, StyleSheet} from 'react-native';
 import { ManaColorBadge } from '@/components/ui/mana-color-pills';
 import { colors, radii, touch, touchSlop } from '@/constants/theme';
 

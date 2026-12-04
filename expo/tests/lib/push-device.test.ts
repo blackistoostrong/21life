@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   post: vi.fn(),
   del: vi.fn(),
   getSession: vi.fn(),
+  refreshSession: vi.fn(),
   getPermissions: vi.fn(),
   getToken: vi.fn(),
   read: vi.fn(),
@@ -22,7 +23,7 @@ vi.mock("expo-constants", () => ({
 vi.mock("@/lib/env", () => ({ isFdroidBuild: () => false }));
 vi.mock("@/lib/api", () => ({ apiPost: m.post, apiDelete: m.del }));
 vi.mock("@/lib/supabase", () => ({
-  supabase: { auth: { getSession: m.getSession } },
+  supabase: { auth: { getSession: m.getSession, refreshSession: m.refreshSession } },
 }));
 vi.mock("expo-secure-store", () => ({
   getItemAsync: m.read,
@@ -55,6 +56,60 @@ beforeEach(() => {
   m.del.mockResolvedValue({ status: 200 });
 });
 describe("native registration lifecycle", () => {
+  it('does not consume another registration request for an acknowledged device on focus', async () => {
+    const service = await import('@/lib/push-device');
+    await service.registerCurrentDevice('u', 'it');
+    await service.registerCurrentDevice('u', 'it');
+    expect(m.post).toHaveBeenCalledTimes(1);
+    await service.registerCurrentDevice('u', 'en');
+    expect(m.post).toHaveBeenCalledTimes(2);
+    m.getToken.mockResolvedValueOnce({ data: 'ExponentPushToken[rotated]' });
+    await service.registerCurrentDevice('u', 'en');
+    expect(m.post).toHaveBeenCalledTimes(3);
+  });
+  it('retries an unacknowledged registration rather than caching its failure', async () => {
+    m.post.mockResolvedValueOnce({ status: 429 });
+    const service = await import('@/lib/push-device');
+    await service.registerCurrentDevice('u', 'it');
+    await service.registerCurrentDevice('u', 'it');
+    expect(m.post).toHaveBeenCalledTimes(2);
+    expect(service.getPushState()).toBe('registered');
+  });
+  it('refreshes an expired bearer once before confirming device revocation', async () => {
+    m.store.set('21life-push-device', JSON.stringify({ userId: 'u', token: 'ExponentPushToken[cold]' }));
+    m.del.mockResolvedValueOnce({ status: 401 }).mockResolvedValueOnce({ status: 200 });
+    m.refreshSession.mockResolvedValueOnce({ data: { session: { user: { id: 'u' }, access_token: 'fresh' } } });
+    const service = await import('@/lib/push-device');
+    await service.revokeCurrentDevice();
+    expect(m.del).toHaveBeenLastCalledWith('/api/push-tokens', { token: 'ExponentPushToken[cold]' }, expect.objectContaining({ headers: { Authorization: 'Bearer fresh' } }));
+    expect(m.store.size).toBe(0);
+  });
+  it('never retries a previous device revocation as a different account', async () => {
+    m.store.set('21life-push-device', JSON.stringify({ userId: 'u', token: 'ExponentPushToken[cold]' }));
+    m.del.mockResolvedValueOnce({ status: 401 });
+    m.refreshSession.mockResolvedValueOnce({ data: { session: { user: { id: 'other' }, access_token: 'other-session' } } });
+    const service = await import('@/lib/push-device');
+    await expect(service.revokeCurrentDevice()).rejects.toMatchObject({ status: 401 });
+    expect(m.del).toHaveBeenCalledTimes(1);
+    expect(m.store.size).toBe(1);
+  });
+  it("does not wait for a cancelled OS permission request during logout", async () => {
+    let release!: (value: { granted: boolean; canAskAgain: boolean }) => void;
+    m.getPermissions.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    const service = await import("@/lib/push-device");
+    const registration = service.registerCurrentDevice("u", "it");
+    await vi.waitFor(() => expect(release).toBeTypeOf("function"));
+    let finished = false;
+    const logout = service.revokeCurrentDevice().then(() => { finished = true; });
+    try {
+      await vi.waitFor(() => expect(finished).toBe(true), { timeout: 200 });
+    } finally {
+      release({ granted: true, canAskAgain: true });
+      await registration;
+      await logout;
+    }
+    expect(m.post).not.toHaveBeenCalled();
+  });
   it("revokes candidate after lost POST response", async () => {
     m.post.mockResolvedValue({ status: 0 });
     const service = await import("@/lib/push-device");
@@ -66,6 +121,25 @@ describe("native registration lifecycle", () => {
       { token: "ExponentPushToken[test]" },
       expect.anything(),
     );
+  });
+  it("revokes an already dispatched registration before its response arrives", async () => {
+    let finish!: (value: { status: number }) => void;
+    m.post.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const service = await import("@/lib/push-device");
+    const registration = service.registerCurrentDevice("u", "it");
+    await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+    try {
+      await service.revokeCurrentDevice();
+      expect(m.del).toHaveBeenCalledWith("/api/push-tokens", { token: "ExponentPushToken[test]" },
+        expect.objectContaining({ timeoutMs: 5_000 }));
+      expect(m.store.size).toBe(0);
+    } finally {
+      finish({ status: 200 });
+      await registration;
+    }
+    expect(service.getPushState()).toBe("idle");
+    expect(m.del).toHaveBeenCalledWith("/api/push-tokens",
+      { token: "ExponentPushToken[test]", revokeSession: false }, expect.anything());
   });
   it("revokes persisted token after cold start without registration", async () => {
     m.store.set(

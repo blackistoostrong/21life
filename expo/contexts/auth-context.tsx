@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { registerAuthAppStateRefresh } from '@/lib/auth-app-state';
 import { supabase } from '@/lib/supabase';
+import { signOutCurrentDevice } from '@/lib/sign-out';
 
 type AuthContextValue = {
   user: User | null;
@@ -55,8 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await revokeCurrentDevice();
-    await supabase.auth.signOut();
+    await signOutCurrentDevice(revokeCurrentDevice, supabase.auth);
   };
 
   const value = useMemo(

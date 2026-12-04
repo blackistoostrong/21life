@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, spacing } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';
 

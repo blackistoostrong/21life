@@ -285,7 +285,7 @@ export function StandaloneCounter() {
       const contentHeight = sideways ? layout.width : layout.height;
       const shortest = Math.min(contentWidth, contentHeight);
       return <section key={player.participantKey} className="absolute overflow-hidden rounded-2xl border-2 border-black bg-zinc-950" style={{ left: layout.left, top: layout.top, width: layout.width, height: layout.height, backgroundColor: player.backgroundColor ?? '#18181b' }}>
-        {player.commanderImage ? <DeckImage src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-70" /> : null}
+        {player.commanderImage ? <DeckImage priority src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-70" /> : null}
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/55" />
         <div className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%,-50%) rotate(${rotation}deg)` }}>
           <HoldActionButton variant="ghost" onShort={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute left-[5%] top-1/2 z-10 grid h-14 w-16 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/55 text-3xl"><Minus /></HoldActionButton>
