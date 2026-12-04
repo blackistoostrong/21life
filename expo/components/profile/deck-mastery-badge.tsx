@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { getDeckMastery, getDeckMasteryLabel } from '@/lib/deck-mastery';
 import type { AppLanguage } from '@/lib/i18n/types';

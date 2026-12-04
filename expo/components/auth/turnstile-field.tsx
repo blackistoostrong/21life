@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Modal } from '@/components/ui/modal';
 import { getApiBaseUrl } from '@/lib/env';

@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { Image, type ImageContentFit, type ImageContentPosition } from 'expo-image';
-import { ActivityIndicator, StyleSheet, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '@/constants/theme';
 import { useDeckImageUri } from '@/hooks/use-deck-image-uri';
 import { getRemoteImageHeaders } from '@/lib/remote-image';

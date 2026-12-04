@@ -1,0 +1,261 @@
+import { useLanguage } from '@/contexts/language-context';
+import { useToast } from '@/contexts/toast-context';
+import { hapticSuccess } from '@/lib/haptics';
+import { isValidLiveGameResult, type LiveGamePlayer, type LiveGameRecord, type WinCondition } from '@/lib/live-game';
+import { withLiveGameTimeout } from '@/lib/live-game-async';
+import { formatGameDuration, getGameDurationSeconds } from '@/lib/live-game-duration';
+import type { PendingLiveGameFinalization } from '@/lib/live-game-offline';
+import { createLiveGameRound } from '@/lib/live-game-round';
+import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
+import { saveLiveGameSetup } from '@/lib/live-game-setup';
+import { parseParticipantKey, type ParticipantKey } from '@/lib/participant-keys';
+import * as Crypto from 'expo-crypto';
+import { useRouter } from 'expo-router';
+import { useLayoutEffect, useState } from 'react';
+import {useNativeLiveRematch} from './use-native-live-rematch';
+import type { useArena } from './use-arena';
+import type { useLiveGameCommandScope } from './use-live-game-command-scope';
+import type { useNativeLiveSession } from './use-native-live-session';
+import type { useNativeLiveSetup } from './use-native-live-setup';
+export type NativeRoundPresentationEvent = {
+    type: 'finalizing';
+    record: LiveGameRecord;
+    durationSeconds: number;
+} | {
+    type: 'completed' | 'discard-finished' | 'end-finished' | 'rematch-prepared';
+};
+type Ports = {
+    groupId: string;
+    user: {
+        id: string;
+    } | null;
+    completedGame: LiveGameRecord | null;
+    rematchOpen: boolean;
+    scope: Pick<ReturnType<typeof useLiveGameCommandScope>, 'epoch' | 'isCurrent' | 'bindClient' | 'beginCommand'>;
+    setup: Pick<ReturnType<typeof useNativeLiveSetup>, 'setupParticipants' | 'selectedKeys' | 'participantDecks' | 'playerCount' | 'setupReadyKey' | 'getDeckOptions' | 'startingLife' | 'layoutVariant' | 'seatSetups' | 'setPlayerCount' | 'setLayoutVariant' | 'applySeatSetups' | 'applyStartingLife'>;
+    session: Pick<ReturnType<typeof useNativeLiveSession>, 'networkOnline' | 'journal' | 'liveGame' | 'saveJournal' | 'syncJournal' | 'flushArchivedOutbox' | 'cancelScheduledSync' | 'enqueueMutation'>;
+    catalog: Pick<ReturnType<typeof useArena>, 'members' | 'guests'>;
+    result: {
+        isDraw: boolean;
+        winnerKey: ParticipantKey | '';
+        winCondition: WinCondition | null;
+    };
+    presentation: {
+        onEvent: (event: NativeRoundPresentationEvent) => void;
+        pulseDamage: (key: ParticipantKey) => void;
+        revealStartingPlayer: (key: ParticipantKey | null, pool: ParticipantKey[]) => void;
+    };
+};
+/** Owns scoped round commands; presentation receives explicit lifecycle events. */
+export function useNativeLiveRoundCommands({ groupId, user, completedGame, rematchOpen, scope, setup, session, catalog, result, presentation }: Ports) {
+    const { epoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient, beginCommand: beginLiveCommand } = scope;
+    const { journal, liveGame, saveJournal, syncJournal, flushArchivedOutbox, cancelScheduledSync, enqueueMutation } = session;
+    const { setupParticipants, selectedKeys, participantDecks, playerCount, setupReadyKey, getDeckOptions, startingLife, layoutVariant, seatSetups } = setup;
+    const { isDraw: endIsDraw, winnerKey: endWinnerKey, winCondition: endWinCondition } = result;
+    const { onEvent, pulseDamage, revealStartingPlayer } = presentation;
+    const { copy } = useLanguage();
+    const { showToast } = useToast();
+    const router = useRouter();
+    const activePlayers = (liveGame?.state.players ?? []).filter(player => !player.isEliminated);
+    const [starting, setStarting] = useState(false);
+    const [endingGame, setEndingGame] = useState(false);
+    const [discardingGame, setDiscardingGame] = useState(false);
+    const resolveMeta = (key: ParticipantKey) => {
+        const parsed = parseParticipantKey(key);
+        const participant = setupParticipants.find(participant => participant.key === key);
+        const deck = getDeckOptions(key).find(deck => deck.id === participantDecks[key]);
+        if (!parsed || !participant || !deck) return null;
+        return {
+            key, deckId: deck.id, displayName: participant.name,
+            commander: deck.commander, commanderImage: deck.commander_image,
+            isGuest: parsed.type === 'guest',
+            userId: parsed.type === 'user' ? parsed.id : null,
+            guestId: parsed.type === 'guest' ? parsed.id : null,
+        };
+    };
+    const handleStart = async () => {
+        if (!isLiveScopeCurrent())
+            return;
+        if (setupReadyKey !== `${user?.id}:${groupId}`)
+            return;
+        if (!user)
+            return;
+        if (selectedKeys.length !== playerCount) {
+            showToast(copy('liveGameFillSeats'));
+            return;
+        }
+        const missingDeck = selectedKeys.find((key) => {
+            const options = getDeckOptions(key);
+            return options.length > 0 && !participantDecks[key];
+        });
+        if (missingDeck) {
+            showToast(copy('liveGameDeckError'));
+            return;
+        }
+        const resolvedPlayers = selectedKeys.map((key) => ({ key, meta: resolveMeta(key) }));
+        if (resolvedPlayers.some((entry) => !entry.meta)) {
+            showToast(copy('liveGameDeckError'));
+            return;
+        }
+        const command = beginLiveCommand();
+        if (!command)
+            return;
+        setStarting(true);
+        try {
+            try {
+                const busyKeys = await withLiveGameTimeout(fetchBusyLiveGameParticipantKeys(bindLiveClient().client, groupId, selectedKeys));
+                if (!command.isCurrent())
+                    return;
+                if (busyKeys.length > 0) {
+                    showToast(copy('liveGamePlayersBusy'));
+                    return;
+                }
+            }
+            catch {
+                // Offline starts remain available; the durable outbox will retry later.
+            }
+            if (!command.isCurrent())
+                return;
+            const created = createLiveGameRound({
+                id: Crypto.randomUUID(), groupId, actorId: user.id, startedAt: new Date().toISOString(),
+                startingLife, layoutVariant, random: Math.random,
+                seats: resolvedPlayers.map(({ key, meta }) => ({ participantKey: key, deckId: meta!.deckId,
+                    displayName: meta!.displayName, commander: meta!.commander, commanderImage: meta!.commanderImage })),
+            });
+            if (!journal.start(created))
+                throw Error('Previous game has pending operations');
+            await saveLiveGameSetup(groupId, user.id, {
+                playerCount,
+                layoutVariant,
+                startingLife,
+                seats: seatSetups,
+            }).catch(() => undefined);
+            if (!command.isCurrent())
+                return;
+            revealStartingPlayer(created.state.startingPlayerKey ?? null, selectedKeys);
+            await saveJournal();
+            if (!command.isCurrent())
+                return;
+            void syncJournal();
+            showToast(copy('liveGameStarted'));
+        }
+        catch {
+            if (command.isCurrent())
+                showToast(copy('liveGameStartFailed'));
+        }
+        finally {
+            if (command.isCurrent())
+                setStarting(false);
+            command.release();
+        }
+    };
+    const handleDiscardGame = async () => {
+        if (!liveGame || discardingGame || journal.getSnapshot().closed)
+            return;
+        const command = beginLiveCommand();
+        if (!command)
+            return;
+        setDiscardingGame(true);
+        cancelScheduledSync();
+        try {
+            if (!await journal.archive(null, true) || !command.isCurrent())
+                return;
+            flushArchivedOutbox();
+            hapticSuccess();
+            showToast(copy('liveGameDiscarded'));
+            router.replace(`/table/${groupId}`);
+        }
+        catch {
+            if (!command.isCurrent())
+                return;
+            void saveJournal();
+            showToast(copy('liveGameDiscardFailed'));
+        }
+        finally {
+            if (command.isCurrent()) {
+                setDiscardingGame(false);
+                onEvent({ type: 'discard-finished' });
+            }
+            command.release();
+        }
+    };
+    const handleEndGame = async () => {
+        if (!isLiveScopeCurrent())
+            return;
+        if (!user || !liveGame || endingGame || journal.getSnapshot().closed)
+            return;
+        if (!endIsDraw && !endWinnerKey) {
+            showToast(copy('liveGameWinnerError'));
+            return;
+        }
+        if (!endIsDraw && activePlayers.length !== 1 && !endWinCondition) {
+            showToast(copy('liveGameWinConditionError'));
+            return;
+        }
+        if (!isValidLiveGameResult(liveGame.state, {
+            winnerKey: endIsDraw ? null : endWinnerKey || null,
+            isDraw: endIsDraw,
+            winCondition: endIsDraw ? null : endWinCondition,
+        })) {
+            showToast(copy('liveGameWinConditionError'));
+            return;
+        }
+        const command = beginLiveCommand();
+        if (!command)
+            return;
+        setEndingGame(true);
+        try {
+            if (!endIsDraw && endWinCondition === 'last_standing' && activePlayers.length > 1 && endWinnerKey) {
+                activePlayers
+                    .filter((player) => player.participantKey !== endWinnerKey)
+                    .forEach((player) => pulseDamage(player.participantKey));
+                enqueueMutation({ type: 'last_standing', winnerKey: endWinnerKey });
+            }
+            const finalizedGame = journal.getSnapshot().record ?? liveGame;
+            const players = finalizedGame.state.players.map((player: LiveGamePlayer) => {
+                const parsed = parseParticipantKey(player.participantKey);
+                return {
+                    participantKey: player.participantKey,
+                    deckId: player.deckId,
+                    isGuest: parsed?.type === 'guest',
+                    userId: parsed?.type === 'user' ? parsed.id : null,
+                    guestId: parsed?.type === 'guest' ? parsed.id : null,
+                };
+            });
+            const pending: PendingLiveGameFinalization = {
+                winnerKey: endIsDraw ? null : endWinnerKey,
+                isDraw: endIsDraw,
+                winCondition: endIsDraw
+                    ? null
+                    : activePlayers.length === 1 ? 'last_standing' : endWinCondition,
+                endedAt: new Date().toISOString(),
+                players,
+            };
+            cancelScheduledSync();
+            const durationSeconds = getGameDurationSeconds(liveGame.started_at, pending.endedAt);
+            onEvent({ type: 'finalizing', record: finalizedGame, durationSeconds });
+            if (!await journal.archive(pending, false) || !command.isCurrent())
+                return;
+            flushArchivedOutbox();
+            hapticSuccess();
+            showToast(`${endIsDraw ? copy('liveGameSavedDraw') : copy('liveGameSaved')} · ${formatGameDuration(durationSeconds)}`);
+            onEvent({ type: 'completed' });
+        }
+        catch {
+            if (!command.isCurrent())
+                return;
+            void saveJournal();
+            showToast(copy('liveGameSaveFailed'));
+        }
+        finally {
+            if (command.isCurrent()) {
+                setEndingGame(false);
+                onEvent({ type: 'end-finished' });
+            }
+            command.release();
+        }
+    };
+    const rematch = useNativeLiveRematch({groupId,user,completedGame,rematchOpen,scope,setup,session,catalog,presentation});
+    useLayoutEffect(() => { setStarting(false); setEndingGame(false); setDiscardingGame(false); }, [epoch]);
+    return { starting: starting || rematch.starting, endingGame, discardingGame, handleStart, handleDiscardGame, handleEndGame, handleRematchSameDecks:rematch.handleRematchSameDecks, handleRematchReselect:rematch.handleRematchReselect };
+}

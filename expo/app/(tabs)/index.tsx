@@ -1,23 +1,22 @@
+import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { showAppAlert } from '@/lib/app-alert';
+import { PlaygroupGuide } from '@/components/playgroup-guide';
 import { ArenaCard } from '@/components/dashboard/arena-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DashboardSkeleton } from '@/components/ui/screen-skeletons';
 import { Modal } from '@/components/ui/modal';
 import { Screen } from '@/components/ui/screen';
-import { PanelWithActions } from '@/components/ui/panel-with-actions';
-import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
+import { ManaLogo } from '@/components/ui/mana-logo';
 import { useAuth } from '@/contexts/auth-context';
 import { useLanguage } from '@/contexts/language-context';
 import { colors } from '@/constants/theme';
@@ -35,7 +34,7 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const { copy, language } = useLanguage();
   const router = useRouter();
-  const { groups, loading: groupsLoading, refresh: refreshGroups } = useGroups(user?.id);
+  const { groups, loading: groupsLoading, error: groupsError, refresh: refreshGroups } = useGroups(user?.id);
 
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -47,7 +46,7 @@ export default function DashboardScreen() {
   const [joining, setJoining] = useState(false);
   const { scrollContentStyle } = useScreenInsets();
   const { width } = useWindowDimensions();
-  const useArenaGrid = responsiveGridColumns(width, 340, 2, 14) > 1;
+  const useArenaGrid = responsiveGridColumns(width >= 700 ? width - 200 : width, 340, 2, 14) > 1;
 
   const formatArenaDate = useCallback((date: string) => {
     try {
@@ -72,7 +71,7 @@ export default function DashboardScreen() {
 
     setCreating(true);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('groups')
         .insert({
           name: newGroupName.trim(),
@@ -87,8 +86,8 @@ export default function DashboardScreen() {
       setShowCreateModal(false);
       setNewGroupName('');
       setNewGroupDescription('');
-      showAppAlert(copy('arenaCreated'), copy('arenaCreatedHint'));
       await refreshGroups();
+      router.push({ pathname: '/table/[id]', params: { id: data.id, guide: '1' } });
     } catch (error) {
       showAppAlert(
         copy('error'),
@@ -145,50 +144,26 @@ export default function DashboardScreen() {
           />
         }
       >
-        <PanelWithActions
-          variant="strong"
-          actions={(
-            <>
-              <NotificationInboxButton />
-              <Button
-                label={copy('joinArena')}
-                variant="ghost"
-                onPress={() => {
-                  setJoiningCode('');
-                  setShowJoinModal(true);
-                }}
-                style={styles.actionButton}
-              />
-              <Button
-                label={copy('createArena')}
-                onPress={() => setShowCreateModal(true)}
-                style={styles.actionButton}
-              />
-            </>
-          )}
-        >
-          <Text style={styles.title}>{copy('yourArenas')}</Text>
-          <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>
-        </PanelWithActions>
-
+        <View style={{gap:16}}>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><ManaLogo size="lg" showText /><NotificationInboxButton /></View>
+          <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text>{groups.length === 0 && <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>}</View>
+          <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" icon="enter-outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} variant="outline" icon="add" onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
+        </View>
+        {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations
           labels={{ title: copy('arenaInvitation'), accept: copy('accept'), decline: copy('decline') }}
           onAccepted={() => void refreshGroups()}
         />
 
-        {groups.length === 0 ? (
-          <PhyrexianPanel style={styles.emptyCard}>
-            <Ionicons name="skull-outline" size={40} color={colors.muted} />
-            <Text style={styles.emptyTitle}>{copy('noArenasTitle')}</Text>
-            <Text style={styles.emptyBody}>{copy('noArenasBody')}</Text>
-            <Button label={copy('createFirstArena')} onPress={() => setShowCreateModal(true)} />
-          </PhyrexianPanel>
-        ) : (
+        {groupsError && <View><Text accessibilityRole="alert">{language === 'it' ? 'Elenco Playgroup non aggiornato. Riprova.' : 'Playgroup list is not current. Retry.'}</Text><Button label={language === 'it' ? 'Riprova' : 'Retry'} onPress={() => void refreshGroups()} /></View>}
+        {groups.length === 0 && !groupsError ? null : (
           <View style={styles.arenaList}>
-            {groups.map((group) => (
+            {groups.map((group, index) => (
               <View key={group.id} style={[styles.arenaItem, useArenaGrid && styles.arenaItemTablet]}>
                 <ArenaCard
                   group={group}
+                  featured={index === 0}
+                  accountId={user?.id}
                   arenaLabel={copy('arenaLabel')}
                   playersLabel={copy('players')}
                   tableLabel={copy('table')}

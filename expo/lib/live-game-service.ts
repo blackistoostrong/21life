@@ -24,17 +24,21 @@ async function fetchActiveGameById(
   supabase: SupabaseClient,
   groupId: string,
   liveGameId: string,
+  signal?: AbortSignal,
 ): Promise<LiveGameRecord | null> {
   // A participant row has an ON DELETE CASCADE foreign key to live_games, so
   // the row must exist. If it is not visible, this is a transient RLS/read
   // failure: throw so the caller keeps the local journal instead of treating
   // it as "the game ended".
-  const { data, error } = await supabase
+  signal?.throwIfAborted();
+  let gameQuery = supabase
     .from('live_games')
     .select('*')
     .eq('id', liveGameId)
-    .eq('group_id', groupId)
-    .maybeSingle();
+    .eq('group_id', groupId);
+  if(signal) gameQuery = gameQuery.abortSignal(signal);
+  const {data,error} = await gameQuery.maybeSingle();
+  signal?.throwIfAborted();
 
   if (error) throw error;
   if (!data) throw new Error('Live game is not readable');
@@ -55,16 +59,20 @@ export async function fetchActiveLiveGame(
   supabase: SupabaseClient,
   groupId: string,
   participantKey: string,
+  signal?: AbortSignal,
 ): Promise<LiveGameRecord | null> {
-  const { data: participant, error: participantError } = await supabase
+  signal?.throwIfAborted();
+  let participantQuery = supabase
     .from('live_game_participants')
     .select('live_game_id')
     .eq('group_id', groupId)
     .eq('participant_key', participantKey)
     .eq('status', 'active')
     .eq('is_eliminated', false)
-    .limit(1)
-    .maybeSingle();
+    .limit(1);
+  if(signal) participantQuery = participantQuery.abortSignal(signal);
+  const { data: participant, error: participantError } = await participantQuery.maybeSingle();
+  signal?.throwIfAborted();
 
   if (participantError) throw participantError;
 
@@ -72,7 +80,7 @@ export async function fetchActiveLiveGame(
     // The participation is authoritative: if its game is no longer active the
     // player has nothing to resume. Do not fall back to an unrelated old game
     // created by the same user.
-    return fetchActiveGameById(supabase, groupId, participant.live_game_id);
+    return fetchActiveGameById(supabase, groupId, participant.live_game_id, signal);
   }
 
   const creatorId = participantKey.startsWith('user:')
@@ -82,15 +90,18 @@ export async function fetchActiveLiveGame(
 
   // Hosts who have been eliminated keep access to the game they created so
   // they can follow or finalize it, matching the web tracker behavior.
-  const { data, error } = await supabase
+  signal?.throwIfAborted();
+  let gameQuery = supabase
     .from('live_games')
     .select('*')
     .eq('group_id', groupId)
     .eq('status', 'active')
     .eq('created_by', creatorId)
     .order('updated_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(1);
+  if(signal) gameQuery = gameQuery.abortSignal(signal);
+  const {data,error} = await gameQuery.maybeSingle();
+  signal?.throwIfAborted();
 
   if (error) throw error;
   return data ? toLiveGameRecord(data) : null;
@@ -132,16 +143,20 @@ export async function fetchBusyLiveGameParticipantKeys(
   supabase: SupabaseClient,
   groupId: string,
   participantKeys: string[],
+  options?: { excludeLiveGameId?: string; signal?: AbortSignal },
 ): Promise<string[]> {
   if (participantKeys.length === 0) return [];
 
-  const { data, error } = await supabase
+  let request = supabase
     .from('live_game_participants')
     .select('participant_key')
     .eq('group_id', groupId)
     .eq('status', 'active')
     .eq('is_eliminated', false)
     .in('participant_key', participantKeys);
+  if (options?.excludeLiveGameId) request = request.neq('live_game_id', options.excludeLiveGameId);
+  if (options?.signal) request = request.abortSignal(options.signal);
+  const { data, error } = await request;
 
   if (error) throw error;
   return (data ?? []).map((entry) => entry.participant_key as string);

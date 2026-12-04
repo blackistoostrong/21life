@@ -3,21 +3,23 @@ import { AppState } from 'react-native';
 import { useAuth } from '@/contexts/auth-context';
 import { processArchidektSyncRequests, runArchidektAutoSync } from '@/lib/archidekt-auto-sync';
 import { supabase } from '@/lib/supabase';
+import { scopedRealtimeTopic } from '@/lib/scoped-realtime-topic';
 
 const CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 export function ArchidektAutoSync() {
   const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let active = true;
 
     const sync = () => {
       if (!active) return;
       void Promise.all([
-        runArchidektAutoSync(user.id),
-        processArchidektSyncRequests(user.id),
+        runArchidektAutoSync(userId),
+        processArchidektSyncRequests(userId),
       ])
         .then((result) => {
           const syncResult = result[0];
@@ -34,14 +36,15 @@ export function ArchidektAutoSync() {
     };
 
     const channel = supabase
-      .channel(`archidekt-sync-requests:${user.id}`)
+      .channel(scopedRealtimeTopic('archidekt-sync-requests', userId))
       .on('postgres_changes', {
         event: 'INSERT',
         schema: 'public',
         table: 'archidekt_sync_requests',
-        filter: `user_id=eq.${user.id}`,
+        filter: `user_id=eq.${userId}`,
       }, () => {
-        void processArchidektSyncRequests(user.id).catch((error) => {
+        if (!active) return;
+        void processArchidektSyncRequests(userId).catch((error) => {
           console.warn(
             'Requested Archidekt sync failed',
             error instanceof Error ? error.message : error,
@@ -49,8 +52,8 @@ export function ArchidektAutoSync() {
         });
       })
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          void processArchidektSyncRequests(user.id).catch((error) => {
+        if (active && status === 'SUBSCRIBED') {
+          void processArchidektSyncRequests(userId).catch((error) => {
             console.warn(
               'Requested Archidekt sync failed',
               error instanceof Error ? error.message : error,
@@ -71,7 +74,7 @@ export function ArchidektAutoSync() {
       subscription.remove();
       void supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [userId]);
 
   return null;
 }

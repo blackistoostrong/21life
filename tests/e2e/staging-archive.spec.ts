@@ -7,7 +7,8 @@ test('synthetic deck archive restores selection and has accessible screens', asy
   await fixtureLogin(page);
   await page.goto('/profile');
   await expect(page.getByRole('heading', { name: 'IMP synthetic deck 1', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Archive deck|Archivia mazzo/ }).first().click();
+  await page.getByRole('button', { name: 'Actions for IMP synthetic deck 1', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Archive$|^Archivia$/ }).click();
   await expect(page.getByRole('heading', { name: 'IMP synthetic deck 1', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: /Archived|Archiviati/ }).click();
   await expect(page.getByText('IMP synthetic deck 1', { exact: true })).toBeVisible();

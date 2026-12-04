@@ -1,12 +1,14 @@
+import { Text } from '@/components/ui/text';
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors, radii, spacing } from '@/constants/theme';
 import { getPlayerRank } from '@/lib/arena-stats';
 import type { ArenaProfile, PlayerStats } from '@/lib/types/arena';
-import { formatMatchRecord } from '@/lib/win-rate';
+import { formatMatchRecord, formatWinRate } from '@/lib/win-rate';
 
 type TablePlayersTabProps = {
   filteredMatchCount: number;
@@ -19,6 +21,7 @@ type TablePlayersTabProps = {
     leaderboard: string;
     playerLeaderboard: string;
     playerLeaderboardHint: string;
+    statisticsMethodHint: string;
     noMatchesBody: string;
     games: string;
     wins: string;
@@ -42,7 +45,7 @@ function getRankPresentation(rank: number) {
     return {
       row: styles.rankRowFirst,
       badge: styles.rankBadgeFirst,
-      badgeText: styles.rankBadgeTextLight,
+      badgeText: styles.rankBadgeTextDark,
     };
   }
   if (rank === 2) {
@@ -56,7 +59,7 @@ function getRankPresentation(rank: number) {
     return {
       row: styles.rankRowThird,
       badge: styles.rankBadgeThird,
-      badgeText: styles.rankBadgeTextLight,
+      badgeText: styles.rankBadgeTextDark,
     };
   }
   return {
@@ -91,7 +94,7 @@ export function TablePlayersTab({
         <View style={styles.leaderboardHeader}>
           <Ionicons name="trophy-outline" size={18} color={colors.primaryMuted} />
           <View style={styles.leaderboardHeaderText}>
-            <Text style={styles.leaderboardTitle}>{labels.playerLeaderboard}</Text>
+            <CalculationInfo title={labels.playerLeaderboard} paragraphs={[labels.statisticsMethodHint]} />
             <Text style={styles.leaderboardHint}>{labels.playerLeaderboardHint}</Text>
           </View>
         </View>
@@ -121,7 +124,7 @@ export function TablePlayersTab({
                     </Text>
                   </View>
                   <View style={styles.winRateBlock}>
-                    <Text style={styles.playerWinRate}>{stats.winRate}%</Text>
+                    <Text style={styles.playerWinRate}>{formatWinRate(stats)}</Text>
                     <Text style={styles.winRateLabel}>{labels.winRate}</Text>
                   </View>
                   {rank === 1 ? (
@@ -218,11 +221,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
-  rankBadgeTextLight: {
-    color: '#fff',
-  },
   rankBadgeTextDark: {
-    color: '#1e293b',
+    color: colors.primaryForeground,
   },
   playerInfo: {
     flex: 1,

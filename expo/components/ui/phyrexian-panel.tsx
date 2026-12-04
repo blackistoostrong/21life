@@ -17,7 +17,6 @@ export function PhyrexianPanel({
   if (variant === 'modal') {
     return (
       <View style={[styles.modal, shadows.modal, padded && styles.padded, style]}>
-        <View pointerEvents="none" style={styles.modalAccentTop} />
         {children}
       </View>
     );
@@ -26,7 +25,6 @@ export function PhyrexianPanel({
   if (variant === 'strong') {
     return (
       <View style={[styles.strong, shadows.panelStrong, padded && styles.padded, style]}>
-        <View pointerEvents="none" style={styles.strongAccentTop} />
         {children}
       </View>
     );
@@ -42,7 +40,6 @@ export function PhyrexianPanel({
 
   return (
     <View style={[styles.default, shadows.panel, padded && styles.padded, style]}>
-      <View pointerEvents="none" style={styles.defaultAccentTop} />
       {children}
     </View>
   );

@@ -7,7 +7,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardFormScrollView } from '@/components/ui/keyboard-form-scroll-view';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
 import { useReducedMotion } from '@/lib/reduced-motion';
@@ -41,20 +42,19 @@ export function Modal({
       {!isDialog ? <View style={styles.sheetHandle} /> : null}
       <PhyrexianPanel variant="modal" style={styles.card} padded={false}>
         {scroll ? (
-          <KeyboardAwareScrollView
+          <KeyboardFormScrollView
             contentContainerStyle={[
               styles.scrollContent,
               footer ? styles.scrollWithFooter : styles.scrollStandalone,
             ]}
             keyboardShouldPersistTaps="always"
             keyboardDismissMode="on-drag"
-            bottomOffset={spacing.lg}
             showsVerticalScrollIndicator
             nestedScrollEnabled
             bounces={false}
           >
             {children}
-          </KeyboardAwareScrollView>
+          </KeyboardFormScrollView>
         ) : (
           <View style={[styles.body, footer ? styles.bodyWithFooter : styles.bodyStandalone]}>
             {children}
@@ -73,7 +73,7 @@ export function Modal({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.keyboardAvoid}>
+      <KeyboardAvoidingView behavior="padding" style={styles.keyboardAvoid}>
         <View
           style={[
             styles.root,
@@ -95,7 +95,7 @@ export function Modal({
             {panel}
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }

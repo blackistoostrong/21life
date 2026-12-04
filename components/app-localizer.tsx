@@ -23,12 +23,12 @@ export function AppLocalizer() {
     return () => document.removeEventListener('error', handleImageError, true);
   }, []);
 
-  if (pathname === '/auth/login') return null;
+  if (pathname === '/auth/login' || /^\/table\/[^/]+\/play$/.test(pathname)) return null;
 
   return (
     <div
       data-no-localize
-      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[60]"
+      className="flex justify-end border-t border-border bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <LanguageSwitcher />
     </div>

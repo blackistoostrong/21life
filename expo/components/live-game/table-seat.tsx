@@ -1,10 +1,10 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -218,7 +218,11 @@ export function TableSeat({
   };
 
   const isCompact = canvasWidth > 0 && canvasWidth < 280;
-  const lifeFontSize = Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
+  const isShort = canvasHeight > 0 && canvasHeight < 170;
+  const lifeFontSize = isShort
+    ? Math.max(32, Math.min(46, Math.round(canvasHeight * 0.28)))
+    : Math.max(46, Math.min(isCompact ? 58 : 76, Math.round(canvasHeight * 0.4)));
+  const readoutWidth = Math.max(48, Math.min(180, canvasWidth - (isIPad ? 136 : isCompact ? 104 : 124)));
 
   return (
     <AnimatedView
@@ -338,8 +342,8 @@ export function TableSeat({
             </GestureDetector>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.minusButton, isIPad && styles.edgeButtonIPad]}
-              hitSlop={18}
+              style={[styles.edgeButton, styles.minusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad, isShort && styles.edgeButtonShort]}
+              hitSlop={0}
               onShort={() => onAdjust(-1)}
               onLong={() => onAdjust(-10)}
               accessibilityRole="button"
@@ -349,8 +353,8 @@ export function TableSeat({
             </HoldPressable>
 
             <HoldPressable
-              style={[styles.edgeButton, styles.plusButton, isIPad && styles.edgeButtonIPad]}
-              hitSlop={18}
+              style={[styles.edgeButton, styles.plusButton, isCompact && styles.edgeButtonCompact, isIPad && styles.edgeButtonIPad, isShort && styles.edgeButtonShort]}
+              hitSlop={0}
               onShort={() => onAdjust(1)}
               onLong={() => onAdjust(10)}
               accessibilityRole="button"
@@ -359,7 +363,7 @@ export function TableSeat({
               <Text style={[styles.edgeButtonText, isIPad && styles.edgeButtonTextIPad]}>+</Text>
             </HoldPressable>
 
-            <AnimatedView style={styles.lifeReadout} pointerEvents="none">
+            <AnimatedView style={[styles.lifeReadout, { width: readoutWidth, marginLeft: -readoutWidth / 2, height: Math.max(0, canvasHeight - 56) }]} pointerEvents="none">
               <View style={styles.playerMetaRow}>
                 <View style={styles.playerNamePill}>
                   <Text style={styles.playerName} numberOfLines={1}>{player.displayName}</Text>
@@ -376,6 +380,10 @@ export function TableSeat({
                 ) : null}
               </View>
               <Animated.Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+                accessibilityLabel={`${player.displayName}: ${mainValue}`}
                 style={[
                   lifeStyle,
                   styles.lifeValue,
@@ -388,7 +396,7 @@ export function TableSeat({
             </AnimatedView>
 
             <Pressable
-              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad]}
+              style={[styles.damageDetailsButton, isIPad && styles.damageDetailsButtonIPad, isShort && { top: canvasHeight - 52, marginTop: 0 }]}
               onPress={onOpenDetails}
               disabled={!onOpenDetails}
               accessibilityRole="button"
@@ -403,7 +411,9 @@ export function TableSeat({
               accessibilityRole="button"
               accessibilityLabel={`${labels.ko}: ${player.displayName}`}
             >
-              <Ionicons name="skull-outline" size={isIPad ? 20 : 15} color="rgba(254,202,202,0.86)" />
+              <View style={[styles.koGlyph, isIPad && styles.koGlyphIPad]}>
+                <Ionicons name="skull-outline" size={isIPad ? 20 : 15} color="rgba(254,202,202,0.86)" />
+              </View>
             </Pressable>
           </>
         )}
@@ -602,6 +612,13 @@ const styles = StyleSheet.create({
     height: 84,
     marginTop: -42,
   },
+  edgeButtonCompact: {
+    width: 48,
+  },
+  edgeButtonShort: {
+    height: 48,
+    marginTop: -24,
+  },
   minusButton: {
     left: 0,
   },
@@ -653,17 +670,20 @@ const styles = StyleSheet.create({
   },
   lifeReadout: {
     position: 'absolute',
-    top: '50%',
+    top: 0,
     left: '50%',
     zIndex: 7,
     width: 180,
-    minHeight: 118,
     marginLeft: -90,
-    marginTop: -64,
     alignItems: 'center',
     justifyContent: 'center',
   },
   lifeValue: {
+    maxWidth: '100%',
+    backgroundColor: 'rgba(4,5,10,0.78)',
+    borderRadius: radii.sm,
+    paddingHorizontal: 6,
+    fontFamily: 'Inter_700Bold',
     color: '#ffffff',
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
@@ -722,9 +742,9 @@ const styles = StyleSheet.create({
     top: '50%',
     left: '50%',
     zIndex: 9,
-    width: 44,
-    height: 40,
-    marginLeft: -22,
+    width: 48,
+    height: 48,
+    marginLeft: -24,
     marginTop: 48,
     borderRadius: 20,
     alignItems: 'center',
@@ -742,9 +762,23 @@ const styles = StyleSheet.create({
   },
   koButton: {
     position: 'absolute',
-    top: 8,
-    left: 8,
+    top: 0,
+    left: 0,
     zIndex: 8,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  koButtonIPad: {
+    top: 6,
+    left: 6,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  koGlyph: {
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -754,9 +788,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(254,202,202,0.14)',
   },
-  koButtonIPad: {
-    top: 10,
-    left: 10,
+  koGlyphIPad: {
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -777,6 +809,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   reviveBtn: {
+    minHeight: 48,
+    minWidth: 48,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.pill,

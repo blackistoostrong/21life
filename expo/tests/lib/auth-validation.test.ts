@@ -13,6 +13,12 @@ describe('auth validation', () => {
     expect(isValidEmail('player example.com')).toBe(false);
   });
 
+  it('rejects overlong or repeated malformed domain segments', () => {
+    expect(isValidEmail('player+deck@sub.example.com')).toBe(true);
+    expect(isValidEmail('player@sub..example.com')).toBe(false);
+    expect(isValidEmail('player@'+'a.'.repeat(5000))).toBe(false);
+  });
+
   it('accepts only portable usernames between 3 and 30 characters', () => {
     expect(isValidUsername('  Player_01 ')).toBe(true);
     expect(isValidUsername('ab')).toBe(false);

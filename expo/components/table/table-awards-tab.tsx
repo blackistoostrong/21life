@@ -1,7 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
+import { BrandIcon } from '@/components/ui/brand-icon';
+import { awardIcon } from '../../../packages/features/brand-icons/icons';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
+import { CalculationInfo } from '@/components/ui/calculation-info';
+import { useLanguage } from '@/contexts/language-context';
 import { colors, spacing } from '@/constants/theme';
 import { formatGameDuration } from '@/lib/live-game-duration';
 import type { ArenaAward } from '@/lib/arena-awards';
@@ -17,7 +22,6 @@ type Props = {
     executioner: string;
     runnerUp: string;
     archenemy: string;
-    comebacker: string;
     oneTrick: string;
     comboWinner: string;
     junkMaster: string;
@@ -35,7 +39,6 @@ function getAwardVisual(kind: ArenaAward['kind']) {
     case 'executioner': return { icon: 'locate' as const, color: '#fda4af', backgroundColor: 'rgba(244,63,94,0.16)' };
     case 'runner_up': return { icon: 'trophy' as const, color: '#fde68a', backgroundColor: 'rgba(251,191,36,0.18)' };
     case 'archenemy': return { icon: 'skull' as const, color: '#fca5a5', backgroundColor: 'rgba(248,113,113,0.16)' };
-    case 'comebacker': return { icon: 'trending-up' as const, color: colors.primaryLight, backgroundColor: colors.selectionTintStrong };
     case 'one_trick': return { icon: 'locate' as const, color: '#93c5fd', backgroundColor: 'rgba(96,165,250,0.16)' };
     case 'combo_winner': return { icon: 'sparkles' as const, color: '#5eead4', backgroundColor: 'rgba(45,212,191,0.16)' };
     default: return { icon: 'ribbon' as const, color: '#bef264', backgroundColor: 'rgba(163,230,53,0.16)' };
@@ -45,6 +48,7 @@ function getAwardVisual(kind: ArenaAward['kind']) {
 const podiumColors = ['#f4c95d', '#c5ced8', '#c8874a'] as const;
 
 export function TableAwardsTab({ awards, labels }: Props) {
+  const { language } = useLanguage();
   if (!awards.length) {
     return <PhyrexianPanel style={styles.empty}><Ionicons name="ribbon-outline" size={36} color={colors.muted} /><Text style={styles.title}>{labels.emptyTitle}</Text><Text style={styles.body}>{labels.emptyBody}</Text></PhyrexianPanel>;
   }
@@ -56,7 +60,7 @@ export function TableAwardsTab({ awards, labels }: Props) {
   }, new Map<ArenaAward['kind'], ArenaAward[]>()).values());
 
   return <View style={styles.section}>
-    <Text style={styles.hint}>{labels.hint}</Text>
+    <CalculationInfo title={language === 'it' ? 'Award dei mazzi' : 'Deck awards'} paragraphs={[labels.hint]} />
     {awardGroups.map((group) => {
       const leadAward = group[0];
       const visual = getAwardVisual(leadAward.kind);
@@ -70,8 +74,6 @@ export function TableAwardsTab({ awards, labels }: Props) {
               ? labels.runnerUp
               : leadAward.kind === 'archenemy'
                 ? labels.archenemy
-                : leadAward.kind === 'comebacker'
-                  ? labels.comebacker
                   : leadAward.kind === 'one_trick'
                     ? labels.oneTrick
                     : leadAward.kind === 'combo_winner'
@@ -81,10 +83,9 @@ export function TableAwardsTab({ awards, labels }: Props) {
       return <PhyrexianPanel key={leadAward.kind} style={styles.awardGroup}>
         <View style={styles.groupHeader}>
           <View style={[styles.groupIcon, { backgroundColor: visual.backgroundColor, borderColor: visual.color }]}>
-            <Ionicons name={visual.icon} size={17} color={visual.color} />
+            <BrandIcon name={awardIcon(leadAward.kind)} size={17} color={visual.color} />
           </View>
           <View style={styles.groupTitleBlock}>
-            <Text style={styles.groupEyebrow}>Top {group.length}/3</Text>
             <Text style={[styles.groupTitle, { color: visual.color }]}>{title}</Text>
           </View>
         </View>

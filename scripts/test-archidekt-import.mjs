@@ -1,17 +1,6 @@
+import { extractEstimatedBracketFromHtml } from '../lib/archidekt-bracket-html.mjs';
+
 const deckId = process.argv[2] || '9576428';
-
-function extractEstimatedBracketFromHtml(html) {
-  const compactText = html
-    .replace(/<!--\s*-->/g, '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ');
-
-  const estimatedMatch = compactText.match(/Est(?:imated)?\s+Bracket:\s*[^()]*\((\d+)\)/i);
-  if (estimatedMatch?.[1]) return estimatedMatch[1];
-
-  const bracketMatch = compactText.match(/\bBracket:\s*[^()]*\((\d+)\)/i);
-  return bracketMatch?.[1] || null;
-}
 
 async function main() {
   const apiRes = await fetch(`https://archidekt.com/api/decks/${deckId}/`);

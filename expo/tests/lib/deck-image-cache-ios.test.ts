@@ -49,6 +49,6 @@ describe('iOS native image cache', () => {
     expect(loadAsync).toHaveBeenCalled();
     expect(resolved).toMatch(/^file:\/\/\/documents\/deck-images\/.+\.img$/);
     expect(await cacheRemoteDeckImage(url, { background: true })).toBe(resolved);
-    expect(prefetch).toHaveBeenCalledWith(resolved);
+    expect(prefetch).toHaveBeenCalledWith(resolved, { cachePolicy: 'disk' });
   });
 });

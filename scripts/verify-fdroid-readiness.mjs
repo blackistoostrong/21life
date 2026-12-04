@@ -57,8 +57,8 @@ if (!sentryRuntime.includes('sentryEnabled = false')) {
 if (!androidLogin.includes("Platform.OS === 'android' && !isFdroidBuild()")) {
   failures.push('Google login must be hidden in Android F-Droid builds');
 }
-if (!read('expo/app/_layout.tsx').includes('!isFdroidBuild()')) {
-  failures.push('Expo Push notifications must be disabled in F-Droid builds');
+if (!read('expo/app/_layout.tsx').includes('<AppNotificationListener />') || read('expo/components/app-notification-listener.tsx').includes('expo-notifications')) {
+  failures.push('F-Droid must preserve in-app notifications without the native push SDK');
 }
 if (read('expo/package.json').includes('@sentry/react-native')) {
   failures.push('F-Droid branch must not depend on @sentry/react-native');

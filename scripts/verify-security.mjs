@@ -31,6 +31,7 @@ assert.doesNotMatch(
 
 const protectedRoutes = [
   'app/api/deck-import/route.ts',
+  'app/api/auth/export-account/route.ts',
   'app/api/archidekt-user-decks/route.ts',
   'app/api/scryfall-commanders/route.ts',
   'app/api/scryfall-card-arts/route.ts',
@@ -43,8 +44,15 @@ for (const routePath of protectedRoutes) {
 }
 
 const clientFiles = [
-  'app/profile/page.tsx',
-  'app/table/[id]/page.tsx',
+  'hooks/use-profile-url-import.ts',
+  'hooks/use-profile-archidekt-import.ts',
+  'hooks/use-profile-archidekt-autosync.ts',
+  'hooks/use-profile-commander-arts.ts',
+  'hooks/use-profile-commander-editor.ts',
+  'hooks/use-profile-deck-refresh.ts',
+  'hooks/use-profile-deck-link.ts',
+  'hooks/use-profile-metadata-enrichment.ts',
+  'lib/profile-commander.ts',
   'lib/deck-color-sync.ts',
   'components/deck/edhrec-badge.tsx',
   'components/arena/guest-commander-picker.tsx',
@@ -52,8 +60,37 @@ const clientFiles = [
 
 for (const filePath of clientFiles) {
   const source = readFileSync(join(root, filePath), 'utf8');
-  assert.match(source, /authenticatedFetch/, `${filePath} must use authenticatedFetch for protected APIs`);
+  assert.match(source, /authenticatedFetch\s*\(/, `${filePath} must use authenticatedFetch for protected APIs`);
 }
+
+const profileComposition = readFileSync(join(root, 'app/profile/page.tsx'), 'utf8');
+const liveCatalogComposition = readFileSync(join(root, 'app/table/[id]/play/page.tsx'), 'utf8');
+const liveComposition = readFileSync(join(root, 'components/live-game/web-live-game.tsx'), 'utf8');
+const nativeLiveComposition = readFileSync(join(root, 'expo/app/table/[id]/play.tsx'), 'utf8');
+assert.doesNotMatch(nativeLiveComposition, /@supabase\/|@\/lib\/(?:supabase|api|live-game-(?:service|offline|journal|command-client|outbox-replay))/, 'Native tracker must delegate private transports and journal ownership to feature controllers');
+assert.doesNotMatch(nativeLiveComposition, /\b(?:fetch|apiPost|subscribeToLiveGame)\s*\(/, 'Native tracker must not issue private requests or own Realtime directly');
+assert.doesNotMatch(nativeLiveComposition, /\b(?:syncTimerRef|syncPromiseRef|syncRunningRef|bootstrappingRef|recoveryOutbox)\b/, 'Native session resources belong to its feature owner');
+assert.doesNotMatch(liveComposition, /@supabase\/|@\/lib\/(?:supabase|authenticated-fetch|live-game-service|live-game-offline|web-live-command-client|web-live-session-journal)/, 'Web tracker must delegate private transports and journal ownership to feature controllers');
+assert.doesNotMatch(liveComposition, /\b(?:fetch|authenticatedFetch)\s*\(/, 'Web tracker must not issue network requests directly');
+assert.doesNotMatch(liveCatalogComposition, /@supabase\/|@\/lib\/(?:supabase|authenticated-fetch|web-live-catalog-read)/, 'Live route must delegate private reads to its catalog owner');
+assert.doesNotMatch(liveCatalogComposition, /\b(?:fetch|authenticatedFetch)\s*\(/, 'Live route must not issue network requests directly');
+const arenaComposition = readFileSync(join(root, 'app/table/[id]/page.tsx'), 'utf8');
+const matchWriteOwner = readFileSync(join(root, 'hooks/use-arena-match-write.ts'), 'utf8');
+const matchCreationOwner = readFileSync(join(root, 'hooks/use-arena-match-creation.ts'), 'utf8');
+const matchEditorOwner = readFileSync(join(root, 'hooks/use-arena-match-editor.ts'), 'utf8');
+assert.doesNotMatch(arenaComposition, /@supabase\/|@\/lib\/(?:supabase|authenticated-fetch|live-game-service)/, 'Arena route must delegate private transports to feature owners');
+assert.doesNotMatch(arenaComposition, /\b(?:fetch|authenticatedFetch)\s*\(/, 'Arena route must not issue network requests directly');
+assert.doesNotMatch(arenaComposition, /authenticatedFetch|\/api\/notifications\/match-completed/, 'Manual match notifications must come from the atomic database transaction');
+assert.match(arenaComposition, /useArenaMatchCreation\(/, 'The route must compose the creation owner');
+assert.match(matchCreationOwner, /createWriter\.save\(job, input\)/, 'Create must use the scoped atomic match owner');
+assert.doesNotMatch(matchCreationOwner, /authenticatedFetch|\/api\/notifications\/match-completed/, 'Creation must not duplicate transactional notification calls');
+assert.match(arenaComposition, /useArenaMatchEditor\(/, 'The route must compose the editor owner');
+assert.match(matchEditorOwner, /editWriter\.save\(job,/, 'Edit must use the scoped atomic match owner');
+assert.doesNotMatch(matchEditorOwner, /authenticatedFetch|\/api\/notifications\/match-completed/, 'Editing must not duplicate transactional notification calls');
+assert.match(matchWriteOwner, /actorId: userId/, 'Atomic match writes must bind the captured actor');
+assert.match(matchWriteOwner, /job\.signal/, 'Atomic match writes must use context cancellation');
+assert.doesNotMatch(profileComposition, /@supabase\/|@\/lib\/(?:supabase|authenticated-fetch)/, 'Profile route must delegate private transports to feature owners');
+assert.doesNotMatch(profileComposition, /\b(?:fetch|authenticatedFetch)\s*\(/, 'Profile route must not issue network requests directly');
 
 const liveGameMigrationPath = 'supabase/migrations/20260714135348_add_live_game_win_condition.sql';
 const liveGameMigration = readFileSync(join(root, liveGameMigrationPath), 'utf8');

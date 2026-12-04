@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/text';
 import { Button } from "@/components/ui/button";
 import {
   getPushState,
@@ -5,7 +6,7 @@ import {
   retryPushRegistration,
 } from "@/lib/push-device";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Linking, StyleSheet, Switch, Text, View } from "react-native";
+import { Linking, StyleSheet, Switch, View } from 'react-native';
 import { Screen } from "@/components/ui/screen";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";

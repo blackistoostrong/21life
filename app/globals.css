@@ -3,26 +3,27 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
     --font-cinzel: 'Cinzel';
-    --background: 240 20% 5%;
-    --foreground: 240 5% 96%;
-    --card: 240 18% 9%;
-    --card-foreground: 240 5% 96%;
-    --popover: 240 18% 9%;
-    --popover-foreground: 240 5% 96%;
-    --primary: 125 41% 44%;
-    --primary-foreground: 85 92% 95%;
-    --secondary: 240 23% 8%;
-    --secondary-foreground: 240 5% 96%;
-    --muted: 240 23% 8%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 20% 15%;
-    --accent-foreground: 240 5% 96%;
-    --destructive: 0 84% 53%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 16% 20%;
-    --input: 240 16% 20%;
-    --ring: 125 41% 44%;
+    --background: 150.000 12.500% 3.137%;
+    --foreground: 135.000 20.000% 96.078%;
+    --card: 128.571 17.073% 8.039%;
+    --card-foreground: 135.000 20.000% 96.078%;
+    --popover: 128.571 17.073% 8.039%;
+    --popover-foreground: 135.000 20.000% 96.078%;
+    --primary: 89.291 84.106% 70.392%;
+    --primary-foreground: 96.522 51.111% 8.824%;
+    --secondary: 133.846 21.311% 11.961%;
+    --secondary-foreground: 135.000 20.000% 96.078%;
+    --muted: 133.846 21.311% 11.961%;
+    --muted-foreground: 124.286 9.459% 70.980%;
+    --accent: 133.846 21.311% 11.961%;
+    --accent-foreground: 135.000 20.000% 96.078%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 3%;
+    --border: 135.789 14.961% 24.902%;
+    --input: 135.789 14.961% 24.902%;
+    --ring: 89.291 84.106% 70.392%;
     --radius: 0.875rem;
 
     /* MTG Colors */
@@ -33,7 +34,7 @@
     --mtg-green: 120 60% 40%;
 
     /* Brand accent */
-    --phyrexian: 125 41% 44%;
+    --phyrexian: 89.291 84.106% 70.392%;
   }
 }
 
@@ -151,26 +152,6 @@
 
 /* Desktop web shares the public site's palette. Keep phone/table layouts intact. */
 @media (min-width: 1024px) {
-  :root {
-    --background: 100 14% 4%;
-    --foreground: 75 25% 94%;
-    --card: 96 14% 7%;
-    --card-foreground: 75 25% 94%;
-    --popover: 96 14% 7%;
-    --popover-foreground: 75 25% 94%;
-    --primary: 89 84% 70%;
-    --primary-foreground: 92 35% 9%;
-    --secondary: 96 13% 10%;
-    --secondary-foreground: 75 25% 94%;
-    --muted: 96 13% 10%;
-    --muted-foreground: 86 8% 67%;
-    --accent: 96 15% 13%;
-    --accent-foreground: 75 25% 94%;
-    --border: 90 10% 19%;
-    --input: 90 10% 25%;
-    --ring: 89 84% 70%;
-    --phyrexian: 89 84% 70%;
-  }
 
   body {
     background-image: radial-gradient(ellipse at 80% 0%, rgb(181 243 116 / 0.035), transparent 42rem);
@@ -279,3 +260,47 @@
   .dashboard-overview { grid-template-columns: minmax(0, 1fr) 280px; }
   .dashboard-groups { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Approved 9.3.0 system: one table-friendly palette on phone and desktop. */
+@font-face { font-family: Marcellus; src: url('/fonts/marcellus-400-latin.woff2') format('woff2'); font-weight:400; font-display:swap; }
+
+body { background:#070908; color:#f3f7f4; }
+::selection { background:#b5f374; color:#14220b; }
+input,textarea { caret-color:#b5f374; }
+*::-webkit-scrollbar-thumb { background:#36493b; }
+*::-webkit-scrollbar-thumb:hover { background:#456248; }
+.phyrexian-panel,.phyrexian-panel-strong,[data-web-card] { background:hsl(var(--card)); border:1px solid hsl(var(--border)); border-radius:14px; box-shadow:none; backdrop-filter:none; }
+.phyrexian-divider,.web-header { background:hsl(var(--background)); backdrop-filter:none; }
+[data-web-button] { min-height:48px; border-radius:10px; white-space:normal; }
+[data-web-button=default] { background:#b5f374; border:1px solid #b5f374; color:#14220b; box-shadow:none; }
+[data-web-button=default]:hover { background:#c9f69e; border-color:#c9f69e; }
+[data-web-input] { min-height:48px; border-radius:9px; background:hsl(var(--background)); }
+[data-web-tab] { min-height:48px; white-space:nowrap; flex:0 0 auto; }
+[data-web-tabs] { display:flex; justify-content:flex-start; overflow-x:auto; height:auto; }
+.web-page h1 { font-weight:650; letter-spacing:-.03em; }
+.dashboard-group-decoration { display:none; }
+.dashboard-group-details { display:none; }
+.dashboard-groups { grid-template-columns:minmax(0,1fr); }
+.dashboard-group { box-shadow:none; }
+.dashboard-group-header { padding:22px 22px 12px; }
+.dashboard-group-title { font-size:22px; }
+.dashboard-group-content { padding:0 22px 22px; }
+.dashboard-group-footer { border-top:1px solid hsl(var(--border)); padding-top:16px; }
+.dashboard-group-header .uppercase { text-transform:none; letter-spacing:0; color:hsl(var(--muted-foreground)); }
+.web-flow-help { margin-bottom:24px; border:1px solid #456248; border-radius:12px; padding:16px 20px; background:#18251b; }
+.web-flow-help summary { min-height:48px; cursor:pointer; font-weight:600; }
+.web-flow-help p { color:hsl(var(--muted-foreground)); max-width:70ch; margin-top:10px; }
+.web-flow-help ol { padding-left:22px; display:grid; gap:10px; margin-block:14px; }
+.web-flow-help .help-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+@media (min-width:1024px) { .dashboard-overview { grid-template-columns:minmax(0,1fr) 300px; gap:40px; } }
+
+/* Home: a single lime anchor gives the Playgroup list a clear opening. */
+.dashboard-masthead { border:0; background:transparent; box-shadow:none; }
+.dashboard-masthead > :first-child { padding-left:0; padding-right:0; }
+.dashboard-masthead > .web-panel-actions { padding-left:0; padding-right:0; border-top:0; }
+.dashboard-group-lead, .dashboard-group-lead:hover { background:hsl(var(--primary)); border-color:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
+.dashboard-group-lead .dashboard-group-title { font-size:clamp(28px, 3vw, 36px); line-height:1.15; font-weight:700; color:hsl(var(--primary-foreground)); }
+.dashboard-group-lead .text-muted-foreground:not(button), .dashboard-group-lead .dashboard-group-members { color:hsl(var(--primary-foreground) / .86); }
+.dashboard-group-lead .dashboard-group-footer { border-color:hsl(var(--primary-foreground) / .25); }
+.dashboard-group-lead button { color:hsl(var(--foreground)); background:hsl(var(--background)); border-color:hsl(var(--background)); }
+.dashboard-group-lead button:hover { background:hsl(var(--card)); }
