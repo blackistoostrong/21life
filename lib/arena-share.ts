@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { formatMatchRecord, type MatchRecord } from '@/lib/win-rate';
+import { formatMatchRecord, formatWinRate, type MatchRecord } from '@/lib/win-rate';
 
 export interface ArenaShareParticipant {
   displayName: string;
@@ -10,7 +10,7 @@ export interface ArenaShareParticipant {
 }
 
 export interface ArenaShareMatch {
-  playedAt: string;
+  playedAt: string | null;
   notes?: string | null;
   winnerName: string;
   participants: ArenaShareParticipant[];
@@ -68,14 +68,14 @@ export function buildArenaShareText(payload: ArenaSharePayload, labels: ArenaSha
   ];
 
   payload.topPlayers.slice(0, 5).forEach((player, index) => {
-    lines.push(`${index + 1}. ${player.displayName} - ${player.winRate}% (${formatMatchRecord(player)})`);
+    lines.push(`${index + 1}. ${player.displayName} - ${formatWinRate(player)} (${formatMatchRecord(player)})`);
   });
 
   lines.push('', labels.topDecks);
   payload.topDecks.slice(0, 5).forEach((deck, index) => {
     const bracket = deck.bracket ? ` [B${deck.bracket}]` : '';
     const owner = deck.ownerDisplayName ? ` — ${deck.ownerDisplayName}` : '';
-    lines.push(`${index + 1}. ${deck.name || deck.commander}${owner}${bracket} - ${deck.winRate}% (${formatMatchRecord(deck)})`);
+    lines.push(`${index + 1}. ${deck.name || deck.commander}${owner}${bracket} - ${formatWinRate(deck)} (${formatMatchRecord(deck)})`);
   });
 
   if (payload.topColors.length > 0) {
@@ -88,7 +88,7 @@ export function buildArenaShareText(payload: ArenaSharePayload, labels: ArenaSha
   if (payload.recentMatches.length > 0) {
     lines.push('', labels.recentMatches);
     payload.recentMatches.slice(0, 3).forEach((match) => {
-      lines.push(`• ${format(new Date(match.playedAt), 'PPP')} - ${labels.winner}: ${match.winnerName}`);
+      lines.push(`• ${match.playedAt ? format(new Date(match.playedAt), 'PPP') : '—'} - ${labels.winner}: ${match.winnerName}`);
       match.participants.forEach((participant) => {
         const deckLabel = participant.commander
           ? `${participant.deckName || participant.commander} (${participant.commander})`

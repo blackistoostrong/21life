@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/input';
 import { colors, radii, spacing } from '@/constants/theme';

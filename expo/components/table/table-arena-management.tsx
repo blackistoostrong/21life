@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet} from 'react-native';
 import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors } from '@/constants/theme';

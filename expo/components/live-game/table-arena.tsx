@@ -1,12 +1,13 @@
+import { Text } from '@/components/ui/text';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Easing,
   LayoutChangeEvent,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -17,6 +18,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { DamageConfirmSheet } from '@/components/live-game/damage-confirm-sheet';
 import { DamageDragOverlay } from '@/components/live-game/damage-drag-overlay';
 import { TableSeat, type TableSeatLabels } from '@/components/live-game/table-seat';
+import { TableToolbar } from '@/components/live-game/table-toolbar';
 import { PlayerDamageSheet } from '@/components/live-game/player-damage-sheet';
 import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';
@@ -31,6 +33,7 @@ import {
   getViewportTableOrientation,
   mapPlayersToSeats,
   usesCenterToolbar,
+  shouldExpandLiveToolbar,
   type PodBounds,
   type TableLayoutVariant,
 } from '@/lib/live-game-table-layout';
@@ -292,7 +295,7 @@ export function TableArena({
 }: TableArenaProps) {
   const { copy, language } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [arenaSize, setArenaSize] = useState({ width: 0, height: 0 });
   const [isChoosingActivePlayer, setIsChoosingActivePlayer] = useState(false);
   const [activePickerKey, setActivePickerKey] = useState<ParticipantKey | null>(null);
@@ -300,18 +303,28 @@ export function TableArena({
   const [dragHoverKey, setDragHoverKey] = useState<ParticipantKey | null>(null);
   const [pendingTransfer, setPendingTransfer] = useState<PendingTransfer | null>(null);
   const [syncBadgeVisible, setSyncBadgeVisible] = useState(true);
+  const announcedSyncLabel = useRef(syncLabel);
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
+  const [toolsOpen,setToolsOpen] = useState(false);
+  const [manualDamageOpen,setManualDamageOpen] = useState(false);
+  const [manualSource,setManualSource] = useState<ParticipantKey | null>(null);
+  const [manualTarget,setManualTarget] = useState<ParticipantKey | null>(null);
 
   useEffect(() => {
-    if (syncStatus === 'error' && pendingSyncCount === 0) {
-      setSyncBadgeVisible(false);
-      return;
-    }
     setSyncBadgeVisible(true);
     if (syncStatus !== 'synced' && syncStatus !== 'offline') return;
     const timer = setTimeout(() => setSyncBadgeVisible(false), 15_000);
     return () => clearTimeout(timer);
   }, [pendingSyncCount, syncStatus]);
+
+  useEffect(() => {
+    if (announcedSyncLabel.current === syncLabel) return;
+    const timer = setTimeout(() => {
+      announcedSyncLabel.current = syncLabel;
+      AccessibilityInfo.announceForAccessibility(syncLabel);
+    },1500);
+    return () => clearTimeout(timer);
+  },[syncLabel]);
 
   useEffect(() => {
     let active = true;
@@ -429,12 +442,13 @@ export function TableArena({
   const centerToolbarMainSize = isVerticalCenterToolbar
     ? centerToolbarBand?.height ?? 0
     : centerToolbarBand?.width ?? 0;
+  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, 9));
   const toolbarButtonSize = centerToolbarBand
     ? Math.max(30, Math.min(56, (centerToolbarMainSize - 94) / 7))
     : 44;
   const toolbarButtonStyle = {
-    width: toolbarButtonSize,
-    height: isVerticalCenterToolbar ? toolbarButtonSize : 48,
+    width: 48,
+    height: 48,
     borderRadius: toolbarButtonSize / 2,
   };
 
@@ -607,7 +621,7 @@ export function TableArena({
   ]);
 
   const toolbarControls = (
-    <>
+    <TableToolbar vertical={isVerticalCenterToolbar} expanded={expandedToolbar}>
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]}
         onPress={onBack}
@@ -616,9 +630,23 @@ export function TableArena({
       >
         <Ionicons name="arrow-back" size={23} color={colors.foreground} />
       </Pressable>
-
-      <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical]}>
-        <Ionicons name="time-outline" size={15} color={colors.muted} />
+      <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical, expandedToolbar && {minWidth:48,width:48,height:48,paddingHorizontal:0,flexDirection:'column'}]}>
+        {syncBadgeVisible ? <Pressable
+          onPress={onRetrySync}
+          accessibilityRole="button"
+          accessibilityLabel={`${syncLabel}${pendingSyncCount > 0 ? ` · ${pendingSyncCount}` : ''}`}
+          accessibilityHint={syncError || undefined}
+          hitSlop={8}
+          style={[styles.syncBadge, syncStatus === 'error' && styles.syncBadgeError,
+            (syncStatus === 'offline' || syncStatus === 'pending') && styles.syncBadgeOffline]}
+        >
+          <Ionicons
+            name={syncStatus === 'syncing' ? 'sync' : syncStatus === 'pending' ? 'cloud-upload-outline' : syncStatus === 'offline' ? 'cloud-offline-outline' : syncStatus === 'error' ? 'warning-outline' : 'cloud-done-outline'}
+            size={10}
+            color={syncStatus === 'error' ? '#fecaca' : syncStatus === 'offline' || syncStatus === 'pending' ? '#fde68a' : '#bbf7d0'}
+          />
+          {pendingSyncCount > 0 ? <Text style={styles.syncPendingCount} accessibilityElementsHidden importantForAccessibility="no">{pendingSyncCount > 9 ? '9+' : pendingSyncCount}</Text> : null}
+        </Pressable> : <Ionicons name="time-outline" size={15} color={colors.muted} />}
         <GameDuration startedAt={startedAt} />
       </View>
 
@@ -652,56 +680,12 @@ export function TableArena({
         />
       </Pressable>
 
-      <Pressable
-        style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnUtility, toolbarButtonStyle]}
-        onPress={() => {
-          clearRandomizerTimers();
-          setRandomizerKind(null);
-          setRandomizerResult(null);
-          setRandomizerRolling(false);
-          setRandomizerOpen(true);
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={labels.dieOrCoin}
-      >
-        <View style={styles.randomizerToolIcon}>
-          <Ionicons name="diamond-outline" size={25} color="#ddd6fe" />
-          <View style={styles.coinToolBadge} />
-        </View>
-      </Pressable>
-
-      <Pressable
-        style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnUtility, toolbarButtonStyle]}
-        onPress={() => {
-          setActivePickerKey(null);
-          onPickRandom();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={labels.randomAll}
-      >
-        <View style={styles.groupRandomIcon}>
-          <Ionicons name="dice-outline" size={23} color={colors.foreground} />
-          <Ionicons name="people" size={11} color="#99f6e4" style={styles.iconBadge} />
-        </View>
-      </Pressable>
-
-      <Pressable
-        style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnUtility, toolbarButtonStyle, activePlayers.length < 2 && styles.toolBtnDisabled]}
-        disabled={activePlayers.length < 2}
-        onPress={() => {
-          setActivePickerKey(null);
-          setIsChoosingActivePlayer(true);
-          void hapticLight();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={labels.randomOpponents}
-      >
-        <View style={styles.opponentRandomIcon}>
-          <Ionicons name="dice-outline" size={23} color={colors.foreground} />
-          <Ionicons name="locate" size={11} color="#fbbf24" style={styles.iconBadge} />
-        </View>
-      </Pressable>
-
+      {expandedToolbar ? <>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={language==='it'?'Assegna danno':'Assign damage'} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.dieOrCoin} onPress={()=>{clearRandomizerTimers();setRandomizerKind(null);setRandomizerResult(null);setRandomizerRolling(false);setRandomizerOpen(true);}}><Ionicons name="diamond-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.randomAll} onPress={()=>{setActivePickerKey(null);onPickRandom();}}><Ionicons name="people-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={labels.randomOpponents} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setActivePickerKey(null);setIsChoosingActivePlayer(true);void hapticLight();}}><Ionicons name="locate-outline" size={24} color={colors.foreground}/></Pressable>
+      </> : <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>}
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnDanger, toolbarButtonStyle]}
         onPress={onEndGame}
@@ -710,32 +694,11 @@ export function TableArena({
       >
         <Ionicons name="flag-outline" size={22} color="#fca5a5" />
       </Pressable>
-    </>
+    </TableToolbar>
   );
 
   return (
     <View style={styles.root}>
-      {syncBadgeVisible ? <Pressable
-        onPress={onRetrySync}
-        accessibilityRole="button"
-        accessibilityLabel={syncLabel}
-        style={[
-          styles.syncBadge,
-          { top: Math.max(insets.top, SYSTEM_GESTURE_GUARD) + 6, right: Math.max(insets.right, SYSTEM_GESTURE_GUARD) + 6 },
-          syncStatus === 'error' && styles.syncBadgeError,
-          syncStatus === 'offline' && styles.syncBadgeOffline,
-        ]}
-      >
-        <Ionicons
-          name={syncStatus === 'syncing' ? 'sync' : syncStatus === 'offline' ? 'cloud-offline-outline' : syncStatus === 'error' ? 'warning-outline' : 'cloud-done-outline'}
-          size={13}
-          color={syncStatus === 'error' ? '#fecaca' : syncStatus === 'offline' ? '#fde68a' : '#bbf7d0'}
-        />
-        <Text style={styles.syncBadgeText} numberOfLines={1}>
-          {syncLabel}{pendingSyncCount > 0 ? ` · ${pendingSyncCount}` : ''}
-        </Text>
-        {syncError ? <Ionicons name="refresh" size={12} color="#fecaca" /> : null}
-      </Pressable> : null}
       <View
         style={[
           styles.gridHost,
@@ -829,7 +792,7 @@ export function TableArena({
         <View accessibilityRole="alert" style={[styles.onboardingCard, { bottom: Math.max(insets.bottom, 8) + toolbarHeight + 8 }]}>
           <View style={styles.onboardingHeader}>
             <Ionicons name="sparkles-outline" size={19} color="#6ee7b7" />
-            <Text style={styles.onboardingTitle}>{language === 'it' ? 'Tre gesti utili' : 'Three useful gestures'}</Text>
+            <Text style={styles.onboardingTitle}>{language === 'it' ? 'I comandi del tavolo' : 'Table controls'}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={language === 'it' ? 'Chiudi guida' : 'Close guide'}
@@ -839,8 +802,8 @@ export function TableArena({
             ><Ionicons name="close" size={17} color={colors.foreground} /></Pressable>
           </View>
           <Text style={styles.onboardingText}>{language === 'it' ? '• Tieni premuto +/− per modificare di 10.' : '• Hold +/− to change by 10.'}</Text>
-          <Text style={styles.onboardingText}>{language === 'it' ? '• Trascina tra giocatori per assegnare danno.' : '• Drag between players to assign damage.'}</Text>
-          <Text style={styles.onboardingText}>{language === 'it' ? '• La bandierina conclude e salva la partita.' : '• The flag ends and saves the game.'}</Text>
+          <Text style={styles.onboardingText}>{language === 'it' ? '• Trascina tra giocatori oppure apri Strumenti → Assegna danno.' : '• Drag between players or open Tools → Assign damage.'}</Text>
+          <Text style={styles.onboardingText}>{language === 'it' ? '• La bandierina apre il risultato da confermare.' : '• The flag opens the result for confirmation.'}</Text>
         </View>
       ) : null}
 
@@ -850,6 +813,65 @@ export function TableArena({
         </View>
       ) : null}
 
+      <Modal visible={toolsOpen} onClose={() => setToolsOpen(false)}><ModalHeader title={language === 'it' ? 'Strumenti del tavolo' : 'Table tools'} onClose={() => setToolsOpen(false)} /><View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Assegna danno' : 'Assign damage'} style={styles.menuTool} disabled={activePlayers.length < 2} onPress={() => {setToolsOpen(false);setManualSource(activePlayers[0]?.participantKey ?? null);setManualTarget(activePlayers[1]?.participantKey ?? null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/><Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Assegna danno' : 'Assign damage'}</Text></Pressable>
+      <Pressable
+        style={styles.menuTool}
+        onPress={() => { setToolsOpen(false);
+          clearRandomizerTimers();
+          setRandomizerKind(null);
+          setRandomizerResult(null);
+          setRandomizerRolling(false);
+          setRandomizerOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={labels.dieOrCoin}
+      >
+        <View style={styles.randomizerToolIcon}>
+          <Ionicons name="diamond-outline" size={25} color="#ddd6fe" />
+          <View style={styles.coinToolBadge} />
+        </View>
+      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Sorteggi e dadi' : 'Randomizer and dice'}</Text></Pressable>
+
+      <Pressable
+        style={styles.menuTool}
+        onPress={() => { setToolsOpen(false);
+          setActivePickerKey(null);
+          onPickRandom();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={labels.randomAll}
+      >
+        <View style={styles.groupRandomIcon}>
+          <Ionicons name="dice-outline" size={23} color={colors.foreground} />
+          <Ionicons name="people" size={11} color="#99f6e4" style={styles.iconBadge} />
+        </View>
+      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Giocatore casuale' : 'Random player'}</Text></Pressable>
+
+      <Pressable
+        style={styles.menuTool}
+        disabled={activePlayers.length < 2}
+        onPress={() => { setToolsOpen(false);
+          setActivePickerKey(null);
+          setIsChoosingActivePlayer(true);
+          void hapticLight();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={labels.randomOpponents}
+      >
+        <View style={styles.opponentRandomIcon}>
+          <Ionicons name="dice-outline" size={23} color={colors.foreground} />
+          <Ionicons name="locate" size={11} color="#fbbf24" style={styles.iconBadge} />
+        </View>
+      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Avversario casuale' : 'Random opponent'}</Text></Pressable>
+
+</View></Modal>
+      <Modal visible={manualDamageOpen} onClose={() => setManualDamageOpen(false)}><ModalHeader title={language === 'it' ? 'Assegna danno' : 'Assign damage'} onClose={() => setManualDamageOpen(false)} /><View style={{gap:10}}>
+        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'}</Text>
+        {activePlayers.map(player => <Pressable key={'source'+player.participantKey} style={styles.menuTool} accessibilityRole="radio" accessibilityState={{checked:manualSource===player.participantKey}} onPress={() => setManualSource(player.participantKey)}><Ionicons name={manualSource===player.participantKey?'radio-button-on':'radio-button-off'} size={22} color={colors.primary}/><Text style={{color:colors.foreground}}>{player.displayName}</Text></Pressable>)}
+        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi lo riceve?' : 'Who receives it?'}</Text>
+        {activePlayers.map(player => <Pressable key={'target'+player.participantKey} style={styles.menuTool} disabled={manualSource===player.participantKey} accessibilityRole="radio" accessibilityState={{checked:manualTarget===player.participantKey,disabled:manualSource===player.participantKey}} onPress={() => setManualTarget(player.participantKey)}><Ionicons name={manualTarget===player.participantKey?'radio-button-on':'radio-button-off'} size={22} color={colors.primary}/><Text style={{color:manualSource===player.participantKey?colors.muted:colors.foreground}}>{player.displayName}</Text></Pressable>)}
+        <Pressable style={styles.menuTool} accessibilityRole="button" accessibilityState={{disabled:!manualSource||!manualTarget||manualSource===manualTarget}} disabled={!manualSource||!manualTarget||manualSource===manualTarget} onPress={() => {if(manualSource&&manualTarget&&manualSource!==manualTarget){setManualDamageOpen(false);openDamageSheet(manualSource,manualTarget);}}}><Text style={{color:colors.primary,fontSize:16,fontWeight:'600'}}>{language === 'it' ? 'Scegli quantità e conferma' : 'Choose amount and confirm'}</Text></Pressable>
+      </View></Modal>
       <DamageDragOverlay
         visible={Boolean(dragSource)}
         amount={1}
@@ -1048,18 +1070,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#050508',
   },
   syncBadge: {
-    position: 'absolute',
-    zIndex: 90,
-    maxWidth: 150,
-    minHeight: 28,
-    flexDirection: 'row',
+    width: 18,
+    height: 18,
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(74,222,128,0.3)',
-    borderRadius: 16,
-    backgroundColor: 'rgba(4,4,8,0.82)',
-    paddingHorizontal: 9,
+    borderRadius: 9,
+    backgroundColor: 'rgba(4,4,8,0.3)',
   },
   syncBadgeError: {
     borderColor: 'rgba(248,113,113,0.45)',
@@ -1067,17 +1085,25 @@ const styles = StyleSheet.create({
   syncBadgeOffline: {
     borderColor: 'rgba(251,191,36,0.4)',
   },
-  syncBadgeText: {
-    flexShrink: 1,
+  syncPendingCount: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 8,
+    borderRadius: 3,
+    backgroundColor: '#18181b',
     color: colors.foreground,
-    fontSize: 10,
+    fontSize: 7,
+    lineHeight: 8,
+    textAlign: 'center',
     fontWeight: '800',
   },
+  menuTool: {minHeight:48,padding:12,flexDirection:'row',alignItems:'center',gap:12,borderWidth:1,borderColor:colors.border,borderRadius:10},
   onboardingCard: { position: 'absolute', left: 12, right: 12, zIndex: 80, gap: 5, borderWidth: 1, borderColor: colors.selectionBorder, borderRadius: radii.lg, backgroundColor: colors.modalSurface, padding: spacing.md },
   onboardingHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   onboardingTitle: { flex: 1, color: colors.primaryMuted, fontSize: 14, fontWeight: '900' },
-  onboardingClose: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
-  onboardingText: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  onboardingClose: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
+  onboardingText: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   gridHost: {
     flex: 1,
     position: 'relative',

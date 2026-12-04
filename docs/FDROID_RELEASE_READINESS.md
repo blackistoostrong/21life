@@ -1,6 +1,6 @@
-# F-Droid-style release readiness
+# F-Droid release readiness — 9.3.1
 
-Version 9.0.5 with server-side arena Archidekt sync is being prepared in the official F-Droid `fdroiddata` merge request. Source build, reproducibility, and device review must pass before inclusion.
+The 9.3.1 / 90301 candidate incorporates the complete standard release while preserving the source-only, reproducible F-Droid build. Its new reference APK and GitLab verification are pending until their runs complete; historical successful pipelines do not certify this version.
 
 ## Current assessment
 
@@ -9,8 +9,7 @@ Version 9.0.5 with server-side arena Archidekt sync is being prepared in the off
 - Build model: Expo/React Native produces an unsigned Android APK entirely from
   source. Expo modules are built from source and Gradle/JVM targets are aligned
   for the F-Droid build environment.
-- Network services (Non-Free Network Services / Tethered Network Services): the app depends on a self-hosted Supabase backend,
-  Scryfall,
+- Network services: the app depends on a self-hosted Supabase backend, Scryfall,
   Archidekt, Moxfield, EDHREC, Resend, Turnstile, optional Google OAuth, optional
   Expo Push, and optional Sentry diagnostics. These may require F-Droid
   Anti-Feature disclosure.
@@ -73,17 +72,11 @@ docs/FDROID_OFFICIAL_SUBMISSION.md
 ## Submission status
 
 - Official merge request: <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721>
-- The 9.0.5 official pipeline passed: <https://gitlab.com/marco201091-glitch/fdroiddata/-/pipelines/2914442626>. Source build, scanner, reproducibility against the signed reference, metadata checks and APK checks are green.
-- Published 9.0.5 reference: <https://github.com/marco201091-glitch/PhyrexianArena/releases/tag/fdroid-v9.0.5>; immutable source commit `f6d23f4db0b539586b6349f91b4a12513c5ff977`.
-- Reference SHA-256: `fa42494be5a0f6dceddbc0629773e74382ef09c7991a1395b2b1391ca12fb24e`; version 9.0.5 / 90005, arm64-v8a, existing allowed signing certificate verified after download.
-- Reference workflow <https://github.com/marco201091-glitch/PhyrexianArena/actions/runs/37337201417> passed two byte-identical clean builds, source/APK scanners and permission/signature checks.
-- The 9.0.4 source tag (`688268860b1946ec8c060825d0780c0164f4a702`) and its reference remain fixed and available.
-- `NonFreeNet` is declared for the fixed hosted and third-party network services.
+- Historical pipelines passed; the 9.3.1 reference and independent GitLab checks must run on the new immutable source.
+- `NonFreeNet`, `TetheredNet` and `Tracking` disclose external services, the fixed backend, authenticated access records and synchronization diagnostics.
 - Store text and changelog live upstream under `fastlane/metadata/android/en-US`.
 - Remaining work is external maintainer review and any requested follow-up.
 - Keep the neutral-identity fallback plan only if store review rejects the
   current name, domain, or symbols.
 
-## 9.0.5 channel isolation
-
-The common Expo wizard fix is imported from main. Production backend and migrations are already deployed; the F-Droid APK consumes the same authenticated endpoint. Google OAuth, push and Sentry exclusions remain intact. Reference tags use fdroid-v*, releases are prereleases and never Latest. Standard Obtainium releases use v* and commits belonging to main. The immutable 9.0.4 reference/source tag remains unchanged.
+Anti-Feature labels: Non-Free Network Services (NonFreeNet), Tethered Network Services (TetheredNet), and Tracking.

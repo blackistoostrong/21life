@@ -1,10 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { Image } from 'expo-image';
-import { Platform } from 'react-native';
 import { fetchCommanderArtOptions } from '@/lib/commander-arts';
-import { collectDeckCommanderNames, collectDeckImageUrls } from '@/lib/deck-image-urls';
 import { getRemoteImageHeaders } from '@/lib/remote-image';
-import type { ProfileDeck } from '@/lib/types/profile';
 import {
   selectPersistentImageCacheVictims,
 } from '@/lib/deck-image-cache-policy';
@@ -17,9 +14,9 @@ const CACHE_ROOT = FileSystem.documentDirectory ?? FileSystem.cacheDirectory ?? 
 const CACHE_DIR = `${CACHE_ROOT}deck-images/`;
 const MANIFEST_PATH = `${CACHE_DIR}manifest.json`;
 const ON_DEMAND_CONCURRENCY = 6;
-// iPad can decode several large commander arts at once; keep background work below
-// its rendering budget while preserving Android's existing warm-cache throughput.
-const BACKGROUND_CONCURRENCY = Platform.OS === 'ios' ? 4 : 12;
+// Background downloads also validate/decode files. Leave room for visible art
+// and counter interactions on shared phones, including older devices.
+const BACKGROUND_CONCURRENCY = 2;
 const MIN_CACHED_FILE_BYTES = 512;
 const IMAGE_DECODE_TIMEOUT_MS = 3_000;
 const ARTS_PER_COMMANDER_PREFETCH = 8;
@@ -324,6 +321,8 @@ export function peekDeckImageUri(
       touchCacheEntry(cached);
       return cached;
     }
+    // An explicit printing takes precedence over a name's default art.
+    return null;
   }
 
   if (commanderName?.trim()) {
@@ -383,7 +382,7 @@ async function runQueued<T>(
 async function warmExpoImageCache(localUri: string): Promise<void> {
   if (!isLocalUri(localUri)) return;
   try {
-    await Image.prefetch(localUri);
+    await Image.prefetch(localUri, { cachePolicy: 'disk' });
   } catch {
     // Best effort.
   }
@@ -525,9 +524,8 @@ export async function prefetchCommanderArtsByName(
         rememberRemoteMapping(primaryUrl, localPrimary);
       }
 
-      await Promise.allSettled(
-        limitedArts.slice(1).map((url) => cacheRemoteDeckImage(url, { background: true })),
-      );
+      // Other printings are choices, not visible images. The art picker loads
+      // its own results; resolving a commander only needs the primary image.
     }
 
     return limitedArts;
@@ -628,9 +626,4 @@ export async function prefetchCommanderNames(
       batch.map((name) => prefetchCommanderArtsByName(name, { background: options?.background ?? true })),
     );
   }
-}
-
-export function prefetchProfileDeckImages(decks: ProfileDeck[]): void {
-  void prefetchDeckImageUrls(collectDeckImageUrls(decks), { background: true });
-  void prefetchCommanderNames(collectDeckCommanderNames(decks), { background: true });
 }

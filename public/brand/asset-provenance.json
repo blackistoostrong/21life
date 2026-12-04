@@ -1,0 +1,53 @@
+{
+  "approvedSeal": {
+    "source": "artifacts/dev26/uiux-audit/sigillo-study/sigillo-refined.png",
+    "canonical": "public/logo-def.png",
+    "sha256": "2ce8cfbdb0341e4ce5672b1ea9d066da1e3f8c1e4c9571b06ee8b6ed9583a191",
+    "treatment": "Immutable exact approved opaque raster; retained for master and OS launcher assets. UI logos use the separate transparent derivative below."
+  },
+  "fonts": {
+    "Marcellus": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/marcellus",
+      "native": "expo/assets/fonts/Marcellus-Regular.ttf",
+      "weight": 400,
+      "web": "Approved study assets/fonts/marcellus-400-{latin,latin-ext}.woff2",
+      "license": "Marcellus-OFL.txt"
+    },
+    "Inter": {
+      "source": "https://github.com/google/fonts/blob/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf",
+      "treatment": "Static fontTools instances, optical size14, real weights400/500/600/700; names updated using fontTools instancer. No glyph outline edits.",
+      "native": [
+        "Inter-Regular.ttf",
+        "Inter-Medium.ttf",
+        "Inter-SemiBold.ttf",
+        "Inter-Bold.ttf"
+      ],
+      "web": "Approved study assets/fonts/inter-latin.woff2",
+      "license": "Inter-OFL.txt"
+    }
+  },
+  "icons": {
+    "source": "artifacts/dev26/uiux-audit/brand/assets/icons",
+    "treatment": "Copied approved 24px SVG iconography; canonical arena.svg kept for compatibility; Playgroup is the product term."
+  },
+  "androidAdaptive": {
+    "squareScale": 0.64,
+    "safeCircleDiameter": 0.6111111111111112,
+    "safetyMarginCanvasRadius": 0.012,
+    "measurement": "Source support is max(R,G,B)>18, measured against near-black approved ground. Source normalized artwork radius0.4528708766; threshold24–48 radius0.4527121736. Threshold is validation only, never a mask or pixel modification.",
+    "scaleDerivation": "floor(((66/108/2 - .012)/sourceArtworkRadius)*100)/100",
+    "treatment": "Full approved square preserved, resized and centered on transparent canvas. Dark background corners may be clipped by launcher masks; visible seal remains wholly inside guaranteed safe circle."
+  },
+  "transparentSeal": {
+    "canonical": "public/brand/sigillo-transparent.png",
+    "sha256": "92b4dcf042d2cbf2739167a1b60a259e10afa8f247a3df0d7b2d6a93f22c8f1c",
+    "source": "public/logo-def.png",
+    "method": "Built-in image_gen background-extraction edit, transparent_background=true",
+    "generatedSource": "C:/Users/marco/.codex/generated_images/01a230e3-9064-7393-95a9-48baf30ec0d5/exec-59d38b82-60a9-4190-9f73-c93c859e0a3f.png",
+    "treatment": "Native generated alpha preserved; no custom pixel removal, mask, recoloring or alpha thresholding. Exterior square and gaps removed; die faces retained near-opaque (sample alpha253/255).",
+    "validation": "1254x1254; alpha0 in exterior and breathing gaps; sample dark green die faces alpha>=245; transparent pixel fraction58.48%; visual review on white, green and near-black backgrounds. Original21, thinframe, enlarged die and both flourishes preserved visually. This derived raster is not claimed byte-identical to original foreground.",
+    "generatedOriginalSha256": "aa4b6b124a5219e8a6ed999c7afb981952983f0afa09ce6df4304e6a8fc2c68b",
+    "rgbaSha256": "e4a7a555c8d84cb7d3a8d9becad530fafe3092b86b9d896ff486a792017eae87",
+    "embeddedProvenance": "Exact generation prompt in PNG tEXt impeccable:prompt, embedded by Impeccable CLI. Deterministic derivatives embed their source origin and resize/padding method with the same supported key; RGBA unchanged by metadata embedding."
+  }
+}

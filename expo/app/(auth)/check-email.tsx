@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { AuthBranding } from '@/components/auth/auth-branding';
 import { Screen } from '@/components/ui/screen';

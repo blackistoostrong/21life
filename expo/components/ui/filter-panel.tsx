@@ -1,5 +1,7 @@
-import { type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
 
@@ -12,13 +14,18 @@ export type FilterPanelGroup = {
 type FilterPanelProps = {
   groups: FilterPanelGroup[];
   actions?: ReactNode;
+  collapsible?: boolean;
+  disclosureLabel?: string;
+  summary?: string;
 };
 
-export function FilterPanel({ groups, actions }: FilterPanelProps) {
+export function FilterPanel({ groups, actions, collapsible = false, disclosureLabel = 'Filters', summary }: FilterPanelProps) {
+  const [expanded, setExpanded] = useState(false);
   return (
     <PhyrexianPanel variant="inset" padded={false}>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
-      {groups.map((group, index) => (
+      {collapsible && <Button variant="ghost" label={`${disclosureLabel}${summary ? ` · ${summary}` : ''}`} onPress={() => setExpanded(value => !value)} />}
+      {groups.filter(group => !collapsible || expanded || group.key === 'search').map((group, index) => (
         <View
           key={group.key}
           style={[styles.group, index === groups.length - 1 && styles.groupLast]}

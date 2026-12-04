@@ -1,6 +1,7 @@
+import { Text } from '@/components/ui/text';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/input';
 import { colors, radii, touch } from '@/constants/theme';

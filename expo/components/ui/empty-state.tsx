@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import { type ComponentProps } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';

@@ -64,7 +64,6 @@ export type ArenaAwardKind =
   | 'executioner'
   | 'runner_up'
   | 'archenemy'
-  | 'comebacker'
   | 'one_trick'
   | 'combo_winner'
   | 'junk_master';
@@ -206,7 +205,6 @@ export function buildArenaAwards(decks: DeckPerformanceStats[]): ArenaAward[] {
   addRanked('executioner', topBy(decks, (deck) => deck.eliminations), (deck) => deck.eliminations);
   addRanked('runner_up', topBy(decks, (deck) => deck.secondPlaces), (deck) => deck.secondPlaces);
   addRanked('archenemy', topBy(decks, (deck) => deck.firstEliminations), (deck) => deck.firstEliminations);
-  addRanked('comebacker', topBy(decks, (deck) => deck.comebackWins), (deck) => deck.comebackWins);
   addRanked('one_trick', topByAll(decks, (deck) => deck.gamesPlayed), (deck) => deck.gamesPlayed);
   addRanked('combo_winner', topByAll(decks, (deck) => deck.comboWins), (deck) => deck.comboWins);
   addRanked('junk_master', topByAll(decks, (deck) => deck.alternateWins), (deck) => deck.alternateWins);

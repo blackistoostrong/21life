@@ -1,9 +1,11 @@
+import { Text } from '@/components/ui/text';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CompactDeckCard } from '@/components/deck/compact-deck-card';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
+import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors } from '@/constants/theme';
 import type { CommanderStats } from '@/lib/arena-deck-stats';
 import {
@@ -11,14 +13,13 @@ import {
   filterDeckRankings,
   isProvisionalDeckRanking,
 } from '@/lib/deck-ranking-visibility';
-import { formatMatchRecord } from '@/lib/win-rate';
+import { formatMatchRecord, formatWinRate } from '@/lib/win-rate';
 
 type TableDecksTabProps = {
   commanderStats: CommanderStats[];
   labels: {
     noDeckStatsTitle: string;
     noDeckStatsBody: string;
-    bestDeck: string;
     uniqueDecks: string;
     winRate: string;
     trackedDecks: string;
@@ -28,6 +29,8 @@ type TableDecksTabProps = {
     showProvisionalDecks: string;
     hideProvisionalDecks: string;
     provisionalDeckSample: string;
+    statisticsMethodHint: string;
+    statisticsSampleHint: string;
     noRankedDecks: string;
   };
 };
@@ -52,12 +55,11 @@ export function TableDecksTab({ commanderStats, labels }: TableDecksTabProps) {
   return (
     <View style={styles.section}>
       <View style={styles.summaryRow}>
-        <StatCard compact label={labels.bestDeck} value={visibleDecks[0]?.commander || '—'} />
         <StatCard compact label={labels.uniqueDecks} value={commanderStats.length} />
       </View>
 
       <View style={styles.rankingHeader}>
-        <Text style={styles.sectionTitle}>{labels.deckRankings}</Text>
+        <CalculationInfo title={labels.deckRankings} paragraphs={[labels.statisticsMethodHint, labels.statisticsSampleHint]} />
         {provisionalCount > 0 ? (
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>{showProvisional ? labels.hideProvisionalDecks : labels.showProvisionalDecks}</Text>
@@ -80,7 +82,7 @@ export function TableDecksTab({ commanderStats, labels }: TableDecksTabProps) {
             badge={index + 1}
             gamesPlayed={deck.gamesPlayed}
             wins={deck.wins}
-            trailing={<Text style={styles.deckWinRate}>{deck.winRate}%</Text>}
+            trailing={<Text style={styles.deckWinRate}>{formatWinRate(deck)}</Text>}
           />
         ))}
         {visibleDecks.length === 0 ? <Text style={styles.emptyFiltered}>{labels.noRankedDecks}</Text> : null}
@@ -100,6 +102,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   rankingHeader: { gap: 10 },
+  help: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   toggleLabel: { flex: 1, color: colors.muted, fontSize: 12 },
   emptyFiltered: { color: colors.muted, fontSize: 13, textAlign: 'center', paddingVertical: 18 },

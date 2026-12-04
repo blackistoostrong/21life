@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, touch } from '@/constants/theme';
 import { layout } from '@/lib/layout';
@@ -55,7 +56,7 @@ export function Button({
         <Ionicons
           name={icon}
           size={size === 'sm' ? 16 : 18}
-          color={isPrimary ? colors.white : isDestructive ? colors.destructive : colors.foreground}
+          color={isPrimary ? colors.primaryForeground : isDestructive ? colors.destructive : colors.foreground}
           style={styles.icon}
         />
       ) : null}
@@ -67,9 +68,6 @@ export function Button({
           isDestructive && styles.destructiveLabel,
         ]}
         maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
-        numberOfLines={2}
-        adjustsFontSizeToFit
-        minimumFontScale={0.86}
       >
         {label}
       </Text>
@@ -86,6 +84,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
     paddingHorizontal: 16,
+    paddingVertical: 12,
     overflow: 'hidden',
   },
   sm: {
@@ -127,7 +126,7 @@ const styles = StyleSheet.create({
   icon: {},
   label: {
     flexShrink: 1,
-    color: colors.white,
+    color: colors.primaryForeground,
     fontWeight: '700',
     fontSize: 16,
     textAlign: 'center',

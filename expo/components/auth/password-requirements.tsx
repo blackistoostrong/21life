@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { StyleSheet, View } from 'react-native';
 import { isStrongPassword } from '@/lib/auth-validation';
 import { useLanguage } from '@/contexts/language-context';
 import { colors } from '@/constants/theme';

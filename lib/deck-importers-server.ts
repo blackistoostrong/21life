@@ -1,3 +1,4 @@
+import { fetchScryfall } from '@/packages/data/scryfall-transport';
 import { resolveArchidektFaceIndex } from '@/lib/archidekt-commander-images';
 import { finalizeDeckColorIdentity } from '@/lib/deck-metadata';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/lib/moxfield-http';
 import { fetchCommanderImage } from '@/lib/scryfall';
 import { unstable_cache } from 'next/cache';
+import { extractEstimatedBracketFromHtml } from '@/lib/archidekt-bracket-html.mjs';
 
 interface ArchidektOracleFace {
   name?: string;
@@ -206,9 +208,9 @@ async function fetchArchidektPrintingImage(card: ArchidektCard, commanderName: s
   if (!setCode || !collectorNumber) return null;
 
   try {
-    const response = await fetch(
+    const response = await fetchScryfall(
       `https://api.scryfall.com/cards/${encodeURIComponent(setCode)}/${encodeURIComponent(collectorNumber)}`,
-      { signal, headers: { Accept: 'application/json', 'User-Agent': '21Life/9.0 (https://app.phyrexianarena.dpdns.org)' } },
+      signal,
     );
     if (!response.ok) return null;
 
@@ -252,36 +254,13 @@ function archidektDeckFeaturedImage(data: Record<string, unknown>) {
   return featured || null;
 }
 
-function extractBracketFromText(text: string): string | null {
-  const patterns = [
-    /Est(?:imated)?\s+Bracket:\s*[^()]*\((\d+)\)/i,
-    /\b(?:Upgraded|Core|Exhibition|Optimized)\s*\((\d+)\)/i,
-    /\bBracket:\s*[^()]*\((\d+)\)/i,
-  ];
-
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (match?.[1]) return match[1];
-  }
-
-  return null;
-}
-
-function extractEstimatedBracketFromHtml(html: string): string | null {
-  const rawMatch = extractBracketFromText(html);
-  if (rawMatch) return rawMatch;
-
-  const compactText = html
-    .replace(/<!--\s*-->/g, '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ');
-
-  return extractBracketFromText(compactText);
-}
-
 async function fetchEstimatedArchidektBracket(deckId: string, signal?: AbortSignal): Promise<string | null> {
+  const numericId = Number(deckId);
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) return null;
   try {
-    const response = await fetch(`https://archidekt.com/decks/${deckId}/`, {
+    // The HTML route is canonical without a trailing slash (the API keeps it).
+    const response = await fetch(`https://archidekt.com/decks/${numericId}`, {
+      redirect: 'error',
       signal,
       headers: {
         Accept: 'text/html,application/xhtml+xml',
@@ -540,7 +519,12 @@ async function fetchFromMoxfieldFresh(publicId: string): Promise<DeckData> {
 }
 
 async function fetchFromArchidektFresh(deckId: string, signal?: AbortSignal): Promise<DeckData> {
-  const response = await fetch(`https://archidekt.com/api/decks/${encodeURIComponent(deckId)}/`, {
+  const numericId = Number(deckId);
+  if (!/^\d{1,15}$/.test(deckId) || !Number.isSafeInteger(numericId) || numericId <= 0) {
+    throw new Error('Invalid Archidekt deck ID');
+  }
+  const response = await fetch(`https://archidekt.com/api/decks/${numericId}/`, {
+    redirect: 'error',
     signal,
     cache: 'no-store',
     headers: buildArchidektHeaders(),

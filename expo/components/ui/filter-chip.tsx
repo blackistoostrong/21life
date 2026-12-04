@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radii, touchSlop, typography } from '@/constants/theme';
 
 // caption line height (16) plus the chip's own vertical padding (8 + 8).

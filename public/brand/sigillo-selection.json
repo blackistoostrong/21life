@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-01",
+  "approvedBy": "PM",
+  "layout": "A",
+  "emblem": "sigillo-refined.png",
+  "wordmark": {
+    "text": "21Life",
+    "family": "Marcellus",
+    "weight": 400,
+    "tracking": "0em",
+    "fontSynthesis": "none"
+  },
+  "uiFamily": "Inter",
+  "status": "Visual identity approved; UX next; production integration not performed"
+}

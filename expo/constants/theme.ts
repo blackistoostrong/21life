@@ -2,25 +2,25 @@ export const colors = {
   black: '#000000',
   white: '#ffffff',
   background: '#070908',
-  card: '#111312',
-  cardElevated: '#151816',
+  card: '#111812',
+  cardElevated: '#18251b',
   cardInset: '#0b0d0c',
   modalSurface: '#101311',
   modalOverlay: 'rgba(0, 0, 0, 0.88)',
-  border: '#29312c',
+  border: '#36493b',
   // One emerald accent family: panels, selections and actions use the same hue.
-  borderAccent: '#35b94d',
-  cardBorder: '#286b37',
-  borderSoft: '#29312c',
+  borderAccent: '#456248',
+  cardBorder: '#36493b',
+  borderSoft: '#36493b',
   foreground: '#f3f7f4',
-  muted: '#9ca69f',
-  primary: '#4bdb63',
-  primaryLight: '#78f58b',
+  muted: '#aebcaf',
+  primary: '#b5f374',
+  primaryLight: '#c9f69e',
   primaryMuted: '#a8f3b2',
   primaryDark: '#257a36',
   primaryAccent: 'rgba(69, 201, 91, 0.38)',
   primarySurface: '#0c2111',
-  primaryForeground: '#f2fff4',
+  primaryForeground: '#14220b',
   teal: '#14b8a6',
   successSurface: '#101411',
   destructive: '#ef4444',
@@ -84,16 +84,16 @@ export const radii = {
 
 export const shadows = {
   panel: {
-    shadowColor: '#4bdb63',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0,
     shadowRadius: 5,
     elevation: 2,
   },
   panelStrong: {
-    shadowColor: '#4bdb63',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.16,
+    shadowOpacity: 0,
     shadowRadius: 7,
     elevation: 3,
   },
@@ -141,8 +141,8 @@ export const cardArt = {
 } as const;
 
 export const touch = {
-  minHeight: 44,
-  minWidth: 44,
+  minHeight: 48,
+  minWidth: 48,
 } as const;
 
 /**

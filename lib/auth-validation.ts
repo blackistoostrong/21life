@@ -1,8 +1,9 @@
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
 
 export function isValidEmail(value: string) {
-  return EMAIL_PATTERN.test(value.trim().toLowerCase());
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && EMAIL_PATTERN.test(email);
 }
 
 export function isValidUsername(value: string) {

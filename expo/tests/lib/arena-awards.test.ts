@@ -38,6 +38,17 @@ function match(
 }
 
 describe('arena awards', () => {
+  it('orders fastest winners by their median duration and never restores the retired award', () => {
+    const matches = [2400, 1200, 1800, 600].flatMap((duration, index) => ['slow', 'fast'].map((deckId) => {
+      const record = match(String(index + 1), { duration_seconds: duration + (deckId === 'slow' ? 1200 : 0) });
+      record.match_participants[0].deck_id = deckId;
+      record.match_participants[0].decks!.id = deckId;
+      return record;
+    }));
+    const awards = calculateArenaAwards(matches);
+    expect(awards.filter(award => award.kind === 'fastest').map(({ deckId, value }) => [deckId, value])).toEqual([['fast', 1500], ['slow', 2700]]);
+    expect(awards.some(award => String(award.kind) === 'comebacker')).toBe(false);
+  });
   it('counts records and the new win conditions', () => {
     const matches = [
       match('1', { win_condition: 'combo' }),
@@ -49,7 +60,7 @@ describe('arena awards', () => {
     const awards = calculateArenaAwards(matches);
     const values = Object.fromEntries(awards.map((award) => [award.kind, award.value]));
 
-    expect(values.comebacker).toBe(3);
+    expect(values).not.toHaveProperty('comebacker');
     expect(values.one_trick).toBe(4);
     expect(values.combo_winner).toBe(1);
     expect(values.junk_master).toBe(1);

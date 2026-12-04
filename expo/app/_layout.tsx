@@ -15,7 +15,8 @@ import { AppAlertHost } from '@/components/ui/app-alert-host';
 import { ImageCacheWarmer } from '@/components/deck/image-cache-warmer';
 import { colors } from '@/constants/theme';
 import { Sentry, sentryEnabled } from '@/lib/sentry';
-import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
+import { getApiBaseUrl } from '@/lib/env';
+import NetInfo from '@react-native-community/netinfo';
 import { QueryProvider } from '@/components/query-provider';
 import { AppErrorBoundary } from '@/components/app-error-boundary';
 import { AppNotificationListener } from '@/components/app-notification-listener';
@@ -23,17 +24,11 @@ import { ArchidektAutoSync } from '@/components/archidekt-auto-sync';
 import { ManaLogo } from '@/components/ui/mana-logo';
 import { Cinzel_700Bold, useFonts } from '@expo-google-fonts/cinzel';
 
-import NetInfo from '@react-native-community/netinfo';
-
-// Configure before listeners: preserve native reachability and use our backend.
+// Use our backend for reachability; avoid the default Google endpoint.
 NetInfo.configure({
   reachabilityUrl: `${getApiBaseUrl()}/api/ready`,
   reachabilityTest: async (response) => response.status === 200,
 });
-
-const pushNotificationsEnabled =
-  !isFdroidBuild()
-  && process.env.EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS !== 'true';
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -81,11 +76,13 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayout() {
-  useFonts({ Cinzel_700Bold });
+  const [fontsLoaded,fontError] = useFonts({ Cinzel_700Bold, Marcellus_400Regular: require('@/assets/fonts/Marcellus-Regular.ttf'), Inter_400Regular: require('@/assets/fonts/Inter-Regular.ttf'), Inter_500Medium: require('@/assets/fonts/Inter-Medium.ttf'), Inter_600SemiBold: require('@/assets/fonts/Inter-SemiBold.ttf'), Inter_700Bold: require('@/assets/fonts/Inter-Bold.ttf') });
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
   }, []);
+
+  if (!fontsLoaded && !fontError) return <View style={styles.authLoadingSurface}><ManaLogo size="lg" centered /></View>;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -100,7 +97,7 @@ function RootLayout() {
           <AppErrorBoundary>
           <AuthGate>
             <AccessLogger />
-            {pushNotificationsEnabled ? <AppNotificationListener /> : null}
+            <AppNotificationListener />
             <ArchidektAutoSync />
             <ImageCacheWarmer />
             <AppAlertHost />

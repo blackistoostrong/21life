@@ -1,5 +1,6 @@
+import { Text } from '@/components/ui/text';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DeckImage } from '@/components/deck/deck-image';
 import { colors, radii, spacing } from '@/constants/theme';
@@ -51,7 +52,6 @@ export function CompactDeckCard({
         contentPosition="top"
       />
       <View pointerEvents="none" style={styles.scrim} />
-      <View pointerEvents="none" style={[styles.accent, { backgroundColor: borderColor }]} />
 
       <View style={styles.content}>
         {badge != null ? (
@@ -130,13 +130,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: 'rgba(2, 5, 4, 0.72)',
-  },
-  accent: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    width: 3,
   },
   content: {
     minHeight: 94,
