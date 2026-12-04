@@ -96,7 +96,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
               </Button>
             </div>
 
-            <section className="min-h-[330px] animate-in fade-in slide-in-from-right-2 [@media(max-height:520px)]:min-h-0">
+            <section className="min-w-0 min-h-[330px] animate-in fade-in slide-in-from-right-2 [@media(max-height:520px)]:min-h-0">
               <div className="mb-5 flex items-center gap-3">
                 <span className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black shadow-lg shadow-emerald-950/40">{setupStep + 1}</span>
                 <div>
@@ -225,9 +225,9 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
               ) : null}
 
               {setupStep === 3 ? (
-                <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(240px,.72fr)] xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">
+                <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_minmax(240px,.72fr)] xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">
                   <div
-                    className="mx-auto w-full self-center"
+                    className="mx-auto min-w-0 w-full self-center"
                     style={{ maxWidth: 'min(100%, calc(52vh * 25 / 17))' }}
                   >
                   <div className="relative aspect-[25/17] w-full overflow-hidden rounded-xl border border-emerald-400/20 bg-background shadow-inner">
@@ -280,7 +280,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                  <div className="min-w-0 max-w-full rounded-xl border border-white/10 bg-black/20 p-4">
                     <p className="mb-3 text-xs font-black uppercase tracking-[.18em] text-emerald-300">{copy({ it: 'Posto', en: 'Seat' })} {setupSeatIndex + 1}</p>
                     <select
                       data-testid="live-player-select"
@@ -288,7 +288,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                         aria-label={copy({ it: 'Scegli giocatore', en: 'Choose player' })}
                       value={activeSetupSeat?.participantKey ?? ''}
                       onChange={(event) => updateSeatParticipant(setupSeatIndex, (event.target.value || null) as ParticipantKey | null)}
-                      className="h-12 w-full rounded-xl border border-input bg-card px-3 font-semibold outline-none focus:border-emerald-400"
+                      className="h-12 min-w-0 w-full max-w-full rounded-xl border border-input bg-card px-3 text-base font-semibold outline-none focus:border-emerald-400"
                     >
                       <option value="">{copy({ it: 'Scegli giocatore', en: 'Choose player' })}</option>
                       {[...participants].sort((a,b) => Number(a.isGuest)-Number(b.isGuest)).map((entry) => (
@@ -296,7 +296,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                       ))}
                     </select>
                     {activeSetupParticipant ? (
-                      <div className="mt-3 space-y-3">
+                      <div className="mt-3 min-w-0 space-y-3">
                         {!activeSetupParticipant.isGuest && activeSetupParticipant.userId && <OccasionalDeckForm
                           key={`${activeSetupParticipant.key}:${activeSetupSeat?.deckId || ''}`} groupId={groupId} userId={activeSetupParticipant.userId} disabled={occasionalCreationBusy} onBusyChange={busy => setOccasionalBusy(activeSetupParticipant.key, busy)}
                           onCreated={deck => registerOccasionalDeck(setupSeatIndex, activeSetupParticipant.key, deck)} />}
@@ -307,11 +307,11 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                               value={setupDeckSearch}
                               onChange={(event) => setSetupDeckSearch(event.target.value)}
                               placeholder={copy({ it: 'Cerca mazzo o comandante', en: 'Search deck or commander' })}
-                              className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm outline-none focus:border-emerald-400"
+                              className="h-11 min-w-0 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-base outline-none focus:border-emerald-400 md:text-sm"
                             />
                           </label>
                         ) : null}
-                        <div className="flex gap-2 overflow-x-auto pb-2">
+                        <div data-testid="live-deck-list" className="flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2">
                         {activeSetupDecks.map((deck) => {
                           const selected = activeSetupSeat?.deckId === deck.id;
                           return (
