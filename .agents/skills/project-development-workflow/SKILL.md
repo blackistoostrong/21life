@@ -40,6 +40,8 @@ description: Apply the PM-led, specification-driven workflow for 21Life. Use for
 
 ## Current code map
 
+Marketing website: `website/` is the independent static application at `21life.win`, with six Italian/English routes. `dist/app.js` owns routing and content, `dist/home.js` the homepage, `dist/config.js` the verified public download target, and `build.mjs` regenerates HTML fallbacks and exact JSON-LD CSP hashes. Its pinned nginx Docker context is only `website/`; publication uses the existing Dokploy drop service, separately from the Next.js app and mobile release builds.
+
 Live table toolbar: `expo/lib/live-game-table-layout.ts` owns the shared expanded-window fit rule, re-exported by web. Native `table-toolbar.tsx` keeps Back/End pinned around the compact scrolling tools and distributes expanded controls across the center band. Both UIs expose direct tools in tablet-sized windows only when full targets/gaps fit. Android Quality retains three phone cores, then one four-player tablet core with native captures and the same match/archive/cleanup oracles.
 
 Artwork demand: native DeckImage/use-deck-image-uri request mounted artwork; profile and Playgroup catalog owners do not warm entire collections. deck-image-cache preserves selected URLs, bounds persistent background work to two, resolves only the primary fallback and leaves alternative image loading to art pickers. Native HoldPressable owns fresh-touch hold state; quick counter elimination uses the existing ConfirmModal pattern.

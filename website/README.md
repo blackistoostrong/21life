@@ -30,4 +30,4 @@ The three unmodified application captures are copied from `docs/screenshots`. Th
 
 The existing landscape was supplied with the previous deployed website and has not been regenerated. The public Cloudflare collection token remains in `analytics.js`; analytics are enabled only on the production hostname. Owner dashboards and credentials are not shipped.
 
-Publication is on hold at the PM's explicit request pending review of the local preview. The official 9.3.1 Android release and downloaded APK checksum have been verified; its direct download is enabled in the local candidate. The public website is unchanged.
+The PM authorized publication on 4 December 2026 after the local review and comparison rewrite. The official 9.3.1 Android release and downloaded APK checksum have been verified; the direct download is enabled. Deploy only the independent `website` Docker context to the existing `21life.win` Dokploy drop application. Preserve a checksum-verified backup before replacing its source, and retain the deployment receipt separately from app release artifacts.
