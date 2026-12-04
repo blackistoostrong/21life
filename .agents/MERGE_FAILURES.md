@@ -1,5 +1,9 @@
 # Registro dei merge falliti
 
+## 2026-12-04 — risposta vuota avvio website
+
+Nessun merge fallito. Pubblicazione autorizzata del solo website: upload, SHA e manifest remoto verificati, sorgente precedente conservata. application.deploy ha risposto con successo HTTP senza corpo; il parser JSON incondizionato ha interrotto il runner. Nessuna seconda POST: readback application.one conferma deploy1BYqGEoQ4LU7QSvu6_aLj DONE per candidato25e3ef5d. Smoke pubblico byte-identico PASS. Prevenzione: leggere il corpo come testo e parsare solo se presente; l'accettazione richiede comunque la nuova ricevuta di deployment. In caso di risposta incerta leggere stato remoto prima di riprovare.
+
 ## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
 - Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
 - La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.
