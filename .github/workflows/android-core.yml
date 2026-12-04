@@ -110,6 +110,12 @@ jobs:
             adb reverse tcp:3000 tcp:3000
             adb reverse tcp:54321 tcp:54321
             node scripts/run-ci-native-e2e.mjs
+            # Keep the three phone cores mandatory, then certify the same APK
+            # in an expanded window with one additional disposable fixture.
+            trap 'adb shell wm size reset; adb shell wm density reset' EXIT
+            adb shell wm size 960x1280
+            adb shell wm density 160
+            node scripts/run-ci-native-e2e.mjs --tablet
       - name: Retain native core evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
@@ -117,6 +123,7 @@ jobs:
           name: isolated-native-core
           path: |
             ${{ runner.temp }}/native-ci/
+            ${{ runner.temp }}/native-ci-tablet/
             ${{ runner.temp }}/native-api.log
             ${{ runner.temp }}/native-metro.log
           if-no-files-found: ignore

@@ -40,6 +40,8 @@ description: Apply the PM-led, specification-driven workflow for 21Life. Use for
 
 ## Current code map
 
+Live table toolbar: `expo/lib/live-game-table-layout.ts` owns the shared expanded-window fit rule, re-exported by web. Native `table-toolbar.tsx` keeps Back/End pinned around the compact scrolling tools and distributes expanded controls across the center band. Both UIs expose direct tools in tablet-sized windows only when full targets/gaps fit. Android Quality retains three phone cores, then one four-player tablet core with native captures and the same match/archive/cleanup oracles.
+
 Artwork demand: native DeckImage/use-deck-image-uri request mounted artwork; profile and Playgroup catalog owners do not warm entire collections. deck-image-cache preserves selected URLs, bounds persistent background work to two, resolves only the primary fallback and leaves alternative image loading to art pickers. Native HoldPressable owns fresh-touch hold state; quick counter elimination uses the existing ConfirmModal pattern.
 
 Native keyboard ownership: `expo/components/ui/modal.tsx` owns IME avoidance for all shared dialogs, including custom deck/match forms. `keyboard-form-scroll-view.tsx` reveals focused inputs against the measured visible scroll viewport, including fixed action footers, without a second keyboard spacer. Commander result lists are ordinary nested scroll views; root scrolling screens retain KeyboardAwareScrollView.

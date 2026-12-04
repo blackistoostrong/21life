@@ -10,6 +10,7 @@
 # del contratto del file, non e' una preferenza locale.
 *.sh text eol=lf
 /supabase/migrations/20261203140000_recommend_v9_3_0_runtime_update.sql text eol=lf
+/supabase/migrations/20261204080000_recommend_v9_3_1_runtime_update.sql text eol=lf
 
 # Preserve the canonical Dev bytes confirmed against staging's registry.
 supabase/migrations/20260930071738_archidekt_live_game_sync_requests.sql text eol=lf

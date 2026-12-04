@@ -1,5 +1,7 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.
+
 - [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
 
 - [ ] APK locale Expo57: il default Gradle MaxMetaspaceSize512m ha esaurito memoria in mergeExtDexRelease (02Dec2026). Verificare RAM libera e impostare esplicitamente heap/metaspace adeguati nel runner locale; riprendere senza clean per riutilizzare i task nativi riusciti. Non confondere daemon disappeared con un errore sorgente senza leggere il log del daemon.

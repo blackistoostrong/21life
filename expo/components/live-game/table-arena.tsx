@@ -8,7 +8,6 @@ import {
   LayoutChangeEvent,
   Pressable,
   StyleSheet,
-  ScrollView,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -19,6 +18,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { DamageConfirmSheet } from '@/components/live-game/damage-confirm-sheet';
 import { DamageDragOverlay } from '@/components/live-game/damage-drag-overlay';
 import { TableSeat, type TableSeatLabels } from '@/components/live-game/table-seat';
+import { TableToolbar } from '@/components/live-game/table-toolbar';
 import { PlayerDamageSheet } from '@/components/live-game/player-damage-sheet';
 import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';
@@ -33,6 +33,7 @@ import {
   getViewportTableOrientation,
   mapPlayersToSeats,
   usesCenterToolbar,
+  shouldExpandLiveToolbar,
   type PodBounds,
   type TableLayoutVariant,
 } from '@/lib/live-game-table-layout';
@@ -294,7 +295,7 @@ export function TableArena({
 }: TableArenaProps) {
   const { copy, language } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [arenaSize, setArenaSize] = useState({ width: 0, height: 0 });
   const [isChoosingActivePlayer, setIsChoosingActivePlayer] = useState(false);
   const [activePickerKey, setActivePickerKey] = useState<ParticipantKey | null>(null);
@@ -441,6 +442,7 @@ export function TableArena({
   const centerToolbarMainSize = isVerticalCenterToolbar
     ? centerToolbarBand?.height ?? 0
     : centerToolbarBand?.width ?? 0;
+  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, 9));
   const toolbarButtonSize = centerToolbarBand
     ? Math.max(30, Math.min(56, (centerToolbarMainSize - 94) / 7))
     : 44;
@@ -619,7 +621,7 @@ export function TableArena({
   ]);
 
   const toolbarControls = (
-    <>
+    <TableToolbar vertical={isVerticalCenterToolbar} expanded={expandedToolbar}>
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]}
         onPress={onBack}
@@ -628,13 +630,7 @@ export function TableArena({
       >
         <Ionicons name="arrow-back" size={23} color={colors.foreground} />
       </Pressable>
-      <ScrollView
-        horizontal={!isVerticalCenterToolbar}
-        style={{ flex: 1, ...(isVerticalCenterToolbar ? { marginVertical: 8 } : { marginHorizontal: 8 }) }}
-        showsHorizontalScrollIndicator showsVerticalScrollIndicator
-        contentContainerStyle={{ flexDirection: isVerticalCenterToolbar ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, gap: 8 }}
-      >
-      <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical]}>
+      <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical, expandedToolbar && {minWidth:48,width:48,height:48,paddingHorizontal:0,flexDirection:'column'}]}>
         {syncBadgeVisible ? <Pressable
           onPress={onRetrySync}
           accessibilityRole="button"
@@ -684,8 +680,12 @@ export function TableArena({
         />
       </Pressable>
 
-      <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>
-      </ScrollView>
+      {expandedToolbar ? <>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={language==='it'?'Assegna danno':'Assign damage'} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.dieOrCoin} onPress={()=>{clearRandomizerTimers();setRandomizerKind(null);setRandomizerResult(null);setRandomizerRolling(false);setRandomizerOpen(true);}}><Ionicons name="diamond-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.randomAll} onPress={()=>{setActivePickerKey(null);onPickRandom();}}><Ionicons name="people-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={labels.randomOpponents} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setActivePickerKey(null);setIsChoosingActivePlayer(true);void hapticLight();}}><Ionicons name="locate-outline" size={24} color={colors.foreground}/></Pressable>
+      </> : <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>}
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnDanger, toolbarButtonStyle]}
         onPress={onEndGame}
@@ -694,7 +694,7 @@ export function TableArena({
       >
         <Ionicons name="flag-outline" size={22} color="#fca5a5" />
       </Pressable>
-    </>
+    </TableToolbar>
   );
 
   return (
