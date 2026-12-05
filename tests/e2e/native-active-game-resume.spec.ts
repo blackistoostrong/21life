@@ -6,9 +6,13 @@ import {pathToFileURL} from 'node:url';
 declare global {interface Window {nativeResumeHarness: {
   render: (props?: {actor?: string; group?: string; dashboard?: boolean}) => void;
   focus: (value: boolean) => void; remote: (id: string | null) => void; hold: (value: boolean) => void;
-  release: (id?: number) => void; local: (state: 'active' | 'pending' | 'finalization' | null, actor?: string, group?: string) => void;
+  release: (id?: number) => void; local: (state: 'active' | 'pending' | 'finalization' | null, actor?: string, group?: string, id?: string) => void;
   reads: () => Array<{id: number; group: string; participant: string; aborted: boolean}>;
   refresh: () => void; unmount: () => void;
+  terminal: (status?: string, index?: number, id?: string) => void;
+  status: (value: string, index?: number) => void;
+  fail: (value: boolean) => void;
+  channels: () => Array<{id: string; removed: boolean}>;
 }}}
 let bundle: string;
 test.beforeAll(async () => {
@@ -18,6 +22,7 @@ test.beforeAll(async () => {
   const ports = JSON.stringify(resolve('expo/tests/fixtures/native-active-game-ports.ts').replaceAll('\\', '/'));
   const modules: Record<string, string> = {
     'expo-router': `export {useFocusEffect} from ${ports};`,
+    'expo-crypto': 'export const randomUUID=()=>crypto.randomUUID();',
     '@/lib/supabase': `export {supabase} from ${ports};`,
     '@/lib/live-game-service': `export {fetchActiveLiveGame} from ${ports};`,
     '@/lib/live-game-offline': `export {loadLiveGameOfflineSession} from ${ports};`,
@@ -122,4 +127,74 @@ test('a genuine active game is rediscovered and unmounted owners reject late res
   expect((await page.evaluate(() => window.nativeResumeHarness.reads()))[0].aborted).toBe(true);
   await page.evaluate(() => window.nativeResumeHarness.release());
   await expect(page.getByTestId('native-game')).toHaveCount(0);
+});
+test('ending or cancelling while home is open clears Resume and rejects queued reads', async ({page}) => {
+  await open(page);
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Resume game-a');
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().filter(channel => !channel.removed).length)).toBe(1);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.hold(true); h.refresh();});
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.reads().length)).toBe(1);
+  await page.evaluate(() => window.nativeResumeHarness.terminal());
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Play');
+  await page.evaluate(() => window.nativeResumeHarness.release());
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Play');
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.hold(false); h.remote('game-b'); h.refresh();});
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Resume game-b');
+  await page.evaluate(() => window.nativeResumeHarness.terminal('cancelled'));
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Play');
+});
+test('subscription acknowledgement closes a missed completion and masks its local copy', async ({page}) => {
+  await open(page, true);
+  await expect(page.getByRole('button', {name: 'Resume game', exact: true})).toBeVisible();
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('active', 'alice', 'g1', 'game-a'); h.focus(true);});
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().filter(channel => !channel.removed).length)).toBe(1);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.remote(null); h.status('SUBSCRIBED');});
+  await expect(page.getByRole('button')).toHaveCount(0);
+});
+test('a remote completion keeps pending offline finalization recoverable', async ({page}) => {
+  await open(page, true);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('finalization', 'alice', 'g1', 'game-a'); h.focus(true);});
+  await expect(page.getByRole('button', {name: 'Recover pending save', exact: true})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().filter(channel => !channel.removed).length)).toBe(1);
+  await page.evaluate(() => window.nativeResumeHarness.terminal());
+  await expect(page.getByRole('button', {name: 'Recover pending save', exact: true})).toBeVisible();
+});
+test('completion while away invalidates a previously confirmed remote game without deleting recovery', async ({page}) => {
+  await open(page, true);
+  await expect(page.getByRole('button', {name: 'Resume game', exact: true})).toBeVisible();
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('active', 'alice', 'g1', 'game-a'); h.remote(null); h.focus(true);});
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('pending', 'alice', 'g1', 'game-a'); h.focus(true);});
+  await expect(page.getByRole('button', {name: 'Recover pending save', exact: true})).toBeVisible();
+});
+test('terminal events are scoped to the current game and release channels on blur', async ({page}) => {
+  await open(page);
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Resume game-a');
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().length)).toBe(1);
+  await page.evaluate(() => window.nativeResumeHarness.terminal('ended', undefined, 'unrelated'));
+  await expect(page.getByTestId('native-game')).toHaveText('alice:g1:Resume game-a');
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.remote('game-b'); h.render({actor: 'bob', group: 'g2'});});
+  await expect(page.getByTestId('native-game')).toHaveText('bob:g2:Resume game-b');
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.terminal('ended', 0); h.status('SUBSCRIBED', 0);});
+  await expect(page.getByTestId('native-game')).toHaveText('bob:g2:Resume game-b');
+  await page.evaluate(() => window.nativeResumeHarness.focus(false));
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().filter(channel => !channel.removed).length)).toBe(0);
+});
+test('a confirmed completion stays known if navigation happens before React paints it', async ({page}) => {
+  await open(page, true);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('active', 'alice', 'g1', 'game-a'); h.focus(true);});
+  await expect(page.getByRole('button', {name: 'Resume game', exact: true})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.nativeResumeHarness.channels().filter(channel => !channel.removed).length)).toBe(1);
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.terminal(); h.focus(false); h.remote(null); h.hold(true); h.focus(true);});
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => window.nativeResumeHarness.release());
+  await expect(page.getByRole('button')).toHaveCount(0);
+});
+test('network failures preserve an offline active session and its pending save', async ({page}) => {
+  await open(page, true);
+  await expect(page.getByRole('button', {name: 'Resume game', exact: true})).toBeVisible();
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('active', 'alice', 'g1', 'game-a'); h.fail(true); h.focus(true);});
+  await expect(page.getByRole('button', {name: 'Resume game', exact: true})).toBeVisible();
+  await page.evaluate(() => {const h = window.nativeResumeHarness; h.focus(false); h.local('finalization', 'alice', 'g1', 'game-a'); h.focus(true);});
+  await expect(page.getByRole('button', {name: 'Recover pending save', exact: true})).toBeVisible();
 });

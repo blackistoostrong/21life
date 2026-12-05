@@ -123,6 +123,7 @@ Current status28Nov: structural point6 is integrated through PR276/277; four ent
   - `expo/components/`: mobile UI and feature components.
   - `expo/lib/`: mobile domain, API, authentication, and platform services.
   - `expo/plugins/`: native Expo configuration plugins.
+- Native Resume discovery: `expo/hooks/use-native-arena-active-game.ts` owns account/group focus leases, bounded latest reads and scoped terminal/reconnect notifications. The Playgroup uses its remote ID; `expo/components/dashboard/playgroup-resume.tsx` also owns the local recovery indicator. These selectors never alter tracker synchronization or persisted journals.
   - `expo/tests/`: mobile test suites.
 - Archidekt arena sync: `app/api/arena-archidekt-sync/route.ts` owns authentication/membership/opt-in; `lib/archidekt-sync-server.ts` owns fresh bounded imports; private atomic SQL helpers save target decks. Expo wizard consumes explicit results through `expo/lib/arena-archidekt-sync.ts`; legacy queue remains for older clients. See `docs/ARCHIDEKT_ARENA_SYNC.md`.
 - Push delivery 9.1.3: `expo/lib/push-device.ts` owns native registration and logout; `lib/push-delivery-worker.ts` processes transactional `push_delivery_queue` via service-only claims; `app/api/internal/push-delivery/route.ts` requires worker secret; `ops/systemd/21life-push-delivery@.*` schedules the caller. Session revocation RPCs prevent delayed registration after logout. See `docs/RELEASE_9.1.3_DEV.md`.
