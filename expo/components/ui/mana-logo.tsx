@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/text';
 import { Image } from 'expo-image';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { layout as layoutMetrics, scaleForWidth } from '@/lib/layout';
 
@@ -60,6 +60,8 @@ export function ManaLogo({
       >
         <Image
           source={logoImage}
+          // iOS updates can preserve a cached image at the same bundled file URL.
+          cachePolicy={Platform.OS === 'ios' ? 'none' : undefined}
           style={{
             width: plate,
             height: plate,

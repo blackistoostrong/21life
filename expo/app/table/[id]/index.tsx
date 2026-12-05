@@ -5,6 +5,7 @@ import {useArenaAnalytics} from '@/hooks/use-arena-analytics';
 import {useArenaSeasonContext} from '@/hooks/use-arena-season-context';
 import {ArenaAnalyticsStatus} from '@/components/table/arena-analytics-status';
 import {useArenaDayExport} from '@/hooks/use-arena-day-export';
+import {useNativeArenaActiveGame} from '@/hooks/use-native-arena-active-game';
 import {arenaHistoryScope} from '../../../../packages/domain/arena-history';
 import {ArenaHistoryStatus} from '@/components/table/arena-history-status';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -83,9 +84,8 @@ import { buildPlayerAwardsFromAggregates } from '@/lib/player-awards';
 import { apiPost } from '@/lib/api';
 import { isLeaveArenaConfirmationValid } from '@/lib/leave-arena-confirm';
 
-import { fetchActiveLiveGame, fetchLiveGameByMatchId } from '@/lib/live-game-service';
+import { fetchLiveGameByMatchId } from '@/lib/live-game-service';
 import type { LiveGameRecord } from '@/lib/live-game';
-import { toUserParticipantKey } from '@/lib/participant-keys';
 import { getSupabaseErrorMessage } from '@/lib/supabase-errors';
 import { supabase } from '@/lib/supabase';
 import type { ArenaMatch } from '@/lib/types/arena';
@@ -151,7 +151,7 @@ export default function TableScreen() {
   const [bracketFilter, setBracketFilter] = useState('all');
   const [deckStatsSort, setDeckStatsSort] = useState<DeckStatsSort>('winRate');
   const [refreshing, setRefreshing] = useState(false);
-  const [activeLiveGameId, setActiveLiveGameId] = useState<string | null>(null);
+  const {activeGameId: activeLiveGameId, refresh: refreshActiveLiveGame} = useNativeArenaActiveGame(user?.id, groupId);
   const [showRecordModal, setShowRecordModal] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [guestModalMode, setGuestModalMode] = useState<GuestModalMode | undefined>(undefined);
@@ -233,28 +233,10 @@ export default function TableScreen() {
     return () => { active = false; };
   }, [detailsMatch?.id, detailsMatch?.tracking_version]);
 
-  const refreshActiveLiveGame = useCallback(async () => {
-    if (!groupId || !user) {
-      setActiveLiveGameId(null);
-      return;
-    }
-    try {
-      const game = await fetchActiveLiveGame(
-        supabase,
-        groupId,
-        toUserParticipantKey(user.id),
-      );
-      setActiveLiveGameId(game?.id ?? null);
-    } catch {
-      setActiveLiveGameId(null);
-    }
-  }, [groupId, user]);
-
   useFocusEffect(
     useCallback(() => {
-      void refreshActiveLiveGame();
       void refreshSeasonContext();
-    }, [refreshActiveLiveGame, refreshSeasonContext]),
+    }, [refreshSeasonContext]),
   );
 
   const isMember = isArenaMember(members, user?.id);
