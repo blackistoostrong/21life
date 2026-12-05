@@ -12,6 +12,7 @@ export function PlaygroupResume({ accountId, groupId, onResume, featured = false
   const [result, setResult] = useState<{ key: string; active: boolean; pending: boolean } | null>(null);
   const key = JSON.stringify([accountId, groupId]);
   useFocusEffect(useCallback(() => {
+    setResult(null);
     let active = true;
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), 15000);
@@ -27,7 +28,7 @@ export function PlaygroupResume({ accountId, groupId, onResume, featured = false
     void fetchActiveLiveGame(supabase, groupId, toUserParticipantKey(accountId), abort.signal).then(game => {
       remoteActive = Boolean(game); publish();
     }).catch(() => undefined).finally(() => clearTimeout(timeout));
-    return () => { active = false; clearTimeout(timeout); abort.abort(); };
+    return () => { active = false; clearTimeout(timeout); abort.abort(); setResult(null); };
   }, [accountId, groupId, key]));
   if (result?.key !== key || (!result.active && !result.pending)) return null;
   return <Button variant={featured ? 'outline' : 'primary'} label={result.pending ? language === 'it' ? 'Recupera salvataggio' : 'Recover pending save' : language === 'it' ? 'Riprendi partita' : 'Resume game'} onPress={onResume} />;
