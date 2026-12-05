@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {useFocusEffect} from 'expo-router';
 import {randomUUID} from 'expo-crypto';
 import {supabase} from '@/lib/supabase';
@@ -11,7 +11,8 @@ type Owner = {key: string | null; request: AbortController | null; activeGameId:
 /** The visible playgroup owns the read, never the tracker or its recovery journal. */
 export function useNativeArenaActiveGame(accountId: string | undefined, groupId: string | undefined) {
   const key = accountId && groupId ? JSON.stringify([accountId, groupId]) : null;
-  const context = useMemo(() => ({key, lastId: null as string | null}), [key]);
+  const lastKnown = useRef<{key: string | null; id: string | null}>({key: null, id: null});
+  useLayoutEffect(() => {lastKnown.current = {key, id: null};}, [key]);
   const owner = useRef<Owner | null>(null);
   const [result, setResult] = useState<{key: string; id: string | null} | null>(null);
   const [unavailable, setUnavailable] = useState<{key: string; id: string} | null>(null);
@@ -28,16 +29,16 @@ export function useNativeArenaActiveGame(accountId: string | undefined, groupId:
       if (isCurrent()) {
         const previousId = current.activeGameId;
         current.activeGameId = game?.id ?? null;
-        context.lastId = current.activeGameId;
+        lastKnown.current = {key, id: current.activeGameId};
         if (previousId && !game) setUnavailable({key, id: previousId});
         setResult(previous => isCurrent() ? {key, id: game?.id ?? null} : previous);
       }
     } catch {
       if (isCurrent()) setResult(previous => isCurrent() ? {key, id: null} : previous);
     }
-  }, [key, accountId, groupId, context]);
+  }, [key, accountId, groupId]);
   useFocusEffect(useCallback(() => {
-    const current: Owner = {key, request: null, activeGameId: context.lastId};
+    const current: Owner = {key, request: null, activeGameId: lastKnown.current.key === key ? lastKnown.current.id : null};
     owner.current = current;
     setResult(null);
     void refresh();
@@ -49,7 +50,7 @@ export function useNativeArenaActiveGame(accountId: string | undefined, groupId:
         setResult(null);
       }
     };
-  }, [key, context, refresh]));
+  }, [key, refresh]));
   const activeGameId = result?.key === key ? result.id : null;
   useEffect(() => {
     const current = owner.current;
@@ -62,13 +63,13 @@ export function useNativeArenaActiveGame(accountId: string | undefined, groupId:
             || (payload.new.status !== 'ended' && payload.new.status !== 'cancelled')) return;
         active = false;
         current.request?.abort(); current.request = null; current.activeGameId = null;
-        context.lastId = null;
+        lastKnown.current = {key, id: null};
         // A confirmed terminal fact remains valid across blur; it never deletes the journal.
         setUnavailable({key, id: activeGameId});
         setResult(previous => owner.current === current && previous?.key === key && previous.id === activeGameId ? {key, id: null} : previous);
       })
       .subscribe(status => {if (isCurrent() && status === 'SUBSCRIBED') void refresh();});
     return () => {active = false; void supabase.removeChannel(channel);};
-  }, [key, context, activeGameId, refresh]);
+  }, [key, activeGameId, refresh]);
   return {activeGameId, unavailableGameId: unavailable?.key === key ? unavailable.id : null, refresh};
 }

@@ -1,4 +1,4 @@
-import React, {StrictMode, useState} from 'react';
+import React, {StrictMode, useLayoutEffect, useState} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {useNativeArenaActiveGame} from '../../hooks/use-native-arena-active-game';
@@ -9,7 +9,7 @@ type Props = {actor?: string; group?: string; dashboard?: boolean};
 let root: Root | null = null, refresh = async () => {};
 function TableOwner({actor = 'alice', group = 'g1'}: Props) {
   const game = useNativeArenaActiveGame(actor, group);
-  refresh = game.refresh;
+  useLayoutEffect(() => {refresh = game.refresh;}, [game.refresh]);
   const [identity] = useState(() => crypto.randomUUID());
   return <output data-testid="native-game" data-owner={identity}>{actor}:{group}:{game.activeGameId ? `Resume ${game.activeGameId}` : 'Play'}</output>;
 }
