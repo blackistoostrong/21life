@@ -37,6 +37,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
     const localSaveError = journalSnapshot.error;
     const [booting, setBooting] = useState(true);
     const syncingRef = useRef(false);
+    const activeSyncRef = useRef<Promise<void> | null>(null);
     const syncTimerRef = useRef<number | null>(null);
     const [online, setOnline] = useState(true);
     const [syncing, setSyncing] = useState(false);
@@ -52,12 +53,28 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             window.clearTimeout(syncTimerRef.current);
             syncTimerRef.current = null;
         }
-        if (!isLiveCurrent() || syncingRef.current || !journal.getSnapshot().record || !journal.getSnapshot().serverRecord || !navigator.onLine)
+        if (syncingRef.current) {
+            const activeSync = activeSyncRef.current;
+            if (!activeSync)
+                return false;
+            const terminalActionWasPending = Boolean(journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel);
+            await activeSync;
+            const afterActiveSync = journal.getSnapshot();
+            if (terminalActionWasPending && !afterActiveSync.record
+                && !afterActiveSync.pendingFinalization && !afterActiveSync.pendingCancel)
+                return true;
+            // A terminal action can be queued while the previous flush is still
+            // acknowledging ordinary mutations. Run another pass for it.
+        }
+        if (!isLiveCurrent() || !journal.getSnapshot().record || !journal.getSnapshot().serverRecord || !navigator.onLine)
             return false;
         const job = beginLiveJob('sync');
         if (!job)
             return false;
         syncingRef.current = true;
+        let finishActiveSync!: () => void;
+        const activeSync = new Promise<void>(resolve => { finishActiveSync = resolve; });
+        activeSyncRef.current = activeSync;
         setSyncing(true);
         setSyncError(null);
         let failed = false;
@@ -128,8 +145,11 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             return false;
         }
         finally {
+            syncingRef.current = false;
+            if (activeSyncRef.current === activeSync)
+                activeSyncRef.current = null;
+            finishActiveSync();
             if (job.active()) {
-                syncingRef.current = false;
                 setSyncing(false);
                 if (!failed)
                     setAuthenticationRequired(false);

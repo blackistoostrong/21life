@@ -60,6 +60,11 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   await page.evaluate(() => localStorage.setItem('live-onboarding-v1', 'done'));
   await page.getByTestId('live-start').click();
   await expect(page.getByTestId('live-end')).toBeVisible({ timeout: 20_000 });
+  for (const seat of await page.locator('[data-player-key]').all()) {
+    const artRotation = await seat.getByTestId('live-commander-art').evaluate(element => getComputedStyle(element).transform);
+    const canvasRotation = await seat.getByTestId('live-player-canvas').evaluate(element => getComputedStyle(element).transform);
+    expect(artRotation).toBe(canvasRotation);
+  }
   // Sync feedback belongs in the central toolbar, outside the players' cards.
   const syncIndicator = page.getByTestId('live-center-toolbar').getByTestId('live-sync-indicator');
   await expect(syncIndicator).toBeVisible();
@@ -200,7 +205,18 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await expect(page.getByTestId('live-journal-warning')).toHaveCount(0);
     await expect.poll(async () => (await journal())?.serverRecord.state.players[0].life).toBe(before - 5);
   }
+  let releaseMutationResponse!: () => void;
+  let notifyMutationStarted!: () => void;
+  const mutationResponseRelease = new Promise<void>(resolve => { releaseMutationResponse = resolve; });
+  const mutationRequestStarted = new Promise<void>(resolve => { notifyMutationStarted = resolve; });
+  await page.route('**/rest/v1/rpc/apply_live_game_mutation*', async route => {
+    const response = await route.fetch();
+    notifyMutationStarted();
+    await mutationResponseRelease;
+    await route.fulfill({ response });
+  });
   await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
+  await mutationRequestStarted;
   await page.getByTestId('live-end').focus();
   await page.keyboard.press('Enter');
   const endDialog = page.getByRole('dialog');
@@ -221,6 +237,8 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     });
   }
   await page.getByTestId('live-save').click();
+  releaseMutationResponse();
+  await page.unroute('**/rest/v1/rpc/apply_live_game_mutation*');
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);
     await expect.poll(async () => (await journal())?.pendingFinalization != null).toBe(true);
