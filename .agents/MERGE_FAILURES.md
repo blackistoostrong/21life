@@ -1,5 +1,12 @@
 # Registro dei merge falliti
 
+## 2026-12-09 — PR #300, regression E2E Web sync concorrente
+
+- Run `48296588717`, PR head `811637cd5d21b3ad71894debcd0c33547af19ee1`; CI completa. Web `Run state-changing Live Game E2E` fallito dopo 8m46s in `tests/e2e/live-game-complete-flow.spec.ts:215`; CodeQL, Expo e `android-core / core` passati. Nessun merge, build finale o deploy avviato.
+- Causa osservata: Playwright segnala `route.continue: Route is already handled!` nel test che ritarda la risposta RPC della mutazione durante il click di finalizzazione; retry 1 e 2 identici. Non è un errore applicativo attestato dal run.
+- Recupero: sostituire l’intercettazione/continuazione della route con un wrapper `fetch` limitato al test, lasciando concludere la mutazione server e trattenendo solo l’ACK client finché la finalizzazione non è in attesa; lint e typecheck locali passano. La CI va rilanciata prima del merge.
+- Prevenzione: testare concorrenza ritardando la consegna della risposta client senza completare una route Playwright già risolta; verificare che la scrittura remota avvenga prima dello sblocco dell’ACK.
+
 ## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
 - Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
 - La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.

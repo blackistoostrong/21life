@@ -228,7 +228,9 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
                 toast({ title: copy({ it: `Partita salvata · ${duration}`, en: `Game saved · ${duration}` }) });
             }
             else {
-                toast({ title: copy({ it: 'Salvataggio in attesa di connessione', en: 'Waiting for connection to save' }), variant: 'destructive' });
+                toast({ title: navigator.onLine
+                    ? copy({ it: 'Salvataggio non completato · Riprova sync', en: 'Save not completed · Retry sync' })
+                    : copy({ it: 'Salvataggio in attesa di connessione', en: 'Waiting for connection to save' }), variant: 'destructive' });
             }
         }
         finally {
