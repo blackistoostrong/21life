@@ -210,35 +210,38 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   const mutationResponseRelease = new Promise<void>(resolve => { releaseMutationResponse = resolve; });
   const mutationRequestStarted = new Promise<void>(resolve => { notifyMutationStarted = resolve; });
   await page.route('**/rest/v1/rpc/apply_live_game_mutation*', async route => {
-    const response = await route.fetch();
     notifyMutationStarted();
     await mutationResponseRelease;
-    await route.fulfill({ response });
+    await route.continue();
   });
-  await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
-  await mutationRequestStarted;
-  await page.getByTestId('live-end').focus();
-  await page.keyboard.press('Enter');
-  const endDialog = page.getByRole('dialog');
-  await expect(endDialog).toBeVisible();
-  await endDialog.getByRole('button', { name: /^Close$|^Chiudi$/ }).click();
-  await expect(page.getByTestId('live-end')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await page.getByTestId('live-winner').first().click();
-  await page.getByTestId('live-win-last_standing').click();
   let lostFinalizationResponse = false;
-  if (process.env.E2E_GROUP_ID) {
-    await page.route('**/rest/v1/rpc/finalize_live_game*', async (route) => {
-      if (lostFinalizationResponse) return route.continue();
-      const response = await route.fetch();
-      expect(response.ok()).toBe(true);
-      lostFinalizationResponse = true;
-      await route.abort();
-    });
+  try {
+    await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
+    await mutationRequestStarted;
+    await page.getByTestId('live-end').focus();
+    await page.keyboard.press('Enter');
+    const endDialog = page.getByRole('dialog');
+    await expect(endDialog).toBeVisible();
+    await endDialog.getByRole('button', { name: /^Close$|^Chiudi$/ }).click();
+    await expect(page.getByTestId('live-end')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.getByTestId('live-winner').first().click();
+    await page.getByTestId('live-win-last_standing').click();
+    if (process.env.E2E_GROUP_ID) {
+      await page.route('**/rest/v1/rpc/finalize_live_game*', async (route) => {
+        if (lostFinalizationResponse) return route.continue();
+        const response = await route.fetch();
+        expect(response.ok()).toBe(true);
+        lostFinalizationResponse = true;
+        await route.abort();
+      });
+    }
+    await page.getByTestId('live-save').click();
   }
-  await page.getByTestId('live-save').click();
-  releaseMutationResponse();
-  await page.unroute('**/rest/v1/rpc/apply_live_game_mutation*');
+  finally {
+    releaseMutationResponse();
+    await page.unroute('**/rest/v1/rpc/apply_live_game_mutation*');
+  }
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);
     await expect.poll(async () => (await journal())?.pendingFinalization != null).toBe(true);
