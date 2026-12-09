@@ -28,7 +28,7 @@ type Ports = {
         duration: string;
     };
     presentation: {
-        enterTrackerLandscape: () => void;
+        enterTrackerPortrait: () => void;
         restoreDefaultTrackerDisplay: () => void;
         runRoulette: (pool: ParticipantKey[], winner?: ParticipantKey) => void;
         onRoundCreated: () => void;
@@ -49,7 +49,7 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
     const { participants, occasionalCreationBusy, playerCount, layoutVariant, startingLife, seats, persistSetup } = setup;
     const { journal, record, flush, beginRoundCommand } = session;
     const { isDraw, winnerKey, winCondition, duration } = selection;
-    const { enterTrackerLandscape, restoreDefaultTrackerDisplay, runRoulette, onRoundCreated, onSetupRequired } = presentation;
+    const { enterTrackerPortrait, restoreDefaultTrackerDisplay, runRoulette, onRoundCreated, onSetupRequired } = presentation;
     const persist = journal.persist;
     const [starting, setStarting] = useState(false);
     const [ending, setEnding] = useState(false);
@@ -86,7 +86,7 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
         const job = beginRoundCommand();
         if (!job)
             return;
-        enterTrackerLandscape();
+        enterTrackerPortrait();
         setStarting(true);
         const controller = new AbortController();
         const request = {opening,controller};

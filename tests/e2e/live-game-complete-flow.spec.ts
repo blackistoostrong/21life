@@ -85,7 +85,7 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await page.getByRole('button',{name:'Tools',exact:true}).click();
   }else{
     await expect(page.getByRole('button',{name:'Tools',exact:true})).toHaveCount(0);
-    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Landscape view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Portrait view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
     const boxes=await page.getByTestId('live-center-toolbar').locator(':scope > div > *').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return{x:box.x,y:box.y,width:box.width,height:box.height};}));
     expect(boxes).toHaveLength(10);
     const vertical=toolbarBox!.height>toolbarBox!.width;
