@@ -12,15 +12,15 @@ type DisplayOwner = { wantsDisplay: boolean };
 const displayOwners = new WeakMap<Document, DisplayOwner>();
 
 type LockableScreenOrientation = ScreenOrientation & {
-  lock?: (orientation: 'landscape-primary') => Promise<void>;
+  lock?: (orientation: 'portrait-primary') => Promise<void>;
   unlock?: () => void;
 };
 
-async function lockTrackerLandscapeOrientation(owner: DisplayOwner) {
+async function lockTrackerPortraitOrientation(owner: DisplayOwner) {
   const orientation = screen.orientation as LockableScreenOrientation | undefined;
   if (!orientation?.lock) return;
   try {
-    await orientation.lock('landscape-primary');
+    await orientation.lock('portrait-primary');
     if ((displayOwners.get(document) !== owner || !owner.wantsDisplay)
       && !displayOwners.get(document)?.wantsDisplay) unlockTrackerOrientation();
   } catch {
@@ -77,18 +77,18 @@ export function useWebTrackerDisplay(
     observer.observe(element);
   }, []);
 
-  const enterTrackerLandscape = useCallback(() => {
+  const enterTrackerPortrait = useCallback(() => {
     const owner = ownerRef.current;
     if (!owner || displayOwners.get(document) !== owner) return;
     owner.wantsDisplay = true;
     const standalone = window.matchMedia('(display-mode: standalone)').matches
       || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
     if (standalone) {
-      void lockTrackerLandscapeOrientation(owner);
+      void lockTrackerPortraitOrientation(owner);
       return;
     }
     if (document.fullscreenElement) {
-      void lockTrackerLandscapeOrientation(owner);
+      void lockTrackerPortraitOrientation(owner);
       return;
     }
     if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
@@ -98,7 +98,7 @@ export function useWebTrackerDisplay(
       const current = () => displayOwners.get(document) === owner && fullscreenRequest.current === attempt;
       void document.documentElement.requestFullscreen({ navigationUI: 'hide' })
         .then(() => {
-          if (current()) return lockTrackerLandscapeOrientation(owner);
+          if (current()) return lockTrackerPortraitOrientation(owner);
           if (!displayOwners.get(document)?.wantsDisplay
             && document.fullscreenElement === document.documentElement) restoreBrowserDisplay();
         })
@@ -116,7 +116,7 @@ export function useWebTrackerDisplay(
         });
       return;
     }
-    void lockTrackerLandscapeOrientation(owner);
+    void lockTrackerPortraitOrientation(owner);
     toast({
       title: copy({
         it: 'Per il vero schermo intero su iPad, aggiungi MTG: Commander alla schermata Home.',
@@ -134,7 +134,7 @@ export function useWebTrackerDisplay(
       setFullscreen(isFullscreen);
       if (getRecord() && displayOwners.get(document) === owner) {
         owner.wantsDisplay = true;
-        void lockTrackerLandscapeOrientation(owner);
+        void lockTrackerPortraitOrientation(owner);
       }
     };
     updateFullscreen();
@@ -157,12 +157,12 @@ export function useWebTrackerDisplay(
       const owner = ownerRef.current;
       if (owner && displayOwners.get(document) === owner) {
         owner.wantsDisplay = true;
-        void lockTrackerLandscapeOrientation(owner);
+        void lockTrackerPortraitOrientation(owner);
       }
       return;
     }
     restoreDefaultTrackerDisplay();
   }, [activeOrientationRecordId, restoreDefaultTrackerDisplay]);
 
-  return { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTrackerDisplay };
+  return { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTrackerDisplay };
 }

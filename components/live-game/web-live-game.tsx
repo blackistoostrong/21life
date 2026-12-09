@@ -185,7 +185,7 @@ useScreenWakeLock(Boolean(record));
 const syncPresentationStatus = getLiveGameSyncState({ pendingOperations: pendingSyncCount, online, syncing,
     localPersistenceAvailable: localSaveError === null, authenticationRequired, hasError: syncError !== null });
 const getDisplayRecord=useCallback(()=>journal.getSnapshot().record,[journal]);
-const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTrackerDisplay } =
+const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTrackerDisplay } =
     useWebTrackerDisplay(record,getDisplayRecord,copy,toast);
 
   const activeRecordId = record?.id;
@@ -359,7 +359,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
   const onRoundCreated=useCallback(()=>setCompletedRecord(null),[]);
   const {starting,ending,startGame,finishGame,cancelGame}=useWebLiveRoundCommands(groupId,userId,{
     setup,completedRecord,session,selection:{isDraw,winnerKey,winCondition,duration},
-    presentation:{enterTrackerLandscape,restoreDefaultTrackerDisplay,runRoulette,onRoundCreated,onSetupRequired:(next)=>{restoreSetup(next);setCompletedRecord(null);}},enqueue,
+    presentation:{enterTrackerPortrait,restoreDefaultTrackerDisplay,runRoulette,onRoundCreated,onSetupRequired:(next)=>{restoreSetup(next);setCompletedRecord(null);}},enqueue,
   });
 
   if (booting) {
@@ -504,7 +504,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Giocatore casuale',en:'Random player'})} title={copy({it:'Giocatore casuale',en:'Random player'})} onClick={()=>runRoulette(activePlayers.map(player=>player.participantKey))}><Dices/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Dado o moneta',en:'Dice or coin'})} title={copy({it:'Dado o moneta',en:'Dice or coin'})} onClick={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}><Box/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Avversario casuale',en:'Random opponent'})} title={copy({it:'Avversario casuale',en:'Random opponent'})} aria-pressed={randomOpponentMode} onClick={()=>setRandomOpponentMode(value=>!value)}><UserRound/></Button>
-            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Vista orizzontale',en:'Landscape view'})} title={copy({it:'Vista orizzontale',en:'Landscape view'})} aria-pressed={fullscreen} onClick={()=>enterTrackerLandscape()}><Maximize2/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Vista verticale',en:'Portrait view'})} title={copy({it:'Vista verticale',en:'Portrait view'})} aria-pressed={fullscreen} onClick={()=>enterTrackerPortrait()}><Maximize2/></Button>
           </> : <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti',en:'Tools'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>}
           <Button data-testid="live-end" variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={openEnd} title="End game"><Flag /></Button>
 
@@ -529,7 +529,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
         <Button variant="outline" onClick={() => {setToolsOpen(false);runRoulette(activePlayers.map(player=>player.participantKey));}}><Dices className="mr-2 h-5 w-5" />{copy({it:'Giocatore casuale',en:'Random player'})}</Button>
         <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>
         <Button variant="outline" aria-pressed={randomOpponentMode} onClick={() => {setToolsOpen(false);setRandomOpponentMode(value=>!value);}}><UserRound className="mr-2 h-5 w-5" />{copy({it:'Avversario casuale',en:'Random opponent'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerLandscape();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista orizzontale',en:'Landscape view'})}{fullscreen ? ' ✓' : ''}</Button>
+        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerPortrait();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista verticale',en:'Portrait view'})}{fullscreen ? ' ✓' : ''}</Button>
       </div></ModalCard></ModalOverlay>}
       {damageDraft && (() => {
         const source = record.state.players.find((player) => player.participantKey === damageDraft.sourceKey);
