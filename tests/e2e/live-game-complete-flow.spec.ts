@@ -205,19 +205,39 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await expect(page.getByTestId('live-journal-warning')).toHaveCount(0);
     await expect.poll(async () => (await journal())?.serverRecord.state.players[0].life).toBe(before - 5);
   }
-  let releaseMutationResponse!: () => void;
-  let notifyMutationStarted!: () => void;
-  const mutationResponseRelease = new Promise<void>(resolve => { releaseMutationResponse = resolve; });
-  const mutationRequestStarted = new Promise<void>(resolve => { notifyMutationStarted = resolve; });
-  await page.route('**/rest/v1/rpc/apply_live_game_mutation*', async route => {
-    notifyMutationStarted();
-    await mutationResponseRelease;
-    await route.continue();
+  await page.evaluate(() => {
+    const scope = window as unknown as {
+      __qaMutationStarted?: Promise<void>;
+      __qaMutationResponseStatus?: number;
+      __qaReleaseMutationResponse?: () => void;
+      __qaRestoreFetch?: () => void;
+    };
+    let release!: () => void;
+    let notify!: () => void;
+    const releaseResponse = new Promise<void>(resolve => { release = resolve; });
+    scope.__qaMutationStarted = new Promise<void>(resolve => { notify = resolve; });
+    scope.__qaReleaseMutationResponse = release;
+    const originalFetch = window.fetch.bind(window);
+    scope.__qaRestoreFetch = () => { window.fetch = originalFetch; };
+    window.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      const response = await originalFetch(input, init);
+      if (url.includes('/rest/v1/rpc/apply_live_game_mutation')
+        && sessionStorage.getItem('qa-delay-mutation-ack') === '1') {
+        sessionStorage.setItem('qa-delay-mutation-ack', '0');
+        scope.__qaMutationResponseStatus = response.status;
+        notify();
+        if (response.ok) await releaseResponse;
+      }
+      return response;
+    };
+    sessionStorage.setItem('qa-delay-mutation-ack', '1');
   });
   let lostFinalizationResponse = false;
   try {
     await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
-    await mutationRequestStarted;
+    await page.evaluate(() => (window as unknown as { __qaMutationStarted: Promise<void> }).__qaMutationStarted);
+    expect(await page.evaluate(() => (window as unknown as { __qaMutationResponseStatus?: number }).__qaMutationResponseStatus)).toBe(200);
     await page.getByTestId('live-end').focus();
     await page.keyboard.press('Enter');
     const endDialog = page.getByRole('dialog');
@@ -237,10 +257,14 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
       });
     }
     await page.getByTestId('live-save').click();
+    await expect.poll(async () => (await journal())?.pendingFinalization).not.toBeNull();
   }
   finally {
-    releaseMutationResponse();
-    await page.unroute('**/rest/v1/rpc/apply_live_game_mutation*');
+    await page.evaluate(() => {
+      const scope = window as unknown as { __qaReleaseMutationResponse?: () => void; __qaRestoreFetch?: () => void };
+      scope.__qaReleaseMutationResponse?.();
+      scope.__qaRestoreFetch?.();
+    });
   }
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);

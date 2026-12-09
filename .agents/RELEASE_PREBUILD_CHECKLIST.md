@@ -87,6 +87,7 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Back-merge main/Dev: controllare checklist concorrenti; zero marker di conflitto e zero file unmerged prima di build/deploy.
 - [ ] Unit test importazione: fixture offline per API esterne; HTTP403 esterni non giustificano bypass dei controlli merge.
 - [ ] Shared web Button style changes: run desktop/mobile life-feedback E2E with normal/system/app reduced motion before promotion.
+- [ ] Delayed Web live-game RPC tests: delay response delivery outside Playwright route resolution, and verify server mutation ACK is held while terminal finalization waits.
 
 ## Prossima release — mandato PM 2026-11-16
 
