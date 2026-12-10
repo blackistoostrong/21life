@@ -1,7 +1,8 @@
-"""Manual staging-only recovery drill. Invoked over SSH by the Node runner.
+"""Isolated recovery verification. The Node runner provisions only staging.
 
-Credentials/config stay on the staging VM. No cron, production target, public
-listener, email delivery or push service is created. Failed evidence stays 0700.
+An explicit existing production package may instead be restored without touching
+its source. All probe writes then occur only inside the isolated clone.
+No public listener, email delivery or push service is created. Failed evidence stays 0700.
 """
 import copy
 import hashlib
@@ -20,7 +21,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 
-def run_drill(fixture):
+def run_drill(fixture, *, existing_package=None):
     suffix = fixture['suffix']
     assert re.fullmatch(r'[a-f0-9]{12}', suffix)
     project = 'imp12-drill-' + suffix
@@ -28,7 +29,7 @@ def run_drill(fixture):
     assert not root.exists()
     root.mkdir(mode=0o700)
     os.umask(0o077)
-    report = {'target': 'staging', 'project': project, 'passed': False}
+    report = {'target': 'production-backup' if existing_package else 'staging', 'project': project, 'passed': False}
     started = time.monotonic()
     source = Path('/opt/supabase-staging/supabase/docker')
     compose_file = root / 'compose.json'
@@ -75,69 +76,96 @@ WHERE table_schema IN ('public', 'auth', 'storage', 'app_private') AND table_typ
             raise RuntimeError('Need 2 GiB free on staging before isolation.')
         existing = command(['docker', 'ps', '-aq', '--filter', 'label=com.docker.compose.project=' + project])
         assert not existing.strip(), 'Refusing existing drill project.'
-        config = json.loads(command(['docker', 'compose', '-p', 'supabase-dev', '-f',
-                                     str(source / 'docker-compose.yml'), 'config', '--format', 'json'], cwd=source))
-        assert config['services']['db']['container_name'] == 'supabase-dev-db'
-        source_db = 'supabase-dev-db'
-        source_storage = 'supabase-dev-storage'
-        assert config['services']['storage']['environment']['STORAGE_BACKEND'] == 'file', 'Drill only supports local-file Storage.'
-        storage_uid = int(command(['docker', 'exec', source_storage, 'id', '-u']).strip())
-        storage_gid = int(command(['docker', 'exec', source_storage, 'id', '-g']).strip())
-        env_lines = Path('/etc/phyrexian-backup-offsite.env').read_text().splitlines()
-        offsite = dict(line.split('=', 1) for line in env_lines if '=' in line and not line.startswith('#'))
-        remote_base = offsite['OFFSITE_RCLONE_DESTINATION'].strip().strip('"\'').rstrip('/')
-        remote_name = remote_base.split(':', 1)[0]
-        remotes = json.loads(command(['rclone', 'config', 'dump']))
-        assert remotes[remote_name]['type'] == 'crypt', 'Drill requires an encrypted remote.'
-        destination = remote_base + '/' + project
-
-        # Execute the same shell entrypoint and producer used by automatic jobs.
-        # No configuration/secret is read from source services during restore.
-        producer = root / 'supabase-backup-package.py'
-        producer.write_text(fixture['producer_source'])
-        producer_api = runpy.run_path(str(producer))
-        readonly_query = producer_api['read_source_sql']
-        before_guard = readonly_query(source_db, "SELECT nspacl::text FROM pg_namespace WHERE nspname='app_private';")
-        try:
-            readonly_query(source_db, "DO $$ BEGIN EXECUTE 'GRANT USAGE ON SCHEMA app_private TO postgres'; END $$;")
-        except RuntimeError:
-            pass
+        if existing_package:
+            package = Path(existing_package).resolve(strict=True)
+            assert package.parent == Path('/var/backups/phyrexianarena')
+            assert re.fullmatch(r'supabase-production-[0-9]{8}T[0-9]{6}Z', package.name)
+            manifest = json.loads((package / 'manifest.json').read_text())
+            assert manifest['schemaVersion'] == 2
+            inventory = json.loads((package / 'recovery-inventory.json').read_text())
+            expected_counts = inventory['snapshotCounts']
+            captured = manifest['completedAt']
+            checksums = {line.split('  ', 1)[1]: line.split('  ', 1)[0]
+                         for line in (package / 'SHA256SUMS').read_text().splitlines()}
+            assert set(checksums) == set(manifest['requiredFiles']) | {'manifest.json'}
+            assert all(re.fullmatch(r'[a-zA-Z0-9._-]+', name) for name in checksums)
+            env_lines = Path('/etc/phyrexian-backup-offsite.env').read_text().splitlines()
+            offsite = dict(line.split('=', 1) for line in env_lines if '=' in line and not line.startswith('#'))
+            remote_base = offsite['OFFSITE_RCLONE_DESTINATION'].strip().strip('"\'').rstrip('/')
+            remotes = json.loads(command(['rclone', 'config', 'dump']))
+            assert remotes[remote_base.split(':', 1)[0]]['type'] == 'crypt'
+            downloaded = root / 'downloaded-package'
+            downloaded.mkdir(mode=0o700)
+            restore_started = time.monotonic()
+            command(['rclone', 'copy', remote_base + '/' + package.name, str(downloaded),
+                     '--checksum', '--transfers', '1', '--checkers', '2', '--timeout', '1m'])
+            assert (downloaded / 'SHA256SUMS').read_bytes() == (package / 'SHA256SUMS').read_bytes()
+            assert all(hashlib.sha256((downloaded / name).read_bytes()).hexdigest() == digest
+                       for name, digest in checksums.items()), 'Downloaded checksum mismatch'
         else:
-            raise AssertionError('Backup source read-only guard did not reject mutation')
-        assert readonly_query(source_db, "SELECT nspacl::text FROM pg_namespace WHERE nspname='app_private';") == before_guard
-        backup_script = root / 'supabase-backup.sh'
-        backup_script.write_text(fixture['backup_source'])
-        automatic_dir = root / 'automatic-backups'
-        command(['env', 'BACKUP_ENVIRONMENT=dev', 'BACKUP_DISABLE_ALERTS=1',
-                 'HEALTH_ENV=/dev/null', 'OFFSITE_ENV=/dev/null', 'OFFSITE_RCLONE_DESTINATION=',
-                 'BACKUP_DIR=' + str(automatic_dir), 'DB_CONTAINER=' + source_db,
-                 'STORAGE_CONTAINER=' + source_storage,
-                 'RECOVERY_COMPOSE_FILE=' + str(source / 'docker-compose.yml'),
-                 'RECOVERY_COMPOSE_PROJECT=supabase-dev',
-                 'RECOVERY_PACKAGE_GENERATOR=' + str(producer), 'bash', str(backup_script)], timeout=300)
-        packages = list(automatic_dir.glob('supabase-dev-*'))
-        assert len(packages) == 1, 'Automatic package not uniquely identified'
-        package = packages[0]
-        manifest = json.loads((package / 'manifest.json').read_text())
-        assert manifest['schemaVersion'] == 2
-        inventory = json.loads((package / 'recovery-inventory.json').read_text())
-        expected_counts = inventory['snapshotCounts']
-        captured = manifest['completedAt']
-        checksums = {line.split('  ', 1)[1]: line.split('  ', 1)[0]
-                     for line in (package / 'SHA256SUMS').read_text().splitlines()}
-        assert set(checksums) == set(manifest['requiredFiles']) | {'manifest.json'}
-        uploaded = True  # A partially failed upload also needs scoped cleanup.
-        command(['rclone', 'copy', str(package), destination, '--checksum', '--transfers', '1',
-                 '--checkers', '2', '--contimeout', '15s', '--timeout', '1m', '--retries', '2'])
-        command(['rclone', 'check', str(package), destination, '--download', '--one-way', '--checkers', '2'])
-        downloaded = root / 'downloaded-package'
-        downloaded.mkdir(mode=0o700)
-        restore_started = time.monotonic()
-        command(['rclone', 'copy', destination, str(downloaded), '--checksum', '--transfers', '1',
-                 '--checkers', '2', '--contimeout', '15s', '--timeout', '1m', '--retries', '2'])
-        assert (downloaded / 'SHA256SUMS').read_bytes() == (package / 'SHA256SUMS').read_bytes()
-        assert all(hashlib.sha256((downloaded / name).read_bytes()).hexdigest() == digest
-                   for name, digest in checksums.items()), 'Downloaded backup checksum mismatch.'
+            config = json.loads(command(['docker', 'compose', '-p', 'supabase-dev', '-f',
+                                         str(source / 'docker-compose.yml'), 'config', '--format', 'json'], cwd=source))
+            assert config['services']['db']['container_name'] == 'supabase-dev-db'
+            source_db = 'supabase-dev-db'
+            source_storage = 'supabase-dev-storage'
+            assert config['services']['storage']['environment']['STORAGE_BACKEND'] == 'file', 'Drill only supports local-file Storage.'
+            storage_uid = int(command(['docker', 'exec', source_storage, 'id', '-u']).strip())
+            storage_gid = int(command(['docker', 'exec', source_storage, 'id', '-g']).strip())
+            env_lines = Path('/etc/phyrexian-backup-offsite.env').read_text().splitlines()
+            offsite = dict(line.split('=', 1) for line in env_lines if '=' in line and not line.startswith('#'))
+            remote_base = offsite['OFFSITE_RCLONE_DESTINATION'].strip().strip('"\'').rstrip('/')
+            remote_name = remote_base.split(':', 1)[0]
+            remotes = json.loads(command(['rclone', 'config', 'dump']))
+            assert remotes[remote_name]['type'] == 'crypt', 'Drill requires an encrypted remote.'
+            destination = remote_base + '/' + project
+
+            # Execute the same shell entrypoint and producer used by automatic jobs.
+            # No configuration/secret is read from source services during restore.
+            producer = root / 'supabase-backup-package.py'
+            producer.write_text(fixture['producer_source'])
+            producer_api = runpy.run_path(str(producer))
+            readonly_query = producer_api['read_source_sql']
+            before_guard = readonly_query(source_db, "SELECT nspacl::text FROM pg_namespace WHERE nspname='app_private';")
+            try:
+                readonly_query(source_db, "DO $$ BEGIN EXECUTE 'GRANT USAGE ON SCHEMA app_private TO postgres'; END $$;")
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError('Backup source read-only guard did not reject mutation')
+            assert readonly_query(source_db, "SELECT nspacl::text FROM pg_namespace WHERE nspname='app_private';") == before_guard
+            backup_script = root / 'supabase-backup.sh'
+            backup_script.write_text(fixture['backup_source'])
+            automatic_dir = root / 'automatic-backups'
+            command(['env', 'BACKUP_ENVIRONMENT=dev', 'BACKUP_DISABLE_ALERTS=1',
+                     'HEALTH_ENV=/dev/null', 'OFFSITE_ENV=/dev/null', 'OFFSITE_RCLONE_DESTINATION=',
+                     'BACKUP_DIR=' + str(automatic_dir), 'DB_CONTAINER=' + source_db,
+                     'STORAGE_CONTAINER=' + source_storage,
+                     'RECOVERY_COMPOSE_FILE=' + str(source / 'docker-compose.yml'),
+                     'RECOVERY_COMPOSE_PROJECT=supabase-dev',
+                     'RECOVERY_PACKAGE_GENERATOR=' + str(producer), 'bash', str(backup_script)], timeout=300)
+            packages = list(automatic_dir.glob('supabase-dev-*'))
+            assert len(packages) == 1, 'Automatic package not uniquely identified'
+            package = packages[0]
+            manifest = json.loads((package / 'manifest.json').read_text())
+            assert manifest['schemaVersion'] == 2
+            inventory = json.loads((package / 'recovery-inventory.json').read_text())
+            expected_counts = inventory['snapshotCounts']
+            captured = manifest['completedAt']
+            checksums = {line.split('  ', 1)[1]: line.split('  ', 1)[0]
+                         for line in (package / 'SHA256SUMS').read_text().splitlines()}
+            assert set(checksums) == set(manifest['requiredFiles']) | {'manifest.json'}
+            uploaded = True  # A partially failed upload also needs scoped cleanup.
+            command(['rclone', 'copy', str(package), destination, '--checksum', '--transfers', '1',
+                     '--checkers', '2', '--contimeout', '15s', '--timeout', '1m', '--retries', '2'])
+            command(['rclone', 'check', str(package), destination, '--download', '--one-way', '--checkers', '2'])
+            downloaded = root / 'downloaded-package'
+            downloaded.mkdir(mode=0o700)
+            restore_started = time.monotonic()
+            command(['rclone', 'copy', destination, str(downloaded), '--checksum', '--transfers', '1',
+                     '--checkers', '2', '--contimeout', '15s', '--timeout', '1m', '--retries', '2'])
+            assert (downloaded / 'SHA256SUMS').read_bytes() == (package / 'SHA256SUMS').read_bytes()
+            assert all(hashlib.sha256((downloaded / name).read_bytes()).hexdigest() == digest
+                       for name, digest in checksums.items()), 'Downloaded backup checksum mismatch.'
 
         recovered_config = root / 'recovered-config'
         recovered_config.mkdir(mode=0o700)
@@ -178,7 +206,7 @@ WHERE table_schema IN ('public', 'auth', 'storage', 'app_private') AND table_typ
             for key in ['GOTRUE_DB_DATABASE_URL', 'PGRST_DB_URI', 'DATABASE_URL']:
                 if key in environment:
                     uri = urlsplit(environment[key])
-                    environment[key] = urlunsplit((uri.scheme, uri.netloc.replace('supabase-dev-db', 'db'),
+                    environment[key] = urlunsplit((uri.scheme, uri.netloc.replace(config['services']['db']['container_name'], 'db'),
                                                    '/recovery', uri.query, uri.fragment))
             if name == 'auth':
                 environment.update({'GOTRUE_EXTERNAL_GOOGLE_ENABLED': 'false', 'GOTRUE_SITE_URL': 'http://localhost',
@@ -250,6 +278,52 @@ WHERE table_schema IN ('public', 'auth', 'storage', 'app_private') AND table_typ
         base = 'http://' + address + ':8000'
         key = services['kong']['environment']['SUPABASE_ANON_KEY']
         service_key = services['kong']['environment']['SUPABASE_SERVICE_KEY']
+        if existing_package:
+            # The captured source has never been contacted or mutated. These
+            # probes are created only after restore/security/count comparisons.
+            fixture['users'] = []
+            for index in range(2):
+                deadline = time.monotonic() + 90
+                while True:
+                    try:
+                        status, body = request(base, '/auth/v1/admin/users', service_key, method='POST',
+                            body={'email': 'restore-' + suffix + '-' + str(index) + '@example.com',
+                                  'password': fixture['password'], 'email_confirm': True,
+                                  'user_metadata': {'username': 'restore_' + suffix + '_' + str(index)}})
+                        if status == 200:
+                            user = json.loads(body)
+                            fixture['users'].append({'id': user['id'], 'email': user['email']})
+                            break
+                    except OSError:
+                        pass
+                    if time.monotonic() > deadline:
+                        raise RuntimeError('Isolated Auth probe creation failed (details withheld)')
+                    time.sleep(1)
+                status, _ = request(base, '/rest/v1/decks', service_key, method='POST',
+                    body={'user_id': user['id'], 'name': 'Restore probe', 'commander': 'Fixture'})
+                assert status == 201, 'Isolated deck seed failed'
+            fixture['bucket'] = 'restore-' + suffix
+            probe = b'Isolated recovery verification'
+            fixture['storage_hash'] = hashlib.sha256(probe).hexdigest()
+            deadline = time.monotonic() + 90
+            while True:
+                try:
+                    status, _ = request(base, '/storage/v1/bucket', service_key)
+                    if status == 200:
+                        break
+                except OSError:
+                    pass
+                if time.monotonic() > deadline:
+                    raise RuntimeError('Isolated Storage service did not become ready')
+                time.sleep(1)
+            status, _ = request(base, '/storage/v1/bucket', service_key, method='POST',
+                body={'id': fixture['bucket'], 'name': fixture['bucket'], 'public': False})
+            assert status == 200, 'Isolated Storage bucket creation HTTP ' + str(status)
+            upload = Request(base + '/storage/v1/object/' + fixture['bucket'] + '/probe.txt',
+                data=probe, method='POST', headers={'apikey': service_key,
+                'Authorization': 'Bearer ' + service_key, 'Content-Type': 'text/plain'})
+            with urlopen(upload, timeout=15) as response:
+                assert response.status == 200
         tokens = []
         deadline = time.monotonic() + 90
         for user in fixture['users']:
@@ -302,7 +376,9 @@ WHERE table_schema IN ('public', 'auth', 'storage', 'app_private') AND table_typ
                        'storage_hash_verified': True, 'all_storage_files_xattrs_verified': True, 'table_owners_acl_verified': True, 'schema_owners_acl_verified': True,
                        'storage_files_compared': len(inventory['storageFiles']),
                        'referenced_storage_objects_verified': len(stored_objects), 'private_storage_denied': True,
-                       'encrypted_remote_roundtrip': True, 'automatic_package_version': 2, 'source_readonly_guard_verified': True,
+                       'encrypted_remote_roundtrip': True, 'automatic_package_version': 2,
+                       'source_readonly_guard_verified': not bool(existing_package),
+                       'source_not_accessed_during_restore': True,
                        'restore_config_from_downloaded_package': True, 'isolated_internal_network': True,
                        'outbound_email_push_disabled': True, 'checksums': checksums,
                        'backup_age_seconds': round(time.time() - captured, 2),

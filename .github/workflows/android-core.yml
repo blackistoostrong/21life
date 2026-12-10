@@ -91,7 +91,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run three consecutive authenticated native cores
+      - name: Run three consecutive authenticated phone cores
         uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
         with:
           api-level: 35
@@ -110,11 +110,27 @@ jobs:
             adb reverse tcp:3000 tcp:3000
             adb reverse tcp:54321 tcp:54321
             node scripts/run-ci-native-e2e.mjs
-            # Keep the three phone cores mandatory, then certify the same APK
-            # in an expanded window with one additional disposable fixture.
+      # Use a fresh emulator/accessibility server for the expanded surface.
+      # Resizing the phone after three cores left Maestro's server disconnected.
+      # This remains one mandatory tablet run, with no retry of failed suites.
+      - name: Run authenticated tablet core on a fresh emulator
+        uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        with:
+          api-level: 35
+          arch: x86_64
+          avd-name: ci-tablet
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            curl -fsS http://127.0.0.1:3000/auth/login >/dev/null
+            curl -fsS http://127.0.0.1:8081/status
             trap 'adb shell wm size reset; adb shell wm density reset' EXIT
             adb shell wm size 960x1280
             adb shell wm density 160
+            adb install -r expo/android/app/build/outputs/apk/debug/app-debug.apk
+            adb reverse tcp:8081 tcp:8081
+            adb reverse tcp:3000 tcp:3000
+            adb reverse tcp:54321 tcp:54321
             node scripts/run-ci-native-e2e.mjs --tablet
       - name: Retain native core evidence
         if: always()

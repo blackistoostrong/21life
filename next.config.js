@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const { withSentryConfig } = require('@sentry/nextjs/config');
+const { resolveBuildCommit } = require('./scripts/build-source.cjs');
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -19,6 +20,12 @@ const contentSecurityPolicy = [
 
 const nextConfig = {
   output: 'standalone',
+  // Both server readiness and the public build label are frozen from the
+  // checkout. Runtime variables cannot relabel a different compiled image.
+  env: {
+    GIT_COMMIT_SHA: resolveBuildCommit(),
+    NEXT_PUBLIC_GIT_COMMIT_SHA: resolveBuildCommit(),
+  },
   poweredByHeader: false,
   experimental: {
     cpus: 1,

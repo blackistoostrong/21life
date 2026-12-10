@@ -1,5 +1,8 @@
 # DEV26-06 — complete analytics contract
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 Work in progress, candidate9.3.0, Dev only. Additive migration20261116135644 is applied and checksum/grants verified on Dev; production is untouched. Existing RPCs remain available to supported older clients. Dashboard adapters, request ownership and authenticated browser/build validation are complete. The profile/catalog step below extends this work; history and the full DEV26-06 acceptance remain open.
 
 ## Measured gap and consumers

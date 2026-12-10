@@ -1,5 +1,11 @@
 # Registro dei merge falliti
 
+## 2026-12-10 — PR303, fault injection del reload live
+
+- E2E Dev locale del candidato676e fallito nell'attesa recap dopo reload; fixture ripulite. PR303 OPEN/head676e, nessun merge o deploy. La correzione iniziale accettava pending oppure recap ma lasciava terminare un retry tra lettura e reload.
+- Recupero: mantenere la perdita di tutti gli ACK terminali nel vecchio documento e sbloccarli solo dopo la navigazione principale. Conservare verifica di pending, recupero e oracolo di un match per flusso. Nessun bug applicativo o bisogno di nuova APK dedotto dal test.
+- Prevenzione: fault injection stabile attraverso il confine di navigazione; provare il vero flusso quattro giocatori/due client su Dev e i controlli CI prima del merge.
+
 ## 2026-12-09 — PR #300, regression E2E Web sync concorrente
 
 - Run `48296588717`, PR head `811637cd5d21b3ad71894debcd0c33547af19ee1`; CI completa. Web `Run state-changing Live Game E2E` fallito dopo 8m46s in `tests/e2e/live-game-complete-flow.spec.ts:215`; CodeQL, Expo e `android-core / core` passati. Nessun merge, build finale o deploy avviato.
