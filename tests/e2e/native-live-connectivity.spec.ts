@@ -12,9 +12,9 @@ test.beforeAll(async()=>{
  const {build}=await import(pathToFileURL(toolchain.resolve('vite')).href) as {build:typeof import('vitest/node').Vite.build};
  const modules:Record<string,string>={
   '@react-native-community/netinfo':'export default {addEventListener:fn=>window.liveOSPorts.network(fn),fetch:()=>window.liveOSPorts.fetch()};',
-  'react-native':'export const AppState={addEventListener:(_name,fn)=>window.liveOSPorts.state(fn)};',
+  'react-native':'export const AppState={addEventListener:(_name,fn)=>window.liveOSPorts.state(fn)};export const Platform={OS:"android"};',
   '@/lib/live-game-immersive':'export const applyLiveGameImmersive=()=>window.liveOSPorts.immersive();',
-  '@/lib/live-game-telemetry':'export const persistLiveGameTelemetry=async(client,payload)=>{await client.rpc("lifecycle_probe",{});window.liveOSPorts.telemetry(payload.userId);};',
+  '@/lib/live-game-telemetry':'export const createLiveGameTelemetry=()=>({});export const persistLiveGameTelemetry=async(client,payload)=>{await client.rpc("lifecycle_probe",{});window.liveOSPorts.telemetry(payload.userId);};',
   '@/lib/supabase':'import {createClient} from "@supabase/supabase-js";export const supabase=createClient(location.origin,"fixture-key",{accessToken:async()=>"global-token"});',
  };
  const result=await build({configFile:false,root:resolve('expo'),logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},
