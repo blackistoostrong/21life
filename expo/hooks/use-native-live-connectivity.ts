@@ -1,9 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import NetInfo from '@react-native-community/netinfo';
-import {AppState} from 'react-native';
+import {AppState,Platform} from 'react-native';
 import type {useLiveGameCommandScope} from './use-live-game-command-scope';
 import {applyLiveGameImmersive} from '@/lib/live-game-immersive';
-import {persistLiveGameTelemetry} from '@/lib/live-game-telemetry';
+import {persistLiveGameTelemetry,type LiveGameTelemetry} from '@/lib/live-game-telemetry';
+import {APP_DISPLAY_VERSION} from '@/lib/app-version';
 type Ports={
  currentUserId:string|undefined;
  scope:Pick<ReturnType<typeof useLiveGameCommandScope>,'epoch'|'isCurrent'|'bindClient'>;
@@ -11,6 +12,7 @@ type Ports={
  setSetupRetry:Dispatch<SetStateAction<number>>;
  setSyncStatus:Dispatch<SetStateAction<'offline'|'pending'|'syncing'|'synced'|'error'>>;
  getLiveGameId:()=>string|null;cancelScheduledSync:()=>void;getTelemetrySessionId:()=>string;
+ getTelemetry:()=>LiveGameTelemetry;
 };
 /** Owns platform subscriptions and timers; the session owner retains its private journal. */
 export function useNativeLiveConnectivity(ports:Ports){
@@ -52,7 +54,9 @@ export function useNativeLiveConnectivity(ports:Ports){
     try{
      const bound=current.scope.bindClient();
      void persistLiveGameTelemetry(bound.client,{userId:current.currentUserId,liveGameId:current.getLiveGameId(),
-      sessionId:current.getTelemetrySessionId(),platform:'expo',force:true}).catch(()=>undefined);
+      sessionId:current.getTelemetrySessionId(),platform:'expo',force:true,
+      clientVersion:APP_DISPLAY_VERSION,clientOs:Platform.OS==='ios'?'ios':Platform.OS==='web'?'web':'android',
+      telemetry:current.getTelemetry(),isCurrent:active}).catch(()=>undefined);
     }catch{/* Auth transition: omit telemetry rather than adopting another session. */}
    }
   });

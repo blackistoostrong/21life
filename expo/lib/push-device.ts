@@ -6,11 +6,14 @@ import { apiDelete, apiPost } from "@/lib/api";
 import { isFdroidBuild } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 import { registerPushDevice, type PushState } from "@/lib/push-registration";
+import { withRequestDeadline } from '../../packages/data/request-deadline';
+export const PUSH_REGISTRATION_TIMEOUT_MS = 20_000;
 let modulePromise: Promise<typeof ExpoNotifications | null> | null = null;
 const PUSH_TOKEN_KEY = "21life-push-device";
 let generation = 0;
 let suspended = false;
-let running: Promise<void> | null = null;
+type Attempt = { userId: string; locale: string; requestPermission: boolean; controller: AbortController; promise: Promise<void> };
+let running: Attempt | null = null;
 let registered: { userId: string; token: string; accessToken: string } | null =
   null;
 let acknowledged: { userId: string; token: string; accessToken: string; locale: string } | null = null;
@@ -58,26 +61,34 @@ export function getNotificationsModule() {
 }
 export function cancelPushRegistration() {
   generation++;
+  const previous = running;
+  running = null;
+  previous?.controller.abort();
   publish("idle");
 }
-export async function registerCurrentDevice(
+export function registerCurrentDevice(
   userId: string,
   locale: string,
   requestPermission = false,
-) {
-  if (suspended) return;
-  if (running) {
-    await running;
-    return registerCurrentDevice(userId, locale, requestPermission);
+) : Promise<void> {
+  if (suspended) return Promise.resolve();
+  if (running?.userId === userId && running.locale === locale) {
+    running.requestPermission ||= requestPermission;
+    return running.promise;
   }
+  if (running) cancelPushRegistration();
   const currentGeneration = generation;
-  running = (async () => {
+  let settle!: () => void;
+  const attempt: Attempt = { userId, locale, requestPermission, controller: new AbortController(),
+    promise: new Promise<void>(resolve => { settle = resolve; }) };
+  running = attempt;
+  void withRequestDeadline({ abortSignal: async signal => {
     publish("registering");
-    const isCurrent = () => generation === currentGeneration;
-    try {
+    const isCurrent = () => generation === currentGeneration && !suspended && !signal.aborted;
       const notifications = await getNotificationsModule();
+      if (!isCurrent()) return;
       if (!notifications) {
-        if (isCurrent()) publish("unavailable");
+        publish("unavailable");
         return;
       }
       if (Platform.OS === "android")
@@ -85,22 +96,28 @@ export async function registerCurrentDevice(
           name: "21Life",
           importance: notifications.AndroidImportance.DEFAULT,
         });
+      if (!isCurrent()) return;
       let permission = await notifications.getPermissionsAsync();
-      if (!permission.granted && permission.canAskAgain && requestPermission)
+      if (!isCurrent()) return;
+      if (!permission.granted && permission.canAskAgain && attempt.requestPermission)
         permission = await notifications.requestPermissionsAsync();
+      if (!isCurrent()) return;
+      if (!permission.granted) { publish('denied'); return; }
       const { data } = await supabase.auth.getSession();
       const session = data.session;
-      if (!isCurrent() || session?.user.id !== userId || !session.access_token)
-        return;
+      if (!isCurrent()) return;
+      if (session?.user.id !== userId || !session.access_token) { publish('cancelled'); return; }
       const accessToken = session.access_token;
       const options = {
         authenticated: false,
         headers: { Authorization: `Bearer ${accessToken}` },
+        signal,
       };
       const projectId =
         Constants.expoConfig?.extra?.eas?.projectId ??
         Constants.easConfig?.projectId ??
         "";
+      let dispatched = false;
       const result = await registerPushDevice({
         allowed: permission.granted,
         projectId,
@@ -110,6 +127,7 @@ export async function registerCurrentDevice(
         getToken: async () =>
           (await notifications.getExpoPushTokenAsync({ projectId })).data,
         save: async (token) => {
+          if (!isCurrent()) return { status: 0 };
           if (acknowledged?.userId === userId && acknowledged.token === token
             && acknowledged.accessToken === accessToken && acknowledged.locale === locale) return { status: 200 };
           registered = { userId, token, accessToken };
@@ -117,6 +135,8 @@ export async function registerCurrentDevice(
             PUSH_TOKEN_KEY,
             JSON.stringify({ userId, token }),
           );
+          if (!isCurrent()) return { status: 0 };
+          dispatched = true;
           const saved = await apiPost(
             "/api/push-tokens",
             { token, platform: Platform.OS, locale },
@@ -127,25 +147,37 @@ export async function registerCurrentDevice(
           }
           return saved;
         },
-        remove: (token) =>
-          apiDelete(
+        remove: (token) => {
+          // A cancelled attempt must not delete a newer registration for the
+          // same account/device. Logout separately revokes its captured session.
+          if (!dispatched || (running && running !== attempt && running.userId === userId)
+            || (acknowledged?.userId === userId && acknowledged.token === token
+              && acknowledged.accessToken === accessToken)) return Promise.resolve({ status: 200 });
+          return apiDelete(
             "/api/push-tokens",
             { token, revokeSession: false },
-            options,
-          ),
+            { authenticated: false, headers: options.headers, timeoutMs: 5_000 },
+          );
+        },
       });
       if (isCurrent()) {
         if (result.token)
           registered = { userId, token: result.token, accessToken };
         publish(result.state);
       }
-    } catch {
-      if (isCurrent()) publish("error");
+  } }, PUSH_REGISTRATION_TIMEOUT_MS, attempt.controller.signal, 'PUSH_REGISTRATION_TIMEOUT')
+    .catch(error => {
+      if (generation === currentGeneration && !suspended) {
+        publish(error instanceof Error && error.message === 'PUSH_REGISTRATION_TIMEOUT' ? 'timed_out' : 'error');
+      }
+    }).finally(() => {
+    if (running === attempt) {
+      running = null;
+      if (state === 'registering') publish('idle');
     }
-  })().finally(() => {
-    running = null;
+    settle();
   });
-  return running;
+  return attempt.promise;
 }
 export async function revokeCurrentDevice() {
   if (

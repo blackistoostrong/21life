@@ -544,6 +544,11 @@
       "version": "20261204080000",
       "name": "20261204080000_recommend_v9_3_1_runtime_update.sql",
       "checksum": "530b18a3306ee19ac6618acbcefd1333b9d999cab8aff51e69c67c61bc8ecae8"
+    },
+    {
+      "version": "20261210094433",
+      "name": "20261210094433_live_game_telemetry_version_queue_health.sql",
+      "checksum": "1618442036ec9cc4ce015bb744df12ccf84ebb1a73ef3f31b27d379450bb5afd"
     }
   ]
 }

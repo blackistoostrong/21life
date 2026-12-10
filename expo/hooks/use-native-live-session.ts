@@ -9,13 +9,15 @@ import { replayLiveGameOutbox } from '@/lib/live-game-outbox-replay';
 import { applyQueuedLiveGameMutations, cancelLiveGame, ensureLiveGameCreated, fetchActiveLiveGame, subscribeToLiveGame } from '@/lib/live-game-service';
 import { LIVE_GAME_SYNC_BATCH_SIZE, getLiveGameSyncDelay } from '@/lib/live-game-sync-policy';
 import { countLiveGamePendingOperations, isLiveGameAuthenticationError } from '@/lib/live-game-sync-presentation';
-import { persistLiveGameTelemetry, recordLiveGameSyncError } from '@/lib/live-game-telemetry';
+import { persistLiveGameTelemetry, createLiveGameTelemetry } from '@/lib/live-game-telemetry';
 import { toUserParticipantKey } from '@/lib/participant-keys';
 import { supabase } from '@/lib/supabase';
 import { getSupabaseErrorMessage } from '@/lib/supabase-errors';
 import * as Crypto from 'expo-crypto';
+import { Platform } from 'react-native';
+import { APP_DISPLAY_VERSION } from '@/lib/app-version';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { useLiveGameCommandScope } from './use-live-game-command-scope';
 import { useNativeLiveConnectivity } from './use-native-live-connectivity';
 import { useNativeLiveJournal } from './use-native-live-journal';
@@ -52,7 +54,13 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
     const [syncStatus, setSyncStatus] = useState<'offline' | 'pending' | 'syncing' | 'synced' | 'error'>('synced');
     const [syncError, setSyncError] = useState<string | null>(null);
     const [authenticationRequired, setAuthenticationRequired] = useState(false);
-    const telemetrySessionRef = useRef(Crypto.randomUUID());
+    const telemetryOwner = useMemo(() => ({ journal, id: Crypto.randomUUID(), metrics: createLiveGameTelemetry() }), [journal]);
+    const telemetry = telemetryOwner.metrics;
+    useEffect(() => {
+        const observe = () => telemetry.observeQueue(journal.getSnapshot(), recoveryOutbox);
+        observe();
+        return journal.view.subscribe(observe);
+    }, [journal, telemetry, recoveryOutbox]);
     useLayoutEffect(() => journal.view.subscribe((value, previous) => {
         if (value.record?.id !== previous.record?.id) {
             syncPromiseRef.current = null;
@@ -81,8 +89,8 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             void apiPost('/api/notifications/match-completed', { matchId }, {
                 authenticated: false, headers: { Authorization: `Bearer ${bound.accessToken}` },
             });
-        });
-    }, [bindLiveClient, currentUserId, isLiveScopeCurrent, setRecoveryOutbox]);
+        }, telemetry);
+    }, [bindLiveClient, currentUserId, isLiveScopeCurrent, setRecoveryOutbox, telemetry]);
     useEffect(() => {
         let active = true;
         void loadLiveGameOutbox(currentUserId).then(outbox => {
@@ -115,6 +123,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         let tracked: Promise<void>;
         tracked = (async () => {
             let failed = false;
+
             let commandClient: ReturnType<typeof bindLiveClient>['client'] | null = null;
             try {
                 commandClient = bindLiveClient().client;
@@ -134,7 +143,9 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
                 }
                 while (active() && journal.getSnapshot().mutations.length > 0) {
                     const batch = journal.getSnapshot().mutations.slice(0, LIVE_GAME_SYNC_BATCH_SIZE);
-                    serverRecord = await applyQueuedLiveGameMutations(commandClient, serverRecord, batch);
+
+                    serverRecord = await applyQueuedLiveGameMutations(commandClient, serverRecord, batch, telemetry);
+
                     if (!active() || journal.getSnapshot().closed)
                         return;
                     if (!journal.acknowledgeBatch(serverRecord, batch))
@@ -155,7 +166,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
                 setAuthenticationRequired(isLiveGameAuthenticationError(error));
                 const message = getSupabaseErrorMessage(error, 'Sync failed');
                 setSyncError(message);
-                recordLiveGameSyncError(new Error(message));
+                telemetry.recordError(error);
                 setSyncStatus('error');
                 // Offline, timeout or a transient Realtime gap: the durable journal retries later.
             }
@@ -170,8 +181,8 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
                         void persistLiveGameTelemetry(commandClient, {
                             userId: currentUserId,
                             liveGameId: journal.getSnapshot().record?.id ?? null,
-                            sessionId: telemetrySessionRef.current,
-                            platform: 'expo',
+                            sessionId: telemetryOwner.id,
+                            platform: 'expo', clientVersion: APP_DISPLAY_VERSION, clientOs: Platform.OS === 'ios' ? 'ios' : Platform.OS === 'web' ? 'web' : 'android', telemetry, isCurrent: isLiveScopeCurrent,
                             force: failed,
                         }).catch(() => undefined);
                     }
@@ -183,7 +194,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         });
         syncPromiseRef.current = tracked;
         return tracked;
-    }, [journal, bindLiveClient, currentUserId, flushOutbox, isLiveScopeCurrent, saveJournal, setSyncStatus, setSyncError, setAuthenticationRequired]);
+    }, [journal, bindLiveClient, currentUserId, flushOutbox, isLiveScopeCurrent, saveJournal, setSyncStatus, setSyncError, setAuthenticationRequired, telemetry, telemetryOwner.id]);
     const flushArchivedOutbox = useCallback(() => {
         const pendingSync = syncPromiseRef.current;
         void (pendingSync ?? Promise.resolve())
@@ -368,7 +379,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
     const { networkOnline } = useNativeLiveConnectivity({ currentUserId, syncJournal, resumeRemoteGame,
         refreshAuthoritativeState, setSetupRetry, setSyncStatus,
         scope: { epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient },
-        getLiveGameId: () => journal.getSnapshot().record?.id ?? null, getTelemetrySessionId: () => telemetrySessionRef.current,
+        getLiveGameId: () => journal.getSnapshot().record?.id ?? null, getTelemetrySessionId: () => telemetryOwner.id, getTelemetry: () => telemetry,
         cancelScheduledSync });
     const enqueueMutation = useCallback((mutation: LiveGameMutation, inverse?: LiveGameMutation, historyMode: 'record' | 'skip' = 'record') => {
         const written = journal.enqueue(mutation, inverse, historyMode);

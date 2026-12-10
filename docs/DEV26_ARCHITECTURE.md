@@ -1,5 +1,8 @@
 # DEV26 — Architettura e responsabilità
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 ## Preset locali
 
 `packages/domain/table-presets.ts` definisce DTO e policy di collezione senza dipendenze esterne. `lib/table-preset-codec.ts` riusa Zod4.6.7 già installato per il documento strict; la factory condivisa in packages/features/table-presets riceve Zod installato dal rispettivo adapter web/Expo, senza importare il runtime Root nel bundle nativo. I gate domain/data rimangono invariati.

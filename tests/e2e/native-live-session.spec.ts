@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 
 declare global{interface Window{nativeSessionHarness:{render:(actor?:string,group?:string,token?:string)=>void;
  stats:()=>{reads:number;joins:number;channels:number;network:number;app:number;pending:number};start:()=>Promise<void>;startPending:()=>void;
- hold:(value:boolean)=>void;release:()=>void;lateStatus:()=>void;adjust:()=>void;end:()=>void;capture:()=>number;same:(index:number)=>boolean;unmount:()=>void;}}}
+ hold:(value:boolean)=>void;release:()=>void;lateStatus:()=>void;adjust:()=>void;end:()=>void;capture:()=>number;same:(index:number)=>boolean;unmount:()=>void;failMutation:()=>void;};telemetrySnapshots:{failedSyncs:number;lastError:string|null;pendingOperations:number}[];}}
 let bundle:string;
 test.beforeAll(async()=>{
  const runtime=createRequire(resolve('expo/package.json')),toolchain=createRequire(resolve('node_modules/vitest/package.json'));
@@ -13,20 +13,21 @@ test.beforeAll(async()=>{
  const ports=resolve('expo/tests/fixtures/native-live-session-ports.ts').replaceAll('\\','/');
  const journalPorts=resolve('expo/tests/fixtures/native-live-journal-ports.tsx').replaceAll('\\','/');
  const focus=resolve('expo/node_modules/expo-router/build/useFocusEffect.js').replaceAll('\\','/');
+ const telemetry=resolve('packages/features/live-game-telemetry/controller.ts').replaceAll('\\','/');
  const modules:Record<string,string>={
   '@/contexts/language-context':`export {useLanguage} from ${JSON.stringify(ports)};`,
   '@/contexts/toast-context':`export {useToast} from ${JSON.stringify(ports)};`,
   '@/lib/live-game-service':`export {fetchActiveLiveGame,ensureLiveGameCreated,applyQueuedLiveGameMutations,cancelLiveGame,finalizePendingLiveGame,subscribeToLiveGame} from ${JSON.stringify(ports)};`,
   '@/lib/api':'export const apiPost=async()=>{};',
   '@/lib/haptics':'export const hapticLight=async()=>{};',
-  '@/lib/live-game-telemetry':'export const persistLiveGameTelemetry=async()=>{};export const recordLiveGameSyncError=()=>{};',
+  '@/lib/live-game-telemetry':`export {createLiveGameTelemetry} from ${JSON.stringify(telemetry)};window.telemetrySnapshots=[];export const persistLiveGameTelemetry=async(_client,input)=>{window.telemetrySnapshots.push(input.telemetry.getSnapshot());};`,
   '@/lib/live-game-immersive':'export const applyLiveGameImmersive=()=>{};',
   '@/lib/supabase':'export const supabase={};',
   'expo-router':`export {useFocusEffect} from ${JSON.stringify(focus)};export {useRouter} from ${JSON.stringify(ports)};`,
   'expo-crypto':'export const randomUUID=()=>crypto.randomUUID();',
   '@react-native-async-storage/async-storage':`export {storage as default} from ${JSON.stringify(journalPorts)};`,
   '@react-native-community/netinfo':`export {NetInfo as default} from ${JSON.stringify(ports)};`,
-  'react-native':`export {AppState} from ${JSON.stringify(ports)};`,
+  'react-native':`export {AppState} from ${JSON.stringify(ports)};export const Platform={OS:"android"};`,
  };
  const result=await build({configFile:false,root:resolve('expo'),logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('development')},
   resolve:{alias:[...Object.keys(modules).map(key=>({find:new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`),replacement:'\0session:'+key})),
@@ -93,4 +94,10 @@ test('native session releases channel and platform resources on unmount',async({
  await open(page);await page.evaluate(()=>window.nativeSessionHarness.start());
  await page.evaluate(()=>window.nativeSessionHarness.unmount());
  expect(await page.evaluate(()=>window.nativeSessionHarness.stats())).toMatchObject({channels:0,network:0,app:0});
+});
+test('native failed flush records one private diagnostic and retains its pending mutation',async({page})=>{
+ await open(page);await page.evaluate(()=>window.nativeSessionHarness.start());
+ await page.evaluate(()=>{window.nativeSessionHarness.failMutation();window.nativeSessionHarness.adjust();});
+ await expect.poll(()=>page.evaluate(()=>window.telemetrySnapshots.find(item=>item.failedSyncs>0))).toMatchObject({failedSyncs:1,lastError:'NETWORK_UNAVAILABLE',pendingOperations:1});
+ expect(JSON.stringify(await page.evaluate(()=>window.telemetrySnapshots))).not.toMatch(/secret|hidden|Bearer/);
 });

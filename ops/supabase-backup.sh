@@ -23,6 +23,7 @@ DB_CONTAINER=${DB_CONTAINER:-supabase-db}
 STORAGE_CONTAINER=${STORAGE_CONTAINER:-supabase-storage}
 HEALTH_ENV=${HEALTH_ENV:-/etc/phyrexian-health-alert.env}
 OFFSITE_ENV=${OFFSITE_ENV:-/etc/phyrexian-backup-offsite.env}
+RECOVERY_ENV=${RECOVERY_ENV:-/etc/phyrexian-backup-recovery.env}
 MAIL_FROM=${MAIL_FROM:-21Life <noreply@phyrexianarena.dpdns.org>}
 
 if [[ -r "$HEALTH_ENV" ]]; then
@@ -35,6 +36,13 @@ if [[ -r "$OFFSITE_ENV" ]]; then
   set -a
   # shellcheck disable=SC1090
   source "$OFFSITE_ENV"
+  set +a
+fi
+if [[ -r "$RECOVERY_ENV" && -z "${RECOVERY_COMPOSE_FILE:-}" && -z "${RECOVERY_COMPOSE_PROJECT:-}" ]]; then
+  set -a
+  # This root-owned file selects the exact Compose source without changing cron.
+  # shellcheck disable=SC1090
+  source "$RECOVERY_ENV"
   set +a
 fi
 
