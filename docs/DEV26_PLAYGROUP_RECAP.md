@@ -1,5 +1,8 @@
 # DEV26-10 — Private playgroup recap
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 The existing private statistics share action now opens a seven- or thirty-calendar-day preview on web and native. Today is included, with local calendar boundaries and the device time zone shown. Names are anonymous on every opening; including names and exporting require explicit user actions. Invitations and individual match exports retain their separate flows.
 
 ## Data and ownership

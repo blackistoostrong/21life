@@ -75,12 +75,20 @@ export function summarizeAudit(payload, options = {}) {
   };
 }
 
+export function npmAuditCommand({ platform = process.platform, execPath = process.execPath,
+  env = process.env, exists = existsSync } = {}) {
+  const args = ['audit', '--omit=dev', '--json'];
+  if (platform !== 'win32') return { executable: 'npm', args };
+  const candidates = [env.npm_execpath, resolve(dirname(execPath), 'node_modules/npm/bin/npm-cli.js'),
+    ...(env.PATH || env.Path || '').split(';').filter(Boolean)
+      .map(directory => resolve(directory, 'node_modules/npm/bin/npm-cli.js'))];
+  const cli = candidates.find(file => file && /npm-cli\.js$/.test(file) && exists(file));
+  if (!cli) throw new Error('npm CLI not found: run through npm, or add its installation directory to PATH.');
+  return { executable: execPath, args: [cli, ...args] };
+}
+
 export function executeAudit(projectDir, run = spawnSync, options = {}) {
-  const npmCli = resolve(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
-  const executable = process.platform === 'win32' && existsSync(npmCli) ? process.execPath : 'npm';
-  const args = executable === process.execPath
-    ? [npmCli, 'audit', '--omit=dev', '--json']
-    : ['audit', '--omit=dev', '--json'];
+  const { executable, args } = npmAuditCommand();
   const result = run(executable, args, {
     cwd: projectDir,
     encoding: 'utf8',

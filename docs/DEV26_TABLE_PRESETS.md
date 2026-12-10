@@ -1,5 +1,8 @@
 # Local table presets — 9.3.0 Dev
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 The live setup supports up to ten named presets for each account and playgroup. Both clients offer save, preview/load, rename and confirmed deletion. Names contain 1–40 Unicode code points after trimming/NFC normalization and are unique without case distinctions within their scope.
 
 Stored v1 documents contain account/group identity, preset identity/name/version/timestamp, seat order and participant/deck references, deck kind, initial life and the existing layout preference. They contain no credentials, running life/counters, timer, history, card payload or decklist. Data stays in the current browser or device; it has no cloud or public-sharing path.

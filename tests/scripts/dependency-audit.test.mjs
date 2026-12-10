@@ -2,11 +2,21 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { executeAudit, summarizeAudit } from '../../scripts/dependency-audit.mjs';
+import { executeAudit, summarizeAudit, npmAuditCommand } from '../../scripts/dependency-audit.mjs';
 
 const audit = (vulnerabilities) => ({
   metadata: { vulnerabilities },
   vulnerabilities: {},
+});
+
+test('portable Windows Node resolves the separate npm CLI without invoking a shell', () => {
+  const directory = resolve('separate npm');
+  const cli = resolve(directory, 'node_modules/npm/bin/npm-cli.js');
+  const command = npmAuditCommand({ platform: 'win32', execPath: resolve('portable/node.exe'),
+    env: { PATH: directory }, exists: file => file === cli });
+  assert.equal(command.executable, resolve('portable/node.exe'));
+  assert.deepEqual(command.args, [cli, 'audit', '--omit=dev', '--json']);
+  assert.throws(() => npmAuditCommand({ platform: 'win32', env: {}, exists: () => false }), /npm CLI not found/);
 });
 
 test('clean reports pass', () => {

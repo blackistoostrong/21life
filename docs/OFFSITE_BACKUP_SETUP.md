@@ -1,10 +1,15 @@
 # Backup off-site gratuito
 
-## Candidato 9.3.0: formato di recupero v2 (verificato solo Dev)
+## Formato di recupero v2 — produzione verificata il 10 dicembre 2026
 
 Il nuovo `ops/supabase-backup-package.py` è il produttore comune al job
-`ops/supabase-backup.sh` e al drill. Non è stato installato sul job produzione:
-schedule, retention e configurazione di produzione restano invariati.
+`ops/supabase-backup.sh` e al drill. È installato anche sul job produzione,
+con produttore affiancato e selettori espliciti in
+`/etc/phyrexian-backup-recovery.env` (root, 0600). Cron e retention conservano
+i valori precedenti. Il primo pacchetto del job è stato recuperato dal deposito
+cifrato e ripristinato su clone isolato: 65 tabelle, owner/ACL, Auth/REST e
+Storage/hash/xattr verificati; nessuna scrittura sul database sorgente.
+Rapporto e limiti in `REMEDIATION_9.3.1_2026-12-10.md`.
 
 Il pacchetto v2 comprende database a snapshot, Storage con xattr, ruoli senza
 password, owner/ACL, configurazione risolta dei servizi e copie dei bind mount
@@ -14,7 +19,7 @@ nessun allegato pubblico. Il job verifica i byte trasferiti con rclone check
 --download prima del marker off-site. Conservare separatamente il recupero del
 remote cifrato; un archivio irrecuperabile senza la chiave non è un backup utile.
 
-Per una futura installazione operativa servono entrambi i file affiancati e
+Per ogni installazione operativa servono entrambi i file affiancati e
 `RECOVERY_COMPOSE_FILE`/`RECOVERY_COMPOSE_PROJECT` espliciti; i container devono
 corrispondere alle label e alla configurazione. `BACKUP_ENVIRONMENT=dev` separa
 nomi e retention Dev da produzione. Non aggiornare soltanto lo script shell

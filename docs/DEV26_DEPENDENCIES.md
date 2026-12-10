@@ -1,5 +1,8 @@
 # Dev26 — dipendenze e baseline 9.3.0
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 ## Aggiornamento sicurezza 17 novembre 2026
 
 Il build del candidato489618fa ha completato compilazione e pagine, poi è stato fermato da `SecurityFatalError`; non è un build riuscito. Audit registry identifica GHSA-mfr8-8qww-v76h, disclosure fra parametri root con `use cache` attraverso `unstable_cache`, severity moderate, range16.3.0–16.4.4. Nessun high/critical nel report corrente (12nodi moderate prima della patch). La superficie effettiva dipende dall'uso delle API coinvolte: non viene dichiarato un exploit del progetto.

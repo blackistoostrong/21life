@@ -268,9 +268,14 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   }
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);
-    await expect.poll(async () => (await journal())?.pendingFinalization != null).toBe(true);
+    // Another flush may already have retried the lost ACK. Either a durable
+    // pending intent or a confirmed recap is valid; the runner independently
+    // checks exactly one saved match per browser after this whole flow.
+    await expect.poll(async () => Boolean((await journal())?.pendingFinalization)
+      || await page.getByText(/Game saved|Partita salvata/).first().isVisible()).toBe(true);
+    const stillPending = Boolean((await journal())?.pendingFinalization);
     await page.unroute('**/rest/v1/rpc/finalize_live_game*');
-    await page.reload();
+    if (stillPending) await page.reload();
   }
   await expect(page.getByText(/Game saved|Partita salvata/).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: /Share|Condividi/ })).toBeVisible();
