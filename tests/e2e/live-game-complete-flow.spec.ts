@@ -234,6 +234,7 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     sessionStorage.setItem('qa-delay-mutation-ack', '1');
   });
   let lostFinalizationResponse = false;
+  let allowFinalizationResponses = false;
   try {
     await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
     await page.evaluate(() => (window as unknown as { __qaMutationStarted: Promise<void> }).__qaMutationStarted);
@@ -249,7 +250,9 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await page.getByTestId('live-win-last_standing').click();
     if (process.env.E2E_GROUP_ID) {
       await page.route('**/rest/v1/rpc/finalize_live_game*', async (route) => {
-        if (lostFinalizationResponse) return route.continue();
+        // Keep retries unacknowledged in the old document. Releasing just the
+        // first lost response races an automatic successful retry with reload.
+        if (lostFinalizationResponse) return allowFinalizationResponses ? route.continue() : route.abort();
         const response = await route.fetch();
         expect(response.ok()).toBe(true);
         lostFinalizationResponse = true;
@@ -268,16 +271,13 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   }
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);
-    // Another flush may already have retried the lost ACK. Either a durable
-    // pending intent or a confirmed recap is valid; the runner independently
-    // checks exactly one saved match per browser after this whole flow.
-    await expect.poll(async () => Boolean((await journal())?.pendingFinalization)
-      || await page.getByText(/Game saved|Partita salvata/).first().isVisible()).toBe(true);
-    const stillPending = Boolean((await journal())?.pendingFinalization);
-    await page.unroute('**/rest/v1/rpc/finalize_live_game*');
-    if (stillPending) await page.reload();
+    await expect.poll(async () => (await journal())?.pendingFinalization != null).toBe(true);
+    const navigation = page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame() })
+      .then(() => { allowFinalizationResponses = true; });
+    await Promise.all([navigation, page.reload()]);
   }
   await expect(page.getByText(/Game saved|Partita salvata/).first()).toBeVisible({ timeout: 20_000 });
+  if (process.env.E2E_GROUP_ID) await page.unroute('**/rest/v1/rpc/finalize_live_game*');
   await expect(page.getByRole('button', { name: /Share|Condividi/ })).toBeVisible();
   if (checkDisplay) await expect.poll(() => page.evaluate(() => window.trackerDisplayMonitor?.active)).toBe(0);
   await page.getByRole('button', { name: /Rematch · same decks|Rivincita · stessi mazzi/ }).click();

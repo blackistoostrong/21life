@@ -1,5 +1,7 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Lost-finalization-ACK E2E: tenere interrotti anche i retry del vecchio documento fino al reload; verificare pending persistito, recupero e oracolo di un solo match per flusso. Non gareggiare con il retry automatico tra lettura journal e navigazione.
+
 - [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.
 
 - [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.

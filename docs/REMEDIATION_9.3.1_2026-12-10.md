@@ -40,9 +40,11 @@ Il rapporto iniziale resta in `AUDIT_9.3.1_2026-12-10.md` come fotografia preced
   SHA per readiness server e label pubblica: variabili runtime vecchie non possono
   rinominare l'immagine compilata. Archivi senza Git accettano solo SHA espliciti
   validi; in assenza di provenienza dichiarano `unknown`.
-- Il test di risposta persa accetta sia un intento terminale ancora persistito,
-  sia il recap già confermato dal retry. Resta obbligatoria la perdita di una
-  risposta e l'oracolo indipendente di esattamente un match per flusso.
+- Il test di risposta persa conserva l'interruzione degli ACK anche per i retry
+  del vecchio documento, fino alla navigazione di reload. Verifica così un intento
+  terminale realmente pendente e il recupero sul nuovo documento, senza gareggiare
+  con un retry automatico già riuscito. Resta l'oracolo indipendente di esattamente
+  un match per flusso; nessuna attesa o soglia applicativa è stata allentata.
 - Il gate Android conserva tre core phone e un core tablet obbligatori. Il tablet
   parte da un emulatore/accessibility server nuovo e dallo stesso APK CI; nessun
   retry dei test falliti e nessuna modifica al runtime Android distribuito.
