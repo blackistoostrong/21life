@@ -45,12 +45,12 @@ for(const route of ['','info','download','guida','confronto','supporto']){
  if(faq)head=head.replace('</head>','<script id="draft-faq-schema" type="application/ld+json">'+faq+'</script></head>');
  const html=head+'<body><div id="site">'+site.innerHTML+'</div></body></html>\n';
  writeFileSync(filename,html);
- for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){
-  if(!/\bsrc\s*=/.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
+ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+  if(!/\bsrc\s*=/i.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
  }
 }
 const notFound=readFileSync(resolve(root,'404.html'),'utf8');
-for(const match of notFound.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!/\bsrc\s*=/.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
+for(const match of notFound.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/i.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
 const scripts="script-src 'self' https://static.cloudflareinsights.com "+[...hashes].join(' ')+';';
 for(const filename of [resolve(root,'_headers'),resolve(root,'../nginx.conf')]){
  const source=readFileSync(filename,'utf8');

@@ -119,3 +119,6 @@ che ne dipende; non equivale a un risultato positivo.
 
 
 - [ ] Consolidamento website: il ramo statico puo avere registri/skill piu vecchi della app. Risolvere gli append per hunk e verificare che app/components/expo/hooks/lib/supabase/package-lock siano identici al main di rilascio prima delle modifiche di manutenzione; conservare source drop e ricevute gia pubblicate.
+
+
+- [ ] Gate CodeQL: verificare anche il check di analisi risultati CodeQL, non soltanto il job analyze. GeneratoreCSP: tagSCRIPT e attributoSRC sono case-insensitive inHTML; verificare hash dello script inline mixed-case ed esclusione del corpo di script esterno tramite build effettivo su fixture isolata.

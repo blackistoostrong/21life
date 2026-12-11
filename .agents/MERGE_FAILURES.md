@@ -194,3 +194,8 @@ Run46391007933/head5ccb passed login and notifications but failed at the wizard 
 ## 2026-12-11 — riallineamento sorgente website nella manutenzione Dev
 
 Merge locale origin/release/website-9.3.2 (93c1394a) nel nuovo candidato manutenzione, gia fast-forward daDev37e59eae a main21551a80: conflitti solo nei tre registri .agents e nel code map SKILL, per append concorrenti. Nessuna compilazione/push cleanup avviata. Riletti remotimain21551a80/Dev37e59eae/website93c1394a e PR307MERGEDf886882b; buildF-Droid48749696943 resta indipendente sul suo tagimmutabile. Recupero: conservare entrambi i blocchi di ciascuno dei4hunk, poi zero unmerged/marker e identita del runtime app conmain215 prima di quality. Non scegliere interi documenti ours/theirs e non riportare runtime9.3.1 dal ramo website.
+
+
+## 2026-12-11 — gate CodeQL manutenzione #308/#309
+
+PR308/309 OPEN/BLOCKED head980b0fb2, nessun merge tentato. Job analyze SUCCESS ma checkCodeQL150074229343 FAILURE:2high js/bad-tag-filter inwebsite/build.mjs48/53, regexSCRIPT case-sensitive. VariantePR310OPENffa5dde4. Mainproduzione21551a80/Dev37e59eae/fdroidf886 invariati. Causa: consolidamento del generatore statico prima fuori dal ramo principale; raccolta hashCSP non comprendevaSCRIPT maiuscolo. Recupero richiesto: parsing dei tag e attributiSRC case-insensitive, regressione del builder effettivo con tag mixed-case e corpo esterno escluso; nuovo CodeQL verde prima di merge/deploy. Nessuna deroga o soppressione del finding.
