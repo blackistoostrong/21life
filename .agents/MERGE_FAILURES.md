@@ -226,3 +226,12 @@ Merge locale origin/release/website-9.3.2 (93c1394a) nel nuovo candidato manuten
 ## 2026-12-11 — manutenzione comune nella variante F-Droid
 
 Merge locale980b0fb2 nel candidato dafdroid-prepf886882b:5conflitti limitati aMERGE_FAILURES/prebuild e3guideF-Droid, per appendstorici e sostituzione delle istruzioni9.3.1 con stato9.3.2 accettato. PR307MERGEDf886 ePR308/309OPENhead980b riletti; reference48749696943SUCCESS eMRufficiale61734MERGED/pipelineSUCCESS. Nessuna compilazione/push del candidato variante prima della risoluzione. Recupero: unire gli storici, selezionare per hunk lo stato corrente verificato delle guide e conservare i dettagli validi della toolchain; verificare stubpush/Sentry/login/config/plugins invariati e delta lock limitatoTerser. Tagpubblici invariati; nessun bypass.
+
+## 2026-12-11 — gate CodeQL manutenzione #308/#309
+
+PR308/309 OPEN/BLOCKED head980b0fb2, nessun merge tentato. Job analyze SUCCESS ma checkCodeQL150074229343 FAILURE:2high js/bad-tag-filter inwebsite/build.mjs48/53, regexSCRIPT case-sensitive. VariantePR310OPENffa5dde4. Mainproduzione21551a80/Dev37e59eae/fdroidf886 invariati. Causa: consolidamento del generatore statico prima fuori dal ramo principale; raccolta hashCSP non comprendevaSCRIPT maiuscolo. Recupero richiesto: parsing dei tag e attributiSRC case-insensitive, regressione del builder effettivo con tag mixed-case e corpo esterno escluso; nuovo CodeQL verde prima di merge/deploy. Nessuna deroga o soppressione del finding.
+
+
+## 2026-12-11 — ritorno fixCSP nella manutenzione F-Droid
+
+Merge locale7a1a6a12 in candidatoffa5dde4 fermo su3file: append nei2registri e lista test:scripts rootJSON (variante mantiene due contrattiFDroid aggiuntivi). PR308/309 nuovehead7a1a ePR310OPENffa5 verificati; nessun build/push dipendente. Risolvere registri conentrambe append; conservare ogni campo variante del packageJSON e unire solo la lista test includendo website-csp.test.mjs. Verificare inclusione di tutti i teststandard e dei contratti FDroid, SDK/stubimmutati, quindi riprendereCI.

@@ -126,3 +126,5 @@ che ne dipende; non equivale a un risultato positivo.
 
 
 - [ ] Manutenzione comune F-Droid: distinguere guide obsolete9.3.1 da vincoli tecnici ancora validi. Mantenere storici e toolchain verificata; confrontare package/config/plugin/login/stubpush/Sentry con la variante precedente, senza reintrodurre integrazioni standard durante il merge dei soli fix comuni.
+
+- [ ] Gate CodeQL: verificare anche il check di analisi risultati CodeQL, non soltanto il job analyze. GeneratoreCSP: tagSCRIPT e attributoSRC sono case-insensitive inHTML; verificare hash dello script inline mixed-case ed esclusione del corpo di script esterno tramite build effettivo su fixture isolata.
