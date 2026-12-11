@@ -1,11 +1,11 @@
 # Project checklist
 
-## Current — 9.3.2 release
+## 9.3.2 release — candidate record, 11 December 2026
 
 - [x] Production web, signed Android and unsigned iOS released from main21551a80; public hashes/version/SHA verified. Independent website93c1394a updated and verified. See docs/RELEASE_9.3.2_2026-12-11.md.
 - [x] F-Droid source PR307 mergedf886882b after complete CI, three phone cores and one tablet with cleanup. Annotated fdroid-v9.3.2 verified.
 - [x] F-Droid reference build48749696943 SUCCESS, public APK/checksum/signature verified. Official update MR61734 MERGED/pipeline3184915364 SUCCESS; metadata9.3.2 accepted. Public catalog9.3.1 pending the external build/index cycle as checked15:09UTC.
-- [ ] Post-release cleanup candidate: preserve website source, remove two unused adapters, patch Terser, update pinned Actions/dependency groups and current guides; local quality passed (1088web/100script/897Expo,161web/154native floors, no warnings); remote CI, merge and backed-up PR/branch cleanup remain required.
+- [x] Post-release cleanup implementation: preserve website source, remove two unused adapters, patch Terser, update pinned Actions/dependency groups and current guides; local quality passed (1088web/100script/897Expo,161web/154native floors, no warnings); live integration, CI and backed-up cleanup evidence are tracked by PR308/309/310; the PM workspace ledger records their final outcomes.
 
 ## Historical task entries
 

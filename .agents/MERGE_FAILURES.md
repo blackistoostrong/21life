@@ -199,3 +199,8 @@ Merge locale origin/release/website-9.3.2 (93c1394a) nel nuovo candidato manuten
 ## 2026-12-11 — gate CodeQL manutenzione #308/#309
 
 PR308/309 OPEN/BLOCKED head980b0fb2, nessun merge tentato. Job analyze SUCCESS ma checkCodeQL150074229343 FAILURE:2high js/bad-tag-filter inwebsite/build.mjs48/53, regexSCRIPT case-sensitive. VariantePR310OPENffa5dde4. Mainproduzione21551a80/Dev37e59eae/fdroidf886 invariati. Causa: consolidamento del generatore statico prima fuori dal ramo principale; raccolta hashCSP non comprendevaSCRIPT maiuscolo. Recupero richiesto: parsing dei tag e attributiSRC case-insensitive, regressione del builder effettivo con tag mixed-case e corpo esterno escluso; nuovo CodeQL verde prima di merge/deploy. Nessuna deroga o soppressione del finding.
+
+
+## 2026-12-11 — completamento parserCSP, check CodeQL7a1a
+
+Check150079667391 restaFAILURE su7a1a: corretti i tagmaiuscoli, le2annotazioni ora richiedono chiusureHTML valide con spazi (</script >). Nessun merge/deploy. Abbandonare il riconoscimento regex dei tag: usare htmlparser2 gia pinned nel root, attribuiti HTML canonici e hash del testo inline; testintegrato su outputisolato includera case/closing whitespace/CRLF/data-src/script esterno/commenti. Mantenere CSPoutputattuale byteidentico per le pagine esistenti e CodeQLobbligatorioverde.
