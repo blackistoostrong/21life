@@ -21,7 +21,9 @@ A fresh production backup and isolated restore passed before the changes: 65 tab
 
 PR 307 merged at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e after full quality, three consecutive authenticated phone cores and one fresh-emulator tablet core; all four cleanup checks passed using the same CI APK. The final tree matches the tested candidate and includes main 21551a80 while preserving the variant exclusions.
 
-Annotated fdroid-v9.3.2 points to that final source. [Reference build 48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943) is in progress and must pass two-build reproducibility, scanner, identity, permission and signing checks before publication. The official catalog was 9.3.1/90301 at the last API check; the new version is not yet claimed as live there.
+Annotated fdroid-v9.3.2 points to that final source. [Reference build 48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943) succeeded: two unsigned builds were byte-identical; scanner, identity, permission and signing checks passed. The [public reference APK](https://github.com/blackistoostrong/21life/releases/tag/fdroid-v9.3.2) was downloaded and checked against its checksum and the established signing key. SHA-256: 59ee3a3f3d562db86f38f18eddcf76b6c2cd8c734f73530b8c99a674b83d9ef5.
+
+[Official update MR 61734](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61734) is merged, pipeline 3184915364 succeeded. Official metadata contains 9.3.2/90302 at the exact tagged SHA and retains all accepted older builds. The catalog API still listed 9.3.1 at 15:09 UTC on 11 December 2026; the official build/index cycle is the remaining external step.
 
 The tagged source includes refreshed English/Italian descriptions and changelogs, byte-identical copies of the approved icon, and six raw native screenshots. [Capture provenance](FDROID_STORE_9.3.2.md).
 

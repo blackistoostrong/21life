@@ -1,6 +1,9 @@
 # F-Droid release readiness
 
-21Life is included in F-Droid. The original inclusion request [44721](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721) is merged; it is no longer waiting for initial review. On 11 December 2026 the live package API reports 9.3.1/90301. The 9.3.2 source is the annotated tag fdroid-v9.3.2 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. Its reference build is [48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943); publication to the official catalog follows the F-Droid build and index cycle.
+21Life is included in F-Droid. The original inclusion request [44721](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721) is merged; it is no longer waiting for initial review. On 11 December 2026 the live package API reports 9.3.1/90301. The 9.3.2 source is the annotated tag fdroid-v9.3.2 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. Its reference build is [48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943); publication to the official catalog follows the F-Droid build and index cycle. The reference build has succeeded.
+
+
+The 9.3.2 update [MR61734](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61734) merged on 11 December 2026 after a successful pipeline. Official metadata now selects 9.3.2/90302 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. The public catalog API still reports 9.3.1/90301 as checked at 15:09 UTC; the next F-Droid build/index cycle is external.
 
 ## Variant and source
 

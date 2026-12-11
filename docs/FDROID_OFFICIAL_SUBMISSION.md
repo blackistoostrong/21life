@@ -2,6 +2,9 @@
 
 The initial inclusion [MR44721](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721) is merged. The live catalog reports 9.3.1/90301 as checked on 11 December 2026. A new version is an update to the existing package, not a new inclusion request.
 
+
+The 9.3.2 update [MR61734](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61734) merged on 11 December 2026 after a successful pipeline. Official metadata now selects 9.3.2/90302 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. The public catalog API still reports 9.3.1/90301 as checked at 15:09 UTC; the next F-Droid build/index cycle is external.
+
 ## Sources and branch roles
 
 Use fdroid-prep for the F-Droid variant, Dev for development, main for the standard web/APK/IPA release. The package ID remains com.phyrexianarena.app. The authoritative accepted recipe is in [fdroiddata](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.phyrexianarena.app.yml). The local fdroid/metadata recipe contains the current build only; when submitting an update, append it to the official recipe and preserve previous accepted builds.
