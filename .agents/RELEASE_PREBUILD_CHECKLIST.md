@@ -4,6 +4,8 @@
 
 - [ ] Lost-finalization-ACK E2E: tenere interrotti anche i retry del vecchio documento fino al reload; verificare pending persistito, recupero e oracolo di un solo match per flusso. Non gareggiare con il retry automatico tra lettura journal e navigazione.
 
+- [ ] Dokploy deploy: una risposta2xx può essere vuota; parsare JSON solo se presente, poi verificare ID/titolo/stato del nuovo deployment. Se il parsing fallisce dopo la POST, fare readback prima di ogni retry per evitare doppi deploy. Incidente website04Dec recuperato senza ripetere l'avvio.
+
 - [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.
 
 - [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
@@ -114,3 +116,6 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Android core reproduction uses the same API35/default/x86_64 image,320x640/density160, three-button navigation and animation settings as CI. Expo Go can filter warning overlays present in standalone debug APKs. Close the specific visible debug banner before covered controls, retain logs and assert actual wizard/tab transitions. Reuse the retained APK during diagnosis before requesting another build.
 
 - [ ] Deploy web Docker: verificare il contesto effettivo, non solo il checkout completo. Se expo/hooks è escluso, escludere anche le fixture E2E che lo importano; non disabilitare TypeScript. Controllare versione Node reale del builder rispetto .node-version: Nixpacks24.10 non soddisfa24.21; usare il Dockerfile canonico e preservare gli arg pubblici configurati. Fallimento Dev01Dec recuperato via docker buildx history inspect/logs con ref breve anche dopo rimozione Dokploy.
+
+
+- [ ] Consolidamento website: il ramo statico puo avere registri/skill piu vecchi della app. Risolvere gli append per hunk e verificare che app/components/expo/hooks/lib/supabase/package-lock siano identici al main di rilascio prima delle modifiche di manutenzione; conservare source drop e ricevute gia pubblicate.

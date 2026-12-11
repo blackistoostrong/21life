@@ -13,6 +13,10 @@
 - Recupero: sostituire l’intercettazione/continuazione della route con un wrapper `fetch` limitato al test, lasciando concludere la mutazione server e trattenendo solo l’ACK client finché la finalizzazione non è in attesa; lint e typecheck locali passano. La CI va rilanciata prima del merge.
 - Prevenzione: testare concorrenza ritardando la consegna della risposta client senza completare una route Playwright già risolta; verificare che la scrittura remota avvenga prima dello sblocco dell’ACK.
 
+## 2026-12-04 — risposta vuota avvio website
+
+Nessun merge fallito. Pubblicazione autorizzata del solo website: upload, SHA e manifest remoto verificati, sorgente precedente conservata. application.deploy ha risposto con successo HTTP senza corpo; il parser JSON incondizionato ha interrotto il runner. Nessuna seconda POST: readback application.one conferma deploy1BYqGEoQ4LU7QSvu6_aLj DONE per candidato25e3ef5d. Smoke pubblico byte-identico PASS. Prevenzione: leggere il corpo come testo e parsare solo se presente; l'accettazione richiede comunque la nuova ricevuta di deployment. In caso di risposta incerta leggere stato remoto prima di riprovare.
+
 ## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
 - Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
 - La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.
@@ -185,3 +189,8 @@ Local reproduction on the existing CI APK confirmed password focus was lost bene
 ## 2026-11-30 — PR285 equivalent emulator and warning overlay
 
 Run46391007933/head5ccb passed login and notifications but failed at the wizard after player-count selection. The earlier Android37/gesture local emulator differed from CI Android35/default/three-button navigation. Reproduced locally using the retained APK and the exact CI image. Count2 bounds extended into the Android navigation region, and the React Native warning banner intercepted lower wizard/tab taps. Expo Go filters that warning automatically, explaining earlier renderer passes. Recovery centers the selected count, conditionally closes the specific debug banner through its own accessible label/close region, and asserts selection plus wizard/tab transitions. Three consecutive complete local live/archive cores, SDK oracles and cleanup passed before the combined push. No app recompilation was used to diagnose or verify these fixes.
+
+
+## 2026-12-11 — riallineamento sorgente website nella manutenzione Dev
+
+Merge locale origin/release/website-9.3.2 (93c1394a) nel nuovo candidato manutenzione, gia fast-forward daDev37e59eae a main21551a80: conflitti solo nei tre registri .agents e nel code map SKILL, per append concorrenti. Nessuna compilazione/push cleanup avviata. Riletti remotimain21551a80/Dev37e59eae/website93c1394a e PR307MERGEDf886882b; buildF-Droid48749696943 resta indipendente sul suo tagimmutabile. Recupero: conservare entrambi i blocchi di ciascuno dei4hunk, poi zero unmerged/marker e identita del runtime app conmain215 prima di quality. Non scegliere interi documenti ours/theirs e non riportare runtime9.3.1 dal ramo website.
