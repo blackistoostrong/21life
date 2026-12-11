@@ -13,6 +13,10 @@
 - Recupero: sostituire l’intercettazione/continuazione della route con un wrapper `fetch` limitato al test, lasciando concludere la mutazione server e trattenendo solo l’ACK client finché la finalizzazione non è in attesa; lint e typecheck locali passano. La CI va rilanciata prima del merge.
 - Prevenzione: testare concorrenza ritardando la consegna della risposta client senza completare una route Playwright già risolta; verificare che la scrittura remota avvenga prima dello sblocco dell’ACK.
 
+## 2026-12-04 — risposta vuota avvio website
+
+Nessun merge fallito. Pubblicazione autorizzata del solo website: upload, SHA e manifest remoto verificati, sorgente precedente conservata. application.deploy ha risposto con successo HTTP senza corpo; il parser JSON incondizionato ha interrotto il runner. Nessuna seconda POST: readback application.one conferma deploy1BYqGEoQ4LU7QSvu6_aLj DONE per candidato25e3ef5d. Smoke pubblico byte-identico PASS. Prevenzione: leggere il corpo come testo e parsare solo se presente; l'accettazione richiede comunque la nuova ricevuta di deployment. In caso di risposta incerta leggere stato remoto prima di riprovare.
+
 ## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
 - Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
 - La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.
@@ -213,3 +217,30 @@ Run46391007933/head5ccb passed login and notifications but failed at the wizard 
 ## 2026-12-10 — Riallineamento variante F-Droid9.3.2
 
 Merge5ad86054 candidato standard in release/fdroid-9.3.2 dafdroid-prep0aa4bf4d: conflitti attesi in PROJECT_CHECKLIST, gitattributes, push-device, suo test e solo test:scripts di package.json. Azioni dipendenti F-Droid fermate; PR306 riletta OPEN/MERGEABLE, head5ad86054; ref remoti main69310dfe/fdroid-prep0aa4bf4d confermati prima della risoluzione. Causa: stub push e contratti della variante divergono intenzionalmente dal client FCM standard; append storiche e testscript nuovi incontrano append variante. Recupero per hunk: conservare stub e contratto pushdisabilitato F-Droid revisionati, unire liste testscript e attributi, mantenere tutte le registrazioni. Non ripristinare expo-notifications/Sentry, non scegliere interi documenti ours/theirs. Nessun build/tag/deploy F-Droid prima di zero unmerged/marker e verifica grafo variante.
+
+## 2026-12-11 — riallineamento sorgente website nella manutenzione Dev
+
+Merge locale origin/release/website-9.3.2 (93c1394a) nel nuovo candidato manutenzione, gia fast-forward daDev37e59eae a main21551a80: conflitti solo nei tre registri .agents e nel code map SKILL, per append concorrenti. Nessuna compilazione/push cleanup avviata. Riletti remotimain21551a80/Dev37e59eae/website93c1394a e PR307MERGEDf886882b; buildF-Droid48749696943 resta indipendente sul suo tagimmutabile. Recupero: conservare entrambi i blocchi di ciascuno dei4hunk, poi zero unmerged/marker e identita del runtime app conmain215 prima di quality. Non scegliere interi documenti ours/theirs e non riportare runtime9.3.1 dal ramo website.
+
+
+## 2026-12-11 — manutenzione comune nella variante F-Droid
+
+Merge locale980b0fb2 nel candidato dafdroid-prepf886882b:5conflitti limitati aMERGE_FAILURES/prebuild e3guideF-Droid, per appendstorici e sostituzione delle istruzioni9.3.1 con stato9.3.2 accettato. PR307MERGEDf886 ePR308/309OPENhead980b riletti; reference48749696943SUCCESS eMRufficiale61734MERGED/pipelineSUCCESS. Nessuna compilazione/push del candidato variante prima della risoluzione. Recupero: unire gli storici, selezionare per hunk lo stato corrente verificato delle guide e conservare i dettagli validi della toolchain; verificare stubpush/Sentry/login/config/plugins invariati e delta lock limitatoTerser. Tagpubblici invariati; nessun bypass.
+
+## 2026-12-11 — gate CodeQL manutenzione #308/#309
+
+PR308/309 OPEN/BLOCKED head980b0fb2, nessun merge tentato. Job analyze SUCCESS ma checkCodeQL150074229343 FAILURE:2high js/bad-tag-filter inwebsite/build.mjs48/53, regexSCRIPT case-sensitive. VariantePR310OPENffa5dde4. Mainproduzione21551a80/Dev37e59eae/fdroidf886 invariati. Causa: consolidamento del generatore statico prima fuori dal ramo principale; raccolta hashCSP non comprendevaSCRIPT maiuscolo. Recupero richiesto: parsing dei tag e attributiSRC case-insensitive, regressione del builder effettivo con tag mixed-case e corpo esterno escluso; nuovo CodeQL verde prima di merge/deploy. Nessuna deroga o soppressione del finding.
+
+
+## 2026-12-11 — ritorno fixCSP nella manutenzione F-Droid
+
+Merge locale7a1a6a12 in candidatoffa5dde4 fermo su3file: append nei2registri e lista test:scripts rootJSON (variante mantiene due contrattiFDroid aggiuntivi). PR308/309 nuovehead7a1a ePR310OPENffa5 verificati; nessun build/push dipendente. Risolvere registri conentrambe append; conservare ogni campo variante del packageJSON e unire solo la lista test includendo website-csp.test.mjs. Verificare inclusione di tutti i teststandard e dei contratti FDroid, SDK/stubimmutati, quindi riprendereCI.
+
+## 2026-12-11 — completamento parserCSP, check CodeQL7a1a
+
+Check150079667391 restaFAILURE su7a1a: corretti i tagmaiuscoli, le2annotazioni ora richiedono chiusureHTML valide con spazi (</script >). Nessun merge/deploy. Abbandonare il riconoscimento regex dei tag: usare htmlparser2 gia pinned nel root, attribuiti HTML canonici e hash del testo inline; testintegrato su outputisolato includera case/closing whitespace/CRLF/data-src/script esterno/commenti. Mantenere CSPoutputattuale byteidentico per le pagine esistenti e CodeQLobbligatorioverde.
+
+
+## 2026-12-11 — ritorno parserHTML nel candidato F-Droid
+
+Mergea8d2f3b8 ind7ba27b0 fermo solo sul registroMERGE_FAILURES per appendconcorrenti; codice/parser/test e guide applicati automaticamente. PR308OPENheada8d2/PR310OPENheadd7ba riletti; nessun build/push dipendente. Risoluzione: conservare entrambe le registrazioni, zero unmerged/marker e readinessF-Droid prima delpush. Pipelinecompleta sul nuovoSHA resta richiesta.

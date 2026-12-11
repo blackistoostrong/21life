@@ -26,3 +26,6 @@ CLAUDE.md
 tests
 # Local QA/build artifacts are not application inputs.
 artifacts
+
+# Independent static site is built from its own Docker context.
+website

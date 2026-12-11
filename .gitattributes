@@ -50,3 +50,4 @@ supabase/migrations/20261120080129_arena_match_conflict_http_status.sql text eol
 fdroid/metadata/*.yml text eol=lf
 supabase/migrations/20261210094433_live_game_telemetry_version_queue_health.sql text eol=lf
 supabase/migrations/20261210154758_recommend_v9_3_2_runtime_update.sql text eol=lf
+fdroid/metadata/*.yml text eol=lf
