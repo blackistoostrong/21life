@@ -1,0 +1,1 @@
+Preferenze notifiche più affidabili, con stati chiari di caricamento, salvataggio e riprova. Diagnostica sync per versione, piattaforma e operazioni offline in attesa. Descrizione, icona 21Life approvata e screenshot aggiornati. Restano esclusi accesso Google, push nativo e Sentry.

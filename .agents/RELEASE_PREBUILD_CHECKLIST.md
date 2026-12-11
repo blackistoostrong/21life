@@ -1,5 +1,9 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Promozione9.3.2: migrazione20261210094433 verificata SOLO Dev, SHA2561618442036ec9cc4ce015bb744df12ccf84ebb1a73ef3f31b27d379450bb5afd. Prima di nuovi client in produzione servono autorizzazione PM e applicazione/verifica dello schema additivo. Registrazione push e preferenze sono codice Expo: una distribuzione Android richiede APK9.3.2/90302. Export Hermes e rendering browser non certificano la ricezione FCM/APNs su dispositivo fisico.
+
+- [ ] Lost-finalization-ACK E2E: tenere interrotti anche i retry del vecchio documento fino al reload; verificare pending persistito, recupero e oracolo di un solo match per flusso. Non gareggiare con il retry automatico tra lettura journal e navigazione.
+
 - [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.
 
 - [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
@@ -87,6 +91,7 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Back-merge main/Dev: controllare checklist concorrenti; zero marker di conflitto e zero file unmerged prima di build/deploy.
 - [ ] Unit test importazione: fixture offline per API esterne; HTTP403 esterni non giustificano bypass dei controlli merge.
 - [ ] Shared web Button style changes: run desktop/mobile life-feedback E2E with normal/system/app reduced motion before promotion.
+- [ ] Delayed Web live-game RPC tests: delay response delivery outside Playwright route resolution, and verify server mutation ACK is held while terminal finalization waits.
 
 ## Prossima release — mandato PM 2026-11-16
 
@@ -111,3 +116,5 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Deploy web Docker: verificare il contesto effettivo, non solo il checkout completo. Se expo/hooks è escluso, escludere anche le fixture E2E che lo importano; non disabilitare TypeScript. Controllare versione Node reale del builder rispetto .node-version: Nixpacks24.10 non soddisfa24.21; usare il Dockerfile canonico e preservare gli arg pubblici configurati. Fallimento Dev01Dec recuperato via docker buildx history inspect/logs con ref breve anche dopo rimozione Dokploy.
 
 - [ ] Riallineamento F-Droid: codice condiviso dalla release standard richiesta, adattamenti della variante isolati e revisionati; nessun file condiviso obsoleto né marker/file unmerged.
+
+- [ ] Riallineamento F-Droid9.3.2: verificare hunk stubpush/contratti variante e unione scriptcheck prima di compilare; nessun import expo-notifications/Sentry nel grafo mobile, zero unmerged/marker e metadata storica preservata.

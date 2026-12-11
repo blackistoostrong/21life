@@ -1,6 +1,7 @@
 export type PushState =
   | "idle"
   | "registering"
+  | "timed_out"
   | "registered"
   | "denied"
   | "unavailable"

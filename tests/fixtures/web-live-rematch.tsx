@@ -29,7 +29,7 @@ function Owner({actor}:{actor:string}){
   session:{journal:{...journal,persist:()=>{journalWrites++;journal.persist();}},record:null,
    flush:async()=>{syncs++;return true;},beginRoundCommand:()=>scope.begin('command')},
   selection:{isDraw:true,winnerKey:'',winCondition:null,duration:'0'},enqueue:()=>{},
-  presentation:{enterTrackerLandscape:()=>{},restoreDefaultTrackerDisplay:()=>{},runRoulette:()=>{},
+  presentation:{enterTrackerPortrait:()=>{},restoreDefaultTrackerDisplay:()=>{},runRoulette:()=>{},
    onRoundCreated:()=>setRecap(null),onSetupRequired:next=>{setSeats(next.seats);setRecap(null);}}});
  useLayoutEffect(()=>{start=()=>{void commands.startGame(previousSetup,previous);};currentJournal=journal;close=()=>setRecap(null);},[commands,journal]);
  return <output data-testid="rematch-state">{JSON.stringify({actor,open:Boolean(recap),starting:commands.starting,seats})}</output>;

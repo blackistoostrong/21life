@@ -1,0 +1,20 @@
+Segui la tua prossima partita Commander e ritrova i risultati del tuo gruppo in un unico posto.
+
+AL TAVOLO
+Gestisci punti vita, danni da comandante, veleno e altri segnalini. Segna eliminazioni e risultato finale. Avvia una partita rapida locale o recupera una partita live quando la connessione si interrompe.
+
+PER IL TUO PLAYGROUP
+Riunisci giocatori e mazzi in un Playgroup. Consulta storico, classifiche, stagioni, premi e andamento dei colori. Leggi i risultati personali e dei mazzi nel contesto delle partite giocate e scegli se condividere una pagina pubblica del gruppo.
+
+I TUOI MAZZI
+Importa da Archidekt o Moxfield e scegli gli artwork dei comandanti. Le immagini si caricano quando servono, senza scaricare un'intera collezione inutilizzata.
+
+SU TELEFONO E TABLET
+Tavolo leggibile, comandi ampliati su tablet, interfaccia italiana e inglese, preset salvati, rivincite e recap del Playgroup condivisi solo su tua scelta.
+
+L'EDIZIONE F-DROID
+App open source con licenza MIT. Questa edizione usa accesso email/password e notifiche interne; accesso Google, push Expo/FCM e Sentry sono esclusi.
+
+Account, dati condivisi, importazioni, artwork, controlli antiabuso ed email usano servizi di rete ospitati e di terze parti, non configurabili dall'utente. Richiedono connessione. Il recupero locale non rende tutte le funzioni disponibili offline. I registri di accesso autenticato e la diagnostica aggregata della sincronizzazione sono inviati al backend 21Life per impostazione predefinita; la diagnostica non contiene il contenuto delle partite.
+
+Contenuto fan non ufficiale, senza affiliazione o approvazione di Wizards of the Coast o dei servizi citati.

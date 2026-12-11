@@ -60,6 +60,11 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   await page.evaluate(() => localStorage.setItem('live-onboarding-v1', 'done'));
   await page.getByTestId('live-start').click();
   await expect(page.getByTestId('live-end')).toBeVisible({ timeout: 20_000 });
+  for (const seat of await page.locator('[data-player-key]').all()) {
+    const artRotation = await seat.getByTestId('live-commander-art').evaluate(element => getComputedStyle(element).transform);
+    const canvasRotation = await seat.getByTestId('live-player-canvas').evaluate(element => getComputedStyle(element).transform);
+    expect(artRotation).toBe(canvasRotation);
+  }
   // Sync feedback belongs in the central toolbar, outside the players' cards.
   const syncIndicator = page.getByTestId('live-center-toolbar').getByTestId('live-sync-indicator');
   await expect(syncIndicator).toBeVisible();
@@ -80,7 +85,7 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await page.getByRole('button',{name:'Tools',exact:true}).click();
   }else{
     await expect(page.getByRole('button',{name:'Tools',exact:true})).toHaveCount(0);
-    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Landscape view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Portrait view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
     const boxes=await page.getByTestId('live-center-toolbar').locator(':scope > div > *').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return{x:box.x,y:box.y,width:box.width,height:box.height};}));
     expect(boxes).toHaveLength(10);
     const vertical=toolbarBox!.height>toolbarBox!.width;
@@ -200,34 +205,79 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await expect(page.getByTestId('live-journal-warning')).toHaveCount(0);
     await expect.poll(async () => (await journal())?.serverRecord.state.players[0].life).toBe(before - 5);
   }
-  await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
-  await page.getByTestId('live-end').focus();
-  await page.keyboard.press('Enter');
-  const endDialog = page.getByRole('dialog');
-  await expect(endDialog).toBeVisible();
-  await endDialog.getByRole('button', { name: /^Close$|^Chiudi$/ }).click();
-  await expect(page.getByTestId('live-end')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await page.getByTestId('live-winner').first().click();
-  await page.getByTestId('live-win-last_standing').click();
+  await page.evaluate(() => {
+    const scope = window as unknown as {
+      __qaMutationStarted?: Promise<void>;
+      __qaMutationResponseStatus?: number;
+      __qaReleaseMutationResponse?: () => void;
+      __qaRestoreFetch?: () => void;
+    };
+    let release!: () => void;
+    let notify!: () => void;
+    const releaseResponse = new Promise<void>(resolve => { release = resolve; });
+    scope.__qaMutationStarted = new Promise<void>(resolve => { notify = resolve; });
+    scope.__qaReleaseMutationResponse = release;
+    const originalFetch = window.fetch.bind(window);
+    scope.__qaRestoreFetch = () => { window.fetch = originalFetch; };
+    window.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      const response = await originalFetch(input, init);
+      if (url.includes('/rest/v1/rpc/apply_live_game_mutation')
+        && sessionStorage.getItem('qa-delay-mutation-ack') === '1') {
+        sessionStorage.setItem('qa-delay-mutation-ack', '0');
+        scope.__qaMutationResponseStatus = response.status;
+        notify();
+        if (response.ok) await releaseResponse;
+      }
+      return response;
+    };
+    sessionStorage.setItem('qa-delay-mutation-ack', '1');
+  });
   let lostFinalizationResponse = false;
-  if (process.env.E2E_GROUP_ID) {
-    await page.route('**/rest/v1/rpc/finalize_live_game*', async (route) => {
-      if (lostFinalizationResponse) return route.continue();
-      const response = await route.fetch();
-      expect(response.ok()).toBe(true);
-      lostFinalizationResponse = true;
-      await route.abort();
+  let allowFinalizationResponses = false;
+  try {
+    await page.getByRole('button', { name: /Reduce life for|Riduci punti vita di/ }).first().click();
+    await page.evaluate(() => (window as unknown as { __qaMutationStarted: Promise<void> }).__qaMutationStarted);
+    expect(await page.evaluate(() => (window as unknown as { __qaMutationResponseStatus?: number }).__qaMutationResponseStatus)).toBe(200);
+    await page.getByTestId('live-end').focus();
+    await page.keyboard.press('Enter');
+    const endDialog = page.getByRole('dialog');
+    await expect(endDialog).toBeVisible();
+    await endDialog.getByRole('button', { name: /^Close$|^Chiudi$/ }).click();
+    await expect(page.getByTestId('live-end')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.getByTestId('live-winner').first().click();
+    await page.getByTestId('live-win-last_standing').click();
+    if (process.env.E2E_GROUP_ID) {
+      await page.route('**/rest/v1/rpc/finalize_live_game*', async (route) => {
+        // Keep retries unacknowledged in the old document. Releasing just the
+        // first lost response races an automatic successful retry with reload.
+        if (lostFinalizationResponse) return allowFinalizationResponses ? route.continue() : route.abort();
+        const response = await route.fetch();
+        expect(response.ok()).toBe(true);
+        lostFinalizationResponse = true;
+        await route.abort();
+      });
+    }
+    await page.getByTestId('live-save').click();
+    await expect.poll(async () => (await journal())?.pendingFinalization).not.toBeNull();
+  }
+  finally {
+    await page.evaluate(() => {
+      const scope = window as unknown as { __qaReleaseMutationResponse?: () => void; __qaRestoreFetch?: () => void };
+      scope.__qaReleaseMutationResponse?.();
+      scope.__qaRestoreFetch?.();
     });
   }
-  await page.getByTestId('live-save').click();
   if (process.env.E2E_GROUP_ID) {
     await expect.poll(() => lostFinalizationResponse).toBe(true);
     await expect.poll(async () => (await journal())?.pendingFinalization != null).toBe(true);
-    await page.unroute('**/rest/v1/rpc/finalize_live_game*');
-    await page.reload();
+    const navigation = page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame() })
+      .then(() => { allowFinalizationResponses = true; });
+    await Promise.all([navigation, page.reload()]);
   }
   await expect(page.getByText(/Game saved|Partita salvata/).first()).toBeVisible({ timeout: 20_000 });
+  if (process.env.E2E_GROUP_ID) await page.unroute('**/rest/v1/rpc/finalize_live_game*');
   await expect(page.getByRole('button', { name: /Share|Condividi/ })).toBeVisible();
   if (checkDisplay) await expect.poll(() => page.evaluate(() => window.trackerDisplayMonitor?.active)).toBe(0);
   await page.getByRole('button', { name: /Rematch · same decks|Rivincita · stessi mazzi/ }).click();
