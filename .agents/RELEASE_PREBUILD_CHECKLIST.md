@@ -4,6 +4,8 @@
 
 - [ ] Lost-finalization-ACK E2E: tenere interrotti anche i retry del vecchio documento fino al reload; verificare pending persistito, recupero e oracolo di un solo match per flusso. Non gareggiare con il retry automatico tra lettura journal e navigazione.
 
+- [ ] Dokploy deploy: una risposta2xx può essere vuota; parsare JSON solo se presente, poi verificare ID/titolo/stato del nuovo deployment. Se il parsing fallisce dopo la POST, fare readback prima di ogni retry per evitare doppi deploy. Incidente website04Dec recuperato senza ripetere l'avvio.
+
 - [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.
 
 - [ ] Promozioni main/Dev: verificare ancestry prima del ciclo CI, anche quando il contenuto dei fix precedenti è stato cherry-picked. Se il merge riporta implementazioni live monolitiche vecchie, confrontare con gli owner attuali e i relativi test; risolvere per hunk, preservare i registri di entrambi i rami, confrontare l'albero col candidato certificato e usare merge commit per mantenere l'ancestry.
@@ -118,3 +120,9 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Riallineamento F-Droid: codice condiviso dalla release standard richiesta, adattamenti della variante isolati e revisionati; nessun file condiviso obsoleto né marker/file unmerged.
 
 - [ ] Riallineamento F-Droid9.3.2: verificare hunk stubpush/contratti variante e unione scriptcheck prima di compilare; nessun import expo-notifications/Sentry nel grafo mobile, zero unmerged/marker e metadata storica preservata.
+
+
+- [ ] Consolidamento website: il ramo statico puo avere registri/skill piu vecchi della app. Risolvere gli append per hunk e verificare che app/components/expo/hooks/lib/supabase/package-lock siano identici al main di rilascio prima delle modifiche di manutenzione; conservare source drop e ricevute gia pubblicate.
+
+
+- [ ] Manutenzione comune F-Droid: distinguere guide obsolete9.3.1 da vincoli tecnici ancora validi. Mantenere storici e toolchain verificata; confrontare package/config/plugin/login/stubpush/Sentry con la variante precedente, senza reintrodurre integrazioni standard durante il merge dei soli fix comuni.

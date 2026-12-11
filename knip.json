@@ -4,7 +4,11 @@
     "instrumentation*.ts",
     "sentry.*.config.ts",
     "scripts/**/*.{js,mjs,cjs}",
-    "tests/**/*.test.ts"
+    "tests/**/*.test.ts",
+    "tests/server-only.ts",
+    "tests/fixtures/table-preset-storage.ts",
+    "tests/fixtures/web-active-game-ports.ts",
+    "tests/e2e/fixtures/native-match-owners.ts"
   ],
   "project": [
     "app/**/*.{ts,tsx,css}",
@@ -17,8 +21,7 @@
   "ignoreBinaries": [
     "netstat",
     "findstr",
-    "expo",
-    "maestro"
+    "expo"
   ],
   "ignoreDependencies": [
     "braces",

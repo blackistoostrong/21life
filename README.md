@@ -81,7 +81,7 @@ npm run quality             # native checks
 
 Native build profiles live in [expo/eas.json](expo/eas.json). Database migrations are in [supabase/migrations](supabase/migrations); deployment and operational instructions are documented in the repository. Use a separate development backend for tests.
 
-`Dev` is the integration branch, `main` is the production source, and `fdroid-prep` maintains the distribution-specific variant.
+`Dev` is the integration branch, `main` is the production source, and `fdroid-prep` maintains the distribution-specific variant. The independent 21life.win source is in [website/](website/README.md). See the [documentation index](docs/README.md) for current release, operations and F-Droid instructions.
 
 ## Feedback and contributions
 
