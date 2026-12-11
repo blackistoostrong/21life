@@ -1,82 +1,39 @@
-# F-Droid-style release readiness
+# F-Droid release readiness
 
-Version 8.0.0 has been submitted to the official F-Droid `fdroiddata`
-repository. The source build and validation pipeline pass; inclusion is now
-waiting for F-Droid maintainer review.
+21Life is included in F-Droid. The original inclusion request [44721](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721) is merged; it is no longer waiting for initial review. On 11 December 2026 the live package API reports 9.3.1/90301. The 9.3.2 source is the annotated tag fdroid-v9.3.2 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. Its reference build is [48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943); publication to the official catalog follows the F-Droid build and index cycle.
 
-## Current assessment
+## Variant and source
 
-- Source and license: repository source is public-facing and the project has an
-  MIT license.
-- Build model: Expo/React Native produces an unsigned Android APK entirely from
-  source. Expo modules are built from source and Gradle/JVM targets are aligned
-  for the F-Droid build environment.
-- Network services: the app depends on a self-hosted Supabase backend, Scryfall,
-  Archidekt, Moxfield, EDHREC, Resend, Turnstile, optional Google OAuth, optional
-  Expo Push, and optional Sentry diagnostics. These may require F-Droid
-  Anti-Feature disclosure.
-- Tracking: Sentry is disabled unless `EXPO_PUBLIC_SENTRY_ENABLED=true`; the
-  F-Droid build flag disables Sentry initialization and removes the Expo Sentry
-  config plugin from generated native config.
-- Optional proprietary service entry points: the F-Droid build flag hides Google
-  sign-in on Android so email/password remains the primary auth path.
-- Assets: bundled brand assets are documented in `docs/ASSET_PROVENANCE.md`.
-  Commander card imagery is fetched at runtime and is not bundled in the APK.
-- Naming risk: `phyrexianarena`, `MTG`, `Magic: The Gathering`, and `Commander`
-  are legally sensitive signals. Maintainer decision for the current public
-  build: keep the existing domain/package/scheme and bundled mana symbols for
-  the first submission attempt, because the user-facing branding is not centered
-  on those internal identifiers. If a store review rejects the app on this
-  basis, prepare a follow-up flavor with neutral identifiers and replacement
-  symbols.
-- App display name: Android now uses `21Life`.
-- Repository name: a pure GitHub repository rename to `MTG_Tracker_Analytics`
-  is low-impact for code and Git history. GitHub redirects normal web and git
-  operations from the old repository URL, but existing local clones should still
-  update `origin`, GitHub Pages URLs are the notable exception, and the old name
-  must not be reused by a new repository because that can break redirects.
+Use fdroid-prep for this variant. Dev and main include the standard Google, push and Sentry integrations; running the F-Droid verifier on a standard installation is expected to reject those dependencies. Shared fixes come from main with reviewed variant adaptations.
 
-## F-Droid build flag
+The F-Droid build removes Sentry and expo-notifications from the mobile dependency graph, hides Google sign-in and keeps email/password and in-app notifications. Photo-library access is absent from every variant. Expo Android modules build from source. The release recipe preserves R8, reproducibility patches, a pinned toolchain and the reviewed source/binary scanner rules.
 
-Set these variables for a F-Droid-oriented Android build:
+## Non-Free Network Services
 
-```text
+NonFreeNet discloses fixed hosted and third-party services: the 21Life backend, Scryfall, Archidekt, Moxfield, EDHREC, Resend and Turnstile. Network access is required for accounts, shared data, artwork and imports; local recovery is not a claim that every feature works offline.
+
+## Tethered Network Services
+
+TetheredNet discloses the fixed 21Life backend for account and Playgroup features. Tracking discloses authenticated access records and aggregate game-sync diagnostics sent by default. Sentry and native push are excluded; the telemetry counters do not include gameplay content.
+
+## Build and verification
+
+Use these settings on a clean fdroid-prep checkout:
+
+```sh
 APP_VARIANT=fdroid
 EXPO_PUBLIC_FDROID_BUILD=true
 EXPO_PUBLIC_SENTRY_ENABLED=false
-```
-
-The standard APK/Obtainium build keeps optional Google sign-in and mobile push
-notifications available. The F-Droid branch hides Google sign-in, removes
-Sentry from the mobile dependency graph, disables Expo Push, removes
-`expo-notifications`, and uses email/password as the primary login path. Photo
-library access is absent from every build variant.
-
-Run the local verifier before exporting the Android build:
-
-```bash
+EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS=true
+npm ci
+npm --prefix expo ci
 npm run verify:fdroid
-APP_VARIANT=fdroid EXPO_PUBLIC_FDROID_BUILD=true EXPO_PUBLIC_SENTRY_ENABLED=false npm --prefix expo run android:bundle:check
+npm run quality
+npm --prefix expo run quality
 ```
 
-Official F-Droid metadata draft:
+Generate Android with those variables exported, then build unsigned with -PfdroidBuild=true and arm64-v8a. The tagged reference workflow builds twice and requires byte-identical unsigned APKs before signing the reference with the existing developer key. The official recipe in fdroiddata preserves all accepted historical versions.
 
-```text
-fdroid/metadata/com.phyrexianarena.app.yml
-```
+## Listing and publication
 
-Operational checklist:
-
-```text
-docs/FDROID_OFFICIAL_SUBMISSION.md
-```
-
-## Submission status
-
-- Official merge request: <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721>
-- `fdroid build`, APK checks, lint, scanner, and pipeline validation pass.
-- `NonFreeNet` is declared for the fixed hosted and third-party network services.
-- Store text and changelog live upstream under `fastlane/metadata/android/en-US`.
-- Remaining work is external maintainer review and any requested follow-up.
-- Keep the neutral-identity fallback plan only if store review rejects the
-  current name, domain, or symbols.
+English and Italian descriptions, changelogs, approved icons and three real screenshots per language live in fastlane/metadata/android. See [capture provenance](FDROID_STORE_9.3.2.md), [submission procedure](FDROID_OFFICIAL_SUBMISSION.md) and [release evidence](RELEASE_9.3.2_2026-12-11.md). The repository is blackistoostrong/21life; old repository names are historical redirects, not a pending rename.

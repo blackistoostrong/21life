@@ -15,6 +15,23 @@ const fdroidPermissionsPlugin = read('expo/plugins/with-fdroid-blocked-permissio
 const fdroidDocs = read('docs/FDROID_RELEASE_READINESS.md');
 const metadata = read('fastlane/metadata/android/en-US/full_description.txt');
 const fdroidMetadata = read('fdroid/metadata/com.phyrexianarena.app.yml');
+const mobilePackage = JSON.parse(read('expo/package.json'));
+const mobileVersion = JSON.parse(read('expo/app.json')).expo;
+if (!mobilePackage.expo?.autolinking?.android?.buildFromSource?.includes('.*')) {
+  failures.push('Every Expo Android module must build from source');
+}
+if ((fdroidMetadata.match(/versionName:/g) ?? []).length !== 1) {
+  failures.push('Initial F-Droid submission must contain only the latest build');
+}
+if (!fdroidMetadata.includes('    scandelete:\n      - node_modules\n      - expo/node_modules')) {
+  failures.push('F-Droid source scanner must delete dependency binaries before building');
+}
+if (!fdroidMetadata.includes(String.raw`printf '\norg.gradle.workers.max=1\n'`) || !fdroidMetadata.includes("grep -qx 'android.enableMinifyInReleaseBuilds=true'")) {
+  failures.push('F-Droid recipe must preserve and verify the generated R8 property');
+}
+if (fdroidMetadata.includes('\r') || /[ \t]+$/m.test(fdroidMetadata)) {
+  failures.push('F-Droid metadata must use LF without trailing whitespace');
+}
 
 if (appConfig.includes('@sentry/react-native/expo')) {
   failures.push('F-Droid branch must not include the Sentry Expo plugin');
@@ -28,6 +45,9 @@ if (!appConfig.includes("'./plugins/with-fdroid-blocked-permissions'") || !fdroi
 if (!env.includes('EXPO_PUBLIC_FDROID_BUILD')) {
   failures.push('Expo env helpers must expose EXPO_PUBLIC_FDROID_BUILD');
 }
+if (!fdroidReleasePlugin.includes('android.enableMinifyInReleaseBuilds')) {
+  failures.push('F-Droid release must enable R8 minification');
+}
 if (!fdroidReleasePlugin.includes('fdroidBuild') || !fdroidReleasePlugin.includes('!isFdroidBuild')) {
   failures.push('F-Droid release build plugin must make release signing conditional');
 }
@@ -37,8 +57,8 @@ if (!sentryRuntime.includes('sentryEnabled = false')) {
 if (!androidLogin.includes("Platform.OS === 'android' && !isFdroidBuild()")) {
   failures.push('Google login must be hidden in Android F-Droid builds');
 }
-if (!read('expo/app/_layout.tsx').includes('!isFdroidBuild()')) {
-  failures.push('Expo Push notifications must be disabled in F-Droid builds');
+if (!read('expo/app/_layout.tsx').includes('<AppNotificationListener />') || read('expo/components/app-notification-listener.tsx').includes('expo-notifications')) {
+  failures.push('F-Droid must preserve in-app notifications without the native push SDK');
 }
 if (read('expo/package.json').includes('@sentry/react-native')) {
   failures.push('F-Droid branch must not depend on @sentry/react-native');
@@ -84,10 +104,10 @@ for (const text of [
     failures.push(`F-Droid docs must mention ${text}`);
   }
 }
-if (!metadata.includes('AutoName: 21Life')) {
+if (read('fastlane/metadata/android/en-US/title.txt').trim() !== '21Life') {
   failures.push('Fastlane metadata must use the Android display name');
 }
-for (const text of ['NonFreeNet', 'REPLACE_WITH_FDROID_RELEASE_COMMIT_SHA', 'app-release-unsigned.apk']) {
+for (const text of ['NonFreeNet', `versionName: ${mobileVersion.version}`, `versionCode: ${mobileVersion.android.versionCode}`, 'app-release-unsigned.apk']) {
   if (!fdroidMetadata.includes(text)) {
     failures.push(`F-Droid metadata draft must mention ${text}`);
   }

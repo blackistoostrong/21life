@@ -1,0 +1,1 @@
+Refreshed interface and tablet controls. Improved game recovery, synchronization, history and statistics. Local table presets, rematch validation and voluntary Playgroup recaps. Artwork loads on demand. F-Droid build excludes Google login, native push and Sentry.

@@ -1,5 +1,16 @@
 # Project checklist
 
+## Current — 9.3.2 release
+
+- [x] Production web, signed Android and unsigned iOS released from main21551a80; public hashes/version/SHA verified. Independent website93c1394a updated and verified. See docs/RELEASE_9.3.2_2026-12-11.md.
+- [x] F-Droid source PR307 mergedf886882b after complete CI, three phone cores and one tablet with cleanup. Annotated fdroid-v9.3.2 verified.
+- [ ] F-Droid reproducible reference build48749696943, official recipe update/pipeline and catalog status.
+- [ ] Post-release cleanup candidate: preserve website source, remove two unused adapters, patch Terser, update pinned Actions/dependency groups and current guides; local quality passed (1088web/100script/897Expo,161web/154native floors, no warnings); remote CI, merge and backed-up PR/branch cleanup remain required.
+
+## Historical task entries
+
+Older pending entries below may be superseded by later completed releases; preserve their incident and decision evidence.
+
 - [ ] PM09Dec hotfix web live game 9.3.1: fix coalesced finalization flush (wait for current sync, rerun terminal operation) and rotate commander art with player canvas; verify targeted web regressions, main CI/build, then deploy only Dokploy production web. No Expo/DB/version/tag/APK/IPA changes. Initial CI hit `route.fulfill: Route is already handled`; second CI hit the same Playwright issue at `route.continue()`. Reworked the test to delay client ACK after the remote mutation, avoiding route handling; local ESLint, TypeScript, and diff checks pass, new CI pending.
 
 - [ ] PM05Dec Resume web/Android + logo IPA9.3.1: PR298 candidato combinato. Owner nativo useNativeArenaActiveGame per letture account/gruppo/focus cancellabili/latest-request; notifiche ended/cancelled isolate per id e ricontrollo join/reconnect, con fine confermata mantenuta oltre blur. PlaygroupResume usa lo stesso owner remoto e un indicatore locale separato: conclusione invalida la copia attiva conosciuta senza cancellare journal né nascondere pendingCancel/pendingFinalization. TableScreen usa il nuovo owner. Tracker/salvataggi/sync/storage invariati. ManaLogo bypasscacheURI solo su iOS, asset approvato invariato. Home nativa riprodotta ROSSA prima;42regressioni Reactweb/native desktop/mobile PASS (focus/late reply/account/gruppo/unmount/reconnect/terminal/missed event/network offline/pending operations). QualityExpo894+3skip/ratchet151/lint/typecheck/asset/knip e iOSready PASS; qualityweb e nuovi exportAndroid/iOS sul candidato finale in corso. CI/merge main/APKfirmata e IPAproduction9.3.1/90301 con verifica artifact finale pendenti. WebResume già produzioneDONE/readiness200 sufe6a67ee. Tagv9.3.1 immutabile; Android buildmain candidata firmata per installazione manuale, non sostituire release/tag pubblicati. Nessuno spegnimento automatico.

@@ -904,5 +904,23 @@
     "branches": 97,
     "functions": 100,
     "statements": 100
+  },
+  "../packages/features/brand-icons/icons.ts": {
+    "statements": 0,
+    "branches": 0,
+    "functions": 0,
+    "lines": 0
+  },
+  "../packages/features/playgroup-guide/copy.ts": {
+    "statements": 0,
+    "branches": 0,
+    "functions": 0,
+    "lines": 0
+  },
+  "../packages/features/table-presets/labels.ts": {
+    "statements": 0,
+    "branches": 0,
+    "functions": 0,
+    "lines": 0
   }
 }

@@ -1,1 +1,1 @@
-Commander life counter, playgroup stats, deck history, and live match tools
+Commander life tracker, decks and playgroup stats, with offline game recovery

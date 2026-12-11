@@ -14,7 +14,7 @@ Rapporto e limiti in `REMEDIATION_9.3.1_2026-12-10.md`.
 Il pacchetto v2 comprende database a snapshot, Storage con xattr, ruoli senza
 password, owner/ACL, configurazione risolta dei servizi e copie dei bind mount
 di inizializzazione, inventario e checksum anche del manifest. **La configurazione
-include credenziali**: directory0700/file0600, trasferimento solo su rclone crypt,
+include credenziali**: directory mode 0700 and file mode 0600, trasferimento solo su rclone crypt,
 nessun allegato pubblico. Il job verifica i byte trasferiti con rclone check
 --download prima del marker off-site. Conservare separatamente il recupero del
 remote cifrato; un archivio irrecuperabile senza la chiave non è un backup utile.
@@ -146,10 +146,10 @@ due login recuperati, REST e dinieghi cross-user verificati, Storage HTTP 200
 con hash identico e diniego dell'oggetto privato. Restore 22,93 s, totale 38,51 s.
 Report locale: `artifacts/recovery/imp12-222cd7b63bd2.json`.
 
-Durante il drill, Storage 1.60.4 ha restituito HTTP 500 / ENODATA con un tar
-privo degli attributi estesi. Il runner manuale usa GNU tar `--xattrs
---xattrs-include=*` sia in acquisizione sia in estrazione. L'attuale script
-automatico `ops/supabase-backup.sh` usa tar semplice e non include ruoli/grant:
-non è stato modificato, come richiesto dal PM. La sua copia non è quindi
-attestata dal successo di questo pacchetto manuale; correggerla è un follow-up
-separato esplicitamente escluso dal lavoro corrente.
+Nota storica del drill del1 ottobre 2026: Storage 1.60.4 restituiva HTTP 500/ENODATA
+quando il tar non conservava gli attributi estesi. Il vecchio job automatico
+usava quel formato e non acquisiva ruoli/grant. Questo limite è stato corretto
+il 10 dicembre 2026: il job produzione usa ora il produttore v2 con xattr e dati di
+recupero, verificato con restore isolato. Le copie legacy precedenti restano
+legacy e non diventano retroattivamente v2. Cron e retention sono invariati;
+la verifica aggiornata è descritta all'inizio di questo documento.

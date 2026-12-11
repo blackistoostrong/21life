@@ -1,0 +1,1 @@
+More reliable notification preferences with clear loading, saving and retry states. Improved sync diagnostics for version, platform and pending offline operations. Updated app description, approved 21Life icon and screenshots. Google login, native push and Sentry remain excluded.

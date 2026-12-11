@@ -15,7 +15,7 @@
     "start": "next start",
     "start:standalone": "node scripts/start-standalone.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.tools.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:all": "vitest run --coverage && node scripts/coverage-baseline.mjs && node scripts/verify-security.mjs",
