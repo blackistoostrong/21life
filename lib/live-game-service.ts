@@ -7,7 +7,7 @@ import {
   type QueuedLiveGameMutation,
   type WinCondition,
 } from '@/lib/live-game';
-import { recordLiveGameMutationSync, recordLiveGameSyncError } from '@/lib/live-game-telemetry';
+import { recordLiveGameMutationSync, recordLiveGameSyncError, type LiveGameTelemetryRecorder } from '@/lib/live-game-telemetry';
 
 function toLiveGameRecord(data: Record<string, unknown>): LiveGameRecord {
   return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
@@ -133,6 +133,7 @@ export async function applyQueuedLiveGameMutation(
   client: SupabaseClient,
   initialRecord: LiveGameRecord,
   queued: QueuedLiveGameMutation,
+  telemetry?: LiveGameTelemetryRecorder,
 ): Promise<LiveGameRecord> {
   const startedAt = Date.now();
   let conflicts = 0;
@@ -150,7 +151,7 @@ export async function applyQueuedLiveGameMutation(
       const result = data as MutationRpcResult;
       const record = { ...result.record, state: parseLiveGameState(result.record.state) } as LiveGameRecord;
       if (result.applied) {
-        recordLiveGameMutationSync({ durationMs: Date.now() - startedAt, conflicts });
+        (telemetry?.recordMutationSync ?? recordLiveGameMutationSync)({ durationMs: Date.now() - startedAt, conflicts });
         return record;
       }
       conflicts += 1;
@@ -158,7 +159,8 @@ export async function applyQueuedLiveGameMutation(
     }
     throw new Error('Live game state stayed busy after multiple retries');
   } catch (error) {
-    recordLiveGameSyncError(error);
+    // Scoped controllers count a failed flush once, including outbox/fallback failures.
+    if (!telemetry) recordLiveGameSyncError(error);
     throw error;
   }
 }
@@ -167,6 +169,7 @@ export async function applyQueuedLiveGameMutations(
   client: SupabaseClient,
   initialRecord: LiveGameRecord,
   queuedMutations: QueuedLiveGameMutation[],
+  telemetry?: LiveGameTelemetryRecorder,
 ): Promise<LiveGameRecord> {
   if (queuedMutations.length === 0) return initialRecord;
   const startedAt = Date.now();
@@ -191,7 +194,7 @@ export async function applyQueuedLiveGameMutations(
         state: parseLiveGameState(result.record.state),
       } as LiveGameRecord;
       if (result.applied) {
-        recordLiveGameMutationSync({ durationMs: Date.now() - startedAt, conflicts });
+        (telemetry?.recordMutationSync ?? recordLiveGameMutationSync)({ durationMs: Date.now() - startedAt, conflicts });
         return record;
       }
       conflicts += 1;
@@ -199,7 +202,8 @@ export async function applyQueuedLiveGameMutations(
     }
     throw new Error('Live game state stayed busy after multiple retries');
   } catch (error) {
-    recordLiveGameSyncError(error);
+    // Scoped controllers count a failed flush once, including outbox/fallback failures.
+    if (!telemetry) recordLiveGameSyncError(error);
     throw error;
   }
 }

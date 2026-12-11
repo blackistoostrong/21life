@@ -1,5 +1,18 @@
 # Registro dei merge falliti
 
+## 2026-12-10 — PR303, fault injection del reload live
+
+- E2E Dev locale del candidato676e fallito nell'attesa recap dopo reload; fixture ripulite. PR303 OPEN/head676e, nessun merge o deploy. La correzione iniziale accettava pending oppure recap ma lasciava terminare un retry tra lettura e reload.
+- Recupero: mantenere la perdita di tutti gli ACK terminali nel vecchio documento e sbloccarli solo dopo la navigazione principale. Conservare verifica di pending, recupero e oracolo di un match per flusso. Nessun bug applicativo o bisogno di nuova APK dedotto dal test.
+- Prevenzione: fault injection stabile attraverso il confine di navigazione; provare il vero flusso quattro giocatori/due client su Dev e i controlli CI prima del merge.
+
+## 2026-12-09 — PR #300, regression E2E Web sync concorrente
+
+- Run `48296588717`, PR head `811637cd5d21b3ad71894debcd0c33547af19ee1`; CI completa. Web `Run state-changing Live Game E2E` fallito dopo 8m46s in `tests/e2e/live-game-complete-flow.spec.ts:215`; CodeQL, Expo e `android-core / core` passati. Nessun merge, build finale o deploy avviato.
+- Causa osservata: Playwright segnala `route.continue: Route is already handled!` nel test che ritarda la risposta RPC della mutazione durante il click di finalizzazione; retry 1 e 2 identici. Non è un errore applicativo attestato dal run.
+- Recupero: sostituire l’intercettazione/continuazione della route con un wrapper `fetch` limitato al test, lasciando concludere la mutazione server e trattenendo solo l’ACK client finché la finalizzazione non è in attesa; lint e typecheck locali passano. La CI va rilanciata prima del merge.
+- Prevenzione: testare concorrenza ritardando la consegna della risposta client senza completare una route Playwright già risolta; verificare che la scrittura remota avvenga prima dello sblocco dell’ACK.
+
 ## 2026-12-04 — pubblicazione Android9.3 fermata prima della compilazione
 - Il tag annotato v9.3.0 punta al main982e43a1 certificato. Run47289863214 ha passato la qualità completa ma è fallito in update-mobile-version.mjs: regex README vincolata al vecchio colore7c3aed invece del badge lime approvato. Nessuna release GitHub/APK pubblica e quindi nessun aggiornamento disponibile in Obtainium. Nessun errore di merge e nessun tag spostato.
 - La regressione completa ha riprodotto anche il successivo riferimento obsoleto a expo/lib/scryfall-search.ts: lo User-Agent è ora in packages/data/scryfall-transport.ts. Recupero: versione del badge indipendente dal colore, owner corretto e validazione di tutti i campi prima di qualsiasi scrittura. Contratti verificano no-op sulla versione corrente, aggiornamento coerente e assenza di scritture parziali su errore.
@@ -196,3 +209,7 @@ Run46391007933/head5ccb passed login and notifications but failed at the wizard 
 - Causa: divergenza storica dei rami standard e F-Droid; il merge automatico non distingue vecchie correzioni comuni dagli adattamenti della variante.
 - Recupero: usare l'intero albero v9.3.1 per il codice condiviso, riapplicando solo le esclusioni e il flusso di build F-Droid; conservare i registri storici. Controllare il delta rispetto a entrambi i tag e assenza di file unmerged prima delle verifiche.
 - Prevenzione: classificare ogni differenza standard/variante; non ripristinare file condivisi obsoleti per risolvere i conflitti della release.
+
+## 2026-12-10 — Riallineamento variante F-Droid9.3.2
+
+Merge5ad86054 candidato standard in release/fdroid-9.3.2 dafdroid-prep0aa4bf4d: conflitti attesi in PROJECT_CHECKLIST, gitattributes, push-device, suo test e solo test:scripts di package.json. Azioni dipendenti F-Droid fermate; PR306 riletta OPEN/MERGEABLE, head5ad86054; ref remoti main69310dfe/fdroid-prep0aa4bf4d confermati prima della risoluzione. Causa: stub push e contratti della variante divergono intenzionalmente dal client FCM standard; append storiche e testscript nuovi incontrano append variante. Recupero per hunk: conservare stub e contratto pushdisabilitato F-Droid revisionati, unire liste testscript e attributi, mantenere tutte le registrazioni. Non ripristinare expo-notifications/Sentry, non scegliere interi documenti ours/theirs. Nessun build/tag/deploy F-Droid prima di zero unmerged/marker e verifica grafo variante.

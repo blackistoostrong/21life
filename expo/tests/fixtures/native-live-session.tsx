@@ -24,7 +24,7 @@ Object.assign(window,{nativeSessionHarness:{
   root??=createRoot(document.getElementById('root')!);
   flushSync(()=>root!.render(<StrictMode><NavigationContext.Provider value={nav}><Owner actor={actor} group={group} token={token}/></NavigationContext.Provider></StrictMode>));
  },
- stats:probe.stats,hold:probe.hold,release:probe.release,lateStatus:probe.lateStatus,
+ stats:probe.stats,hold:probe.hold,release:probe.release,lateStatus:probe.lateStatus,failMutation:probe.failMutation,
  start:async()=>{
   current.journal.start(createLiveGameRound({id:`game-${labels.actor}-${labels.group}`,groupId:labels.group,actorId:labels.actor,startedAt:'2026-11-26T00:00:00Z',
    startingLife:40,layoutVariant:'classic',random:()=>0,seats:[{participantKey:`user:${labels.actor}`,deckId:'deck',displayName:labels.actor,commander:'A',commanderImage:null},

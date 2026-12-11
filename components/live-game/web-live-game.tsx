@@ -185,7 +185,7 @@ useScreenWakeLock(Boolean(record));
 const syncPresentationStatus = getLiveGameSyncState({ pendingOperations: pendingSyncCount, online, syncing,
     localPersistenceAvailable: localSaveError === null, authenticationRequired, hasError: syncError !== null });
 const getDisplayRecord=useCallback(()=>journal.getSnapshot().record,[journal]);
-const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTrackerDisplay } =
+const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTrackerDisplay } =
     useWebTrackerDisplay(record,getDisplayRecord,copy,toast);
 
   const activeRecordId = record?.id;
@@ -359,7 +359,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
   const onRoundCreated=useCallback(()=>setCompletedRecord(null),[]);
   const {starting,ending,startGame,finishGame,cancelGame}=useWebLiveRoundCommands(groupId,userId,{
     setup,completedRecord,session,selection:{isDraw,winnerKey,winCondition,duration},
-    presentation:{enterTrackerLandscape,restoreDefaultTrackerDisplay,runRoulette,onRoundCreated,onSetupRequired:(next)=>{restoreSetup(next);setCompletedRecord(null);}},enqueue,
+    presentation:{enterTrackerPortrait,restoreDefaultTrackerDisplay,runRoulette,onRoundCreated,onSetupRequired:(next)=>{restoreSetup(next);setCompletedRecord(null);}},enqueue,
   });
 
   if (booting) {
@@ -433,9 +433,11 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
           const auxiliarySize = 48;
           return (
             <section key={player.participantKey} data-player-key={player.participantKey} onPointerDown={(event) => beginDamageDrag(event, player.participantKey)} onClickCapture={(event) => { if (randomOpponentMode) { event.stopPropagation(); selectRandomOpponent(player.participantKey); } }} className={cn('absolute overflow-hidden rounded-[clamp(12px,2vw,28px)] border-2 bg-zinc-950 transition-all duration-200', selected ? 'z-20 border-amber-300 shadow-[0_0_45px_rgba(251,191,36,.9)] brightness-125' : 'border-black/80', drag?.targetKey === player.participantKey && 'border-rose-400 shadow-[0_0_35px_rgba(244,63,94,.8)]', player.isEliminated && 'grayscale brightness-50')} style={{ left: layout.left, top: layout.top, width: layout.width, height: layout.height }}>
-              <DeckImage priority src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-75" fallbackClassName="absolute inset-0 h-full w-full rounded-none" />
+              <div data-testid="live-commander-art" className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
+                <DeckImage priority src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-75" fallbackClassName="absolute inset-0 h-full w-full rounded-none" />
+              </div>
               <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/5 to-black/50" />
-              <div className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
+              <div data-testid="live-player-canvas" className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
                 <HoldActionButton variant="ghost" stopPropagation onShort={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' })} onLong={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ left: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Riduci punti vita di', en: 'Reduce life for' })} ${player.displayName}`}><Minus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
                 <HoldActionButton variant="ghost" stopPropagation onShort={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ right: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Aumenta punti vita di', en: 'Increase life for' })} ${player.displayName}`}><Plus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
                 <div className="pointer-events-none absolute left-1/2 top-[7%] z-10 max-w-[66%] -translate-x-1/2 truncate rounded-full border border-white/15 bg-gradient-to-r from-black/75 via-zinc-900/80 to-black/75 px-[clamp(10px,3%,20px)] py-[clamp(4px,1.5%,9px)] font-black tracking-wide text-white shadow-xl backdrop-blur-md" style={{ fontSize: `clamp(11px, ${shortestSide * 0.052}px, 22px)` }}>{player.displayName}</div>
@@ -502,7 +504,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Giocatore casuale',en:'Random player'})} title={copy({it:'Giocatore casuale',en:'Random player'})} onClick={()=>runRoulette(activePlayers.map(player=>player.participantKey))}><Dices/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Dado o moneta',en:'Dice or coin'})} title={copy({it:'Dado o moneta',en:'Dice or coin'})} onClick={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}><Box/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Avversario casuale',en:'Random opponent'})} title={copy({it:'Avversario casuale',en:'Random opponent'})} aria-pressed={randomOpponentMode} onClick={()=>setRandomOpponentMode(value=>!value)}><UserRound/></Button>
-            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Vista orizzontale',en:'Landscape view'})} title={copy({it:'Vista orizzontale',en:'Landscape view'})} aria-pressed={fullscreen} onClick={()=>enterTrackerLandscape()}><Maximize2/></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Vista verticale',en:'Portrait view'})} title={copy({it:'Vista verticale',en:'Portrait view'})} aria-pressed={fullscreen} onClick={()=>enterTrackerPortrait()}><Maximize2/></Button>
           </> : <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Strumenti',en:'Tools'})} onClick={() => setToolsOpen(true)}><MoreHorizontal /></Button>}
           <Button data-testid="live-end" variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={openEnd} title="End game"><Flag /></Button>
 
@@ -527,7 +529,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerLandscape, restoreDefaultTr
         <Button variant="outline" onClick={() => {setToolsOpen(false);runRoulette(activePlayers.map(player=>player.participantKey));}}><Dices className="mr-2 h-5 w-5" />{copy({it:'Giocatore casuale',en:'Random player'})}</Button>
         <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>
         <Button variant="outline" aria-pressed={randomOpponentMode} onClick={() => {setToolsOpen(false);setRandomOpponentMode(value=>!value);}}><UserRound className="mr-2 h-5 w-5" />{copy({it:'Avversario casuale',en:'Random opponent'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerLandscape();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista orizzontale',en:'Landscape view'})}{fullscreen ? ' ✓' : ''}</Button>
+        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerPortrait();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista verticale',en:'Portrait view'})}{fullscreen ? ' ✓' : ''}</Button>
       </div></ModalCard></ModalOverlay>}
       {damageDraft && (() => {
         const source = record.state.players.find((player) => player.participantKey === damageDraft.sourceKey);

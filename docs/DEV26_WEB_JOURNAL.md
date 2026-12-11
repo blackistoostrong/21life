@@ -1,5 +1,8 @@
 # Dev 9.3.0 — web journal hardening
 
+> Stato aggiornato 10 dicembre 2026: il codice della tranche è integrato nella 9.3.1; le note successive descrivono checkpoint storici, non lo stato corrente di distribuzione. Vedere [audit e verifica degli obiettivi](AUDIT_9.3.1_2026-12-10.md) e [correzioni successive](REMEDIATION_9.3.1_2026-12-10.md). La telemetria aggiuntiva è rinviata per decisione PM.
+
+
 Work in progress within DEV26-05. This is not completion of the cross-platform synchronization or architectural work.
 
 The web journal now uses a versioned envelope keyed by account and playgroup. The envelope declares schema version 2 and its account owner; record and server-record IDs/groups must agree. Queued mutations, operation IDs, finalization payloads and undo/redo entries are validated before replay. Duplicate operation IDs, unknown mutation types, malformed operations, mismatched groups and unknown envelope versions are rejected and preserved, rather than silently interpreted as empty queues.

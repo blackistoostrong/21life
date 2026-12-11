@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 // Explicit owners: expanding a feature requires extending this inventory.
 export const featureOwners = {
   web: [
+    'packages/features/live-game-telemetry/controller.ts',
     'hooks/use-web-arena-recap.ts', 'lib/arena-recap-export.ts',
     'lib/arena-recap-period.ts',
     'lib/arena-recap.ts',
@@ -52,6 +53,8 @@ export const featureOwners = {
     'hooks/use-profile-commander-search.ts', 'lib/profile-commander.ts', 'hooks/use-profile-directory.ts', 'hooks/use-profile-account-credentials.ts', 'hooks/use-profile-password-change.ts', 'lib/profile-password.ts',
   ],
   native: [
+    'packages/features/live-game-telemetry/controller.ts',
+    'expo/hooks/use-notification-preferences.ts',
     'expo/hooks/use-native-arena-recap.ts', 'expo/lib/arena-recap-export.ts',
     'expo/lib/arena-recap-period.ts',
     'expo/lib/arena-recap.ts',

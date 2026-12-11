@@ -5,43 +5,29 @@ import {
   subscribePushState,
   retryPushRegistration,
 } from "@/lib/push-device";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Linking, StyleSheet, Switch, View } from 'react-native';
 import { Screen } from "@/components/ui/screen";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 import { colors, radii, spacing } from "@/constants/theme";
-import { apiGet, apiPatch } from "@/lib/api";
-
-type Preferences = {
-  arena_invite: boolean;
-  arena_member_joined: boolean;
-  match_completed: boolean;
-  season_completed: boolean;
-  push_enabled: boolean;
-};
-const DEFAULTS: Preferences = {
-  arena_invite: true,
-  arena_member_joined: true,
-  match_completed: true,
-  season_completed: true,
-  push_enabled: true,
-};
+import { useNotificationPreferences } from '@/hooks/use-notification-preferences';
 
 export default function NotificationSettingsScreen() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { copy, language } = useLanguage();
   const pushState = useSyncExternalStore(
     subscribePushState,
     getPushState,
     getPushState,
   );
-  const [loadError, setLoadError] = useState(false);
+  const { preferences, loading, saving, error, reload, toggle } = useNotificationPreferences(user?.id, session?.access_token);
   const labels =
     language === "it"
       ? {
           idle: "Registrazione da verificare",
           registering: "Registrazione in corso…",
+          timed_out: "La verifica richiede troppo tempo. Controlla la connessione e riprova.",
           registered: "Notifiche attive su questo dispositivo",
           denied: "Notifiche disattivate nelle impostazioni del dispositivo",
           unavailable: "Notifiche push non disponibili in questa versione",
@@ -51,53 +37,32 @@ export default function NotificationSettingsScreen() {
       : {
           idle: "Registration not verified",
           registering: "Registering…",
+          timed_out: "Verification is taking too long. Check your connection and try again.",
           registered: "Notifications active on this device",
           denied: "Notifications disabled in device settings",
           unavailable: "Push notifications unavailable in this version",
           error: "Registration failed. Try again.",
           cancelled: "Registration not verified",
         };
-  const [preferences, setPreferences] = useState(DEFAULTS);
-
-  const load = useCallback(async () => {
-    if (!user) return;
-    const result = await apiGet<{ preferences: Preferences }>(
-      "/api/notifications",
-    );
-    if (result.status === 200 && result.data?.preferences) {
-      setPreferences(result.data.preferences);
-      setLoadError(false);
-    } else setLoadError(true);
-  }, [user]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const toggle = async (key: keyof Preferences) => {
-    const previous = preferences;
-    const next = { ...preferences, [key]: !preferences[key] };
-    setPreferences(next);
-    const result = await apiPatch("/api/notifications", {
-      action: "preferences",
-      preferences: { [key]: next[key] },
-    });
-    if (result.status !== 200) setPreferences(previous);
-  };
 
   return (
     <Screen>
       <Text style={styles.title}>{copy("notificationPreferences")}</Text>
       <View style={styles.card}>
-        <Text style={styles.label} accessibilityLiveRegion="polite">
+        <Text style={styles.status} accessibilityLiveRegion="polite">
           {labels[pushState]}
         </Text>
-        {loadError ? (
-          <Text style={styles.label}>
-            {language === "it"
-              ? "Impossibile caricare le preferenze."
-              : "Could not load preferences."}
+        {loading ? <Text style={styles.status} accessibilityLiveRegion="polite">
+          {language === 'it' ? 'Caricamento preferenze…' : 'Loading preferences…'}
+        </Text> : null}
+        {error ? <>
+          <Text style={styles.status} accessibilityLiveRegion="polite">
+            {error === 'load'
+              ? language === 'it' ? 'Impossibile caricare le preferenze.' : 'Could not load preferences.'
+              : language === 'it' ? 'Salvataggio non confermato. Ricarica le preferenze e riprova.' : 'Save not confirmed. Reload preferences and try again.'}
           </Text>
-        ) : null}
+          <Button variant="outline" label={language === 'it' ? 'Riprova preferenze' : 'Retry preferences'} onPress={() => void reload()} />
+        </> : null}
         {pushState === "denied" ? (
           <Button
             variant="outline"
@@ -115,7 +80,7 @@ export default function NotificationSettingsScreen() {
             onPress={retryPushRegistration}
           />
         ) : null}
-        {(
+        {preferences ? (
           [
             ["arena_invite", "arenaInviteNotifications"],
             ["arena_member_joined", "memberJoinedNotifications"],
@@ -127,13 +92,14 @@ export default function NotificationSettingsScreen() {
           <View key={key} style={styles.preference}>
             <Text style={styles.label}>{copy(label)}</Text>
             <Switch
-              disabled={loadError}
+              disabled={loading || saving || Boolean(error)}
+              accessibilityLabel={copy(label)}
               value={preferences[key]}
               onValueChange={() => void toggle(key)}
               trackColor={{ true: colors.primary, false: colors.surfaceMuted }}
             />
           </View>
-        ))}
+        )) : null}
       </View>
     </Screen>
   );
@@ -152,6 +118,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     backgroundColor: colors.card,
     padding: spacing.md,
+    gap: spacing.sm,
   },
   preference: {
     minHeight: 52,
@@ -161,4 +128,5 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   label: { flex: 1, color: colors.foreground },
+  status: { color: colors.foreground },
 });
