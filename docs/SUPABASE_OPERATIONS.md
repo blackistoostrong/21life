@@ -122,14 +122,21 @@ encrypted off-site copy before relying on it for host or provider failure; see
 as root. Each run writes one dated directory under `/var/backups/phyrexianarena`
 containing:
 
-- `database.dump` — `pg_dump --format=custom` of the whole cluster, taken inside
-  the `supabase-db` container as `supabase_admin`. That role is the cluster
-  superuser; with `postgres` the dump misses the schemas owned by
-  `supabase_admin`. It authenticates on the container's local socket, so no
-  database password exists in the script or in any environment file.
-- `storage.tar.gz` — the Storage volume.
-- `SHA256SUMS` — checksums of both archives.
-- `manifest.json` — name, timestamp, size, retention.
+- `database.dump` — a consistent read-only snapshot of the postgres database,
+  including Auth, Storage metadata and application schemas.
+- `storage.tar.gz` — Storage files with extended attributes preserved.
+- `recovery-roles.sql` and `recovery-privileges.sql` — roles without passwords,
+  ownership and grants needed for an isolated restore.
+- `recovery-config.tar.gz` — resolved service configuration and initialization
+  mounts; this archive contains credentials and must remain private.
+- `recovery-inventory.json`, `manifest.json` and `SHA256SUMS` — format v2 inventory
+  and checksums, including the manifest itself.
+
+The production job was upgraded and restored successfully on 10 December 2026,
+with a fresh restore of 65 tables checked before the 9.3.2 production migrations.
+Older backup directories may use the legacy format; do not infer their recovery
+coverage from the new drill. Preserve directory mode 0700 and file mode 0600 and rclone crypt.
+See [backup format and restore limits](OFFSITE_BACKUP_SETUP.md).
 
 The directory is published atomically and `/var/backups/phyrexianarena/last-success`
 is refreshed only after that. When rclone crypt is configured, a second marker

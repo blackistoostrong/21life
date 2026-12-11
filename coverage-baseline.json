@@ -95,23 +95,11 @@
     "functions": 81.25,
     "statements": 79.22
   },
-  "lib/arena-day-fetch.ts": {
-    "lines": 0,
-    "branches": 0,
-    "functions": 0,
-    "statements": 0
-  },
   "lib/arena-invite-qr.ts": {
     "lines": 100,
     "branches": 100,
     "functions": 100,
     "statements": 100
-  },
-  "lib/arena-match-fetch.ts": {
-    "lines": 0,
-    "branches": 0,
-    "functions": 0,
-    "statements": 0
   },
   "lib/arena-matches.ts": {
     "lines": 100,

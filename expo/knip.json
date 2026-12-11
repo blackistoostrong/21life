@@ -3,7 +3,6 @@
   "expo": false,
   "entry": [
     "app/**/*.{ts,tsx}",
-    "app.config.js",
     "plugins/**/*.{js,ts}",
     "scripts/**/*.{js,mjs}",
     "tests/**/*.test.ts"

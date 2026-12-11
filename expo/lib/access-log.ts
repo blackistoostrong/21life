@@ -8,7 +8,7 @@ const EXCLUDED_USERNAMES = new Set(['usertest', 'administrator']);
 
 const configuredAdminEmails = (process.env.EXPO_PUBLIC_PLATFORM_ADMIN_EMAILS ?? '')
   .split(',')
-  .map((value) => value.trim().toLowerCase())
+  .map((value: string) => value.trim().toLowerCase())
   .filter(Boolean);
 
 function isAdministrator(user: Pick<User, 'email'> | null | undefined) {
