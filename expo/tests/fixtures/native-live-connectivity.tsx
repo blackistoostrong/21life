@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {useLiveGameCommandScope} from '../../hooks/use-live-game-command-scope';
 import {useNativeLiveConnectivity} from '../../hooks/use-native-live-connectivity';
+import {createLiveGameTelemetry} from '../../lib/live-game-telemetry';
 const calls:string[]=[];
 type Connection={isConnected:boolean;isInternetReachable:boolean};
 const networks:{active:boolean;event:(value:Connection)=>void}[]=[];
@@ -14,7 +15,7 @@ const syncJournal=async()=>{calls.push('sync');},resumeRemoteGame=async()=>{call
 function Owner({actor,token}:{actor:string;token:string}){
  const scope=useLiveGameCommandScope(actor,'g',{user:{id:actor},access_token:token});
  const ports={currentUserId:actor,syncJournal,resumeRemoteGame,refreshAuthoritativeState,setSetupRetry,setSyncStatus,
-  scope,getLiveGameId:()=>'game',cancelScheduledSync,getTelemetrySessionId:()=>'session'};
+  scope,getLiveGameId:()=>'game',cancelScheduledSync,getTelemetrySessionId:()=>'session',getTelemetry:createLiveGameTelemetry};
  const {networkOnline}=useNativeLiveConnectivity(ports);
  return <output data-testid="connectivity">{actor}:{String(networkOnline)}</output>;
 }

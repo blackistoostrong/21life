@@ -1,5 +1,7 @@
 # Checklist obbligatoria prima di compilare o distribuire
 
+- [ ] Promozione9.3.2: migrazione20261210094433 verificata SOLO Dev, SHA2561618442036ec9cc4ce015bb744df12ccf84ebb1a73ef3f31b27d379450bb5afd. Prima di nuovi client in produzione servono autorizzazione PM e applicazione/verifica dello schema additivo. Registrazione push e preferenze sono codice Expo: una distribuzione Android richiede APK9.3.2/90302. Export Hermes e rendering browser non certificano la ricezione FCM/APNs su dispositivo fisico.
+
 - [ ] Lost-finalization-ACK E2E: tenere interrotti anche i retry del vecchio documento fino al reload; verificare pending persistito, recupero e oracolo di un solo match per flusso. Non gareggiare con il retry automatico tra lettura journal e navigazione.
 
 - [ ] Eseguire il contratto `tests/scripts/mobile-version-sync.test.mjs`: il sincronizzatore deve accettare il colore corrente del badge README, seguire gli owner effettivi dopo i rework e validare tutti i campi prima di scrivere. Eseguire la sincronizzazione della versione corrente su fixture complete: nessuna differenza nei sorgenti. Il solo gate Obtainium non esegue questo preflight del runner APK.

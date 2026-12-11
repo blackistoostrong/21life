@@ -3,11 +3,12 @@ import type { ArchivedLiveGameOperation } from '@/lib/live-game-offline';
 import { acknowledgeLiveGameOutboxItem, loadLiveGameOutbox } from '@/lib/live-game-offline';
 import { ensureLiveGameCreated, applyQueuedLiveGameMutations, finalizePendingLiveGame, cancelLiveGame } from '@/lib/live-game-service';
 import { LIVE_GAME_SYNC_BATCH_SIZE } from '@/lib/live-game-sync-policy';
+import type { LiveGameTelemetryRecorder } from '@/lib/live-game-telemetry';
 
 /** Replay one captured account archive; callers own lifecycle and feedback. */
 export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUserId: string,
   setRecoveryOutbox: (items: ArchivedLiveGameOperation[]) => void, isCurrent: () => boolean,
-  notifyMatch: (matchId: string) => void) {
+  notifyMatch: (matchId: string) => void, telemetry?: LiveGameTelemetryRecorder) {
     if (!currentUserId || !isCurrent()) return;
     let outbox = await loadLiveGameOutbox(currentUserId);
     if (!isCurrent()) return;
@@ -35,7 +36,7 @@ export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUser
       }
       while (item.mutations.length > 0) {
         const batch = item.mutations.slice(0, LIVE_GAME_SYNC_BATCH_SIZE);
-        serverRecord = await applyQueuedLiveGameMutations(supabase, serverRecord, batch);
+        serverRecord = await applyQueuedLiveGameMutations(supabase, serverRecord, batch, telemetry);
         if (!isCurrent()) return;
         item.serverRecord = serverRecord;
         item.mutations = item.mutations.slice(batch.length);
