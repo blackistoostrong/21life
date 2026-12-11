@@ -235,3 +235,12 @@ PR308/309 OPEN/BLOCKED head980b0fb2, nessun merge tentato. Job analyze SUCCESS m
 ## 2026-12-11 — ritorno fixCSP nella manutenzione F-Droid
 
 Merge locale7a1a6a12 in candidatoffa5dde4 fermo su3file: append nei2registri e lista test:scripts rootJSON (variante mantiene due contrattiFDroid aggiuntivi). PR308/309 nuovehead7a1a ePR310OPENffa5 verificati; nessun build/push dipendente. Risolvere registri conentrambe append; conservare ogni campo variante del packageJSON e unire solo la lista test includendo website-csp.test.mjs. Verificare inclusione di tutti i teststandard e dei contratti FDroid, SDK/stubimmutati, quindi riprendereCI.
+
+## 2026-12-11 — completamento parserCSP, check CodeQL7a1a
+
+Check150079667391 restaFAILURE su7a1a: corretti i tagmaiuscoli, le2annotazioni ora richiedono chiusureHTML valide con spazi (</script >). Nessun merge/deploy. Abbandonare il riconoscimento regex dei tag: usare htmlparser2 gia pinned nel root, attribuiti HTML canonici e hash del testo inline; testintegrato su outputisolato includera case/closing whitespace/CRLF/data-src/script esterno/commenti. Mantenere CSPoutputattuale byteidentico per le pagine esistenti e CodeQLobbligatorioverde.
+
+
+## 2026-12-11 — ritorno parserHTML nel candidato F-Droid
+
+Mergea8d2f3b8 ind7ba27b0 fermo solo sul registroMERGE_FAILURES per appendconcorrenti; codice/parser/test e guide applicati automaticamente. PR308OPENheada8d2/PR310OPENheadd7ba riletti; nessun build/push dipendente. Risoluzione: conservare entrambe le registrazioni, zero unmerged/marker e readinessF-Droid prima delpush. Pipelinecompleta sul nuovoSHA resta richiesta.

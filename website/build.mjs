@@ -1,11 +1,25 @@
+import {parseDocument} from 'htmlparser2';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'dist');
+const root=process.argv[2]?resolve(process.argv[2]):resolve(dirname(fileURLToPath(import.meta.url)),'dist');
 const hashes=new Set();
+
+function addInlineHashes(html){
+ const pending=[parseDocument(html,{decodeEntities:false})];
+ while(pending.length){
+  const node=pending.pop();
+  if(node.type==='script'&&!Object.hasOwn(node.attribs,'src')){
+   const text=node.children.map(child=>child.data||'').join('').replace(/\r\n?/g,'\n');
+   hashes.add("'sha256-"+createHash('sha256').update(text).digest('base64')+"'");
+  }
+  for(let index=(node.children?.length||0)-1;index>=0;index--)pending.push(node.children[index]);
+ }
+}
+
 for(const route of ['','info','download','guida','confronto','supporto']){
  const filename=resolve(root,route,'index.html');
  const site={innerHTML:''};
@@ -45,12 +59,10 @@ for(const route of ['','info','download','guida','confronto','supporto']){
  if(faq)head=head.replace('</head>','<script id="draft-faq-schema" type="application/ld+json">'+faq+'</script></head>');
  const html=head+'<body><div id="site">'+site.innerHTML+'</div></body></html>\n';
  writeFileSync(filename,html);
- for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
-  if(!/\bsrc\s*=/i.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
- }
+ addInlineHashes(html);
 }
 const notFound=readFileSync(resolve(root,'404.html'),'utf8');
-for(const match of notFound.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/i.test(match[1]))hashes.add("'sha256-"+createHash('sha256').update(match[2]).digest('base64')+"'");
+addInlineHashes(notFound);
 const scripts="script-src 'self' https://static.cloudflareinsights.com "+[...hashes].join(' ')+';';
 for(const filename of [resolve(root,'_headers'),resolve(root,'../nginx.conf')]){
  const source=readFileSync(filename,'utf8');

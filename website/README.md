@@ -16,7 +16,7 @@ Italian and English copy describes the actual tasks and controls. Use the same n
 
 ## Build and verification
 
-Run `node website/build.mjs` from the repository root. This refreshes the six English HTML fallbacks from the same functions used by the language switch, and recalculates exact inline JSON-LD CSP hashes in both `nginx.conf` and `dist/_headers`. Run it after changing templates, FAQ text or inline structured data. It requires only Node.
+Run `node website/build.mjs` from the repository root. This refreshes the six English HTML fallbacks from the same functions used by the language switch, and recalculates exact inline JSON-LD CSP hashes in both `nginx.conf` and `dist/_headers`. Run it after changing templates, FAQ text or inline structured data. Run root npm ci first; the builder uses the existing pinned htmlparser2 dependency to collect inline-script CSP hashes according to HTML parsing rules. An optional output directory argument supports isolated verification fixtures.
 
 The Docker context is this directory. `Dockerfile` serves `dist` with the existing pinned unprivileged nginx image. Preserve security headers, hostname and route behavior when publishing. Website files are not application inputs.
 
