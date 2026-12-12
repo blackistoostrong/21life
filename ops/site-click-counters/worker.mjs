@@ -2,7 +2,7 @@ const ORIGIN = 'https://21life.win';
 const ALLOWED_EVENTS = new Set(['apk', 'web']);
 const headers = { 'Access-Control-Allow-Origin': ORIGIN, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
-export default {
+const siteClickCounterWorker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/health' && request.method === 'GET') return new Response('ok', { headers });
@@ -30,3 +30,5 @@ export default {
     }
   },
 };
+
+export default siteClickCounterWorker;

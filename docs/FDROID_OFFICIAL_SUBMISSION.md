@@ -1,85 +1,28 @@
-# F-Droid official submission checklist
+# F-Droid publication
 
-## Branch
+The initial inclusion [MR44721](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721) is merged. The live catalog reports 9.3.1/90301 as checked on 11 December 2026. A new version is an update to the existing package, not a new inclusion request.
 
-Use `fdroid-prep` for official F-Droid work. Use `Dev` for development and
-`main` for standard APK, Obtainium, and direct distribution.
 
-## Local build intent
+The 9.3.2 update [MR61734](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61734) merged on 11 December 2026 after a successful pipeline. Official metadata now selects 9.3.2/90302 at f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e. The public catalog API still reports 9.3.1/90301 as checked at 15:09 UTC; the next F-Droid build/index cycle is external.
 
-F-Droid flavor:
+## Sources and branch roles
 
-```bash
-APP_VARIANT=fdroid
-EXPO_PUBLIC_FDROID_BUILD=true
-EXPO_PUBLIC_SENTRY_ENABLED=false
-EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS=true
+Use fdroid-prep for the F-Droid variant, Dev for development, main for the standard web/APK/IPA release. The package ID remains com.phyrexianarena.app. The authoritative accepted recipe is in [fdroiddata](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.phyrexianarena.app.yml). The local fdroid/metadata recipe contains the current build only; when submitting an update, append it to the official recipe and preserve previous accepted builds.
+
+## Update procedure
+
+1. Integrate the shared release on fdroid-prep while preserving the Google/push/Sentry exclusions. Pass quality and authenticated phone/tablet CI; verify the final remote merge SHA and clean tree.
+2. Read the merge-failure register and prebuild checklist. Confirm 9.3.2/90302 across manifests and locks; create an annotated immutable fdroid-v9.3.2 tag at the final fdroid-prep commit.
+3. Run the F-Droid reproducible reference workflow. It requires two identical unsigned APK builds, identity/permission checks, the accepted signing key and public APK/checksum assets. The release is a prerelease and does not replace the standard GitHub latest release.
+4. Check official metadata first: tag auto-updates may already have prepared the new version. Otherwise append the new build on a fresh fork branch based on official master and submit a merge request. Use the exact full tagged source SHA in the submitted recipe. Preserve AntiFeatures, prior versions, pinned toolchain and reviewed scanner rules.
+5. Follow the submission pipeline and correct actionable failures. Confirm the public package API and store listing after F-Droid's build/index cycle. Publishing a GitHub reference APK or opening a merge request does not by itself publish a new official catalog version.
+
+## Verification
+
+On the F-Droid branch, install both locked dependency trees, run npm run verify:fdroid, npm run quality and npm --prefix expo run quality. Export APP_VARIANT=fdroid, EXPO_PUBLIC_FDROID_BUILD=true, EXPO_PUBLIC_SENTRY_ENABLED=false and EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS=true before prebuild. The native Gradle command is:
+
+```sh
+./gradlew :app:assembleRelease -PfdroidBuild=true -PreactNativeArchitectures=arm64-v8a -PreactNativeDevServerIp=localhost --no-daemon --console=plain
 ```
 
-Expected differences from standard APK:
-
-- Google sign-in hidden.
-- Sentry removed from the mobile dependency graph and native Gradle project.
-- Expo Push disabled and `expo-notifications` removed from the mobile dependency
-  graph.
-- Photo-library dependencies are absent from every build variant.
-- Release build can be produced unsigned with Gradle property
-  `-PfdroidBuild=true`, so F-Droid can sign the APK itself.
-
-## Local verification
-
-```bash
-npm ci
-npm --prefix expo ci
-npm run verify:fdroid
-npm run verify:security
-npm run typecheck
-npm --prefix expo run typecheck
-npm --prefix expo run android:bundle:check
-```
-
-Gradle unsigned release check:
-
-```bash
-cd expo/android
-APP_VARIANT=fdroid EXPO_PUBLIC_FDROID_BUILD=true EXPO_PUBLIC_SENTRY_ENABLED=false EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS=true ./gradlew :app:assembleRelease -PfdroidBuild=true -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
-```
-
-On Windows PowerShell:
-
-```powershell
-cd expo/android
-$env:APP_VARIANT='fdroid'
-$env:EXPO_PUBLIC_FDROID_BUILD='true'
-$env:EXPO_PUBLIC_SENTRY_ENABLED='false'
-$env:EXPO_PUBLIC_DISABLE_PUSH_NOTIFICATIONS='true'
-.\gradlew.bat :app:assembleRelease -PfdroidBuild=true -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
-```
-
-## F-Droid metadata
-
-Draft metadata lives in:
-
-```text
-fdroid/metadata/com.phyrexianarena.app.yml
-```
-
-Before submitting to `fdroiddata`, replace:
-
-```text
-REPLACE_WITH_FDROID_RELEASE_COMMIT_SHA
-```
-
-with the exact full commit SHA of the public release commit. F-Droid metadata
-requires commit hashes rather than branch names.
-
-## Official submission
-
-Merge request:
-
-<https://gitlab.com/fdroid/fdroiddata/-/merge_requests/44721>
-
-The F-Droid pipeline has completed `fdroid readmeta`, metadata linting, source
-build, scanner, signed-APK generation, and APK checks successfully. The merge
-request follows the App Inclusion template and the React Native build template.
-Only F-Droid maintainer review remains external to this repository.
+For 9.3.2 the source is f886882bfe68a8b7d05ba5eb13d92b25b0dfa47e and the reference run is [48749696943](https://github.com/blackistoostrong/21life/actions/runs/48749696943). Current publication evidence belongs in [the release report](RELEASE_9.3.2_2026-12-11.md). Store text and PNGs are canonical in fastlane/metadata/android/en-US and it-IT; see [screenshot provenance](FDROID_STORE_9.3.2.md).
