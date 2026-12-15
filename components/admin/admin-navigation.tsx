@@ -3,17 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/language-provider';
+import { ADMIN_PORTAL_LINKS, portalSection } from '@/lib/portal-navigation';
 
 export function AdminNavigation() {
-  const pathname = usePathname();
+  const pathname = portalSection(usePathname());
   const { copy: t } = useLanguage();
-  return <nav aria-label={t({ it: 'Amministrazione', en: 'Administration' })} className="mb-6 flex flex-wrap gap-2 border-b border-border pb-3">
-    {[
-      { href: '/admin/users', label: { it: 'Report utenti', en: 'User reports' } },
-      { href: '/profile', label: { it: 'Utenti e mazzi', en: 'Users and decks' } },
-      { href: '/dashboard', label: { it: 'Playgroup', en: 'Playgroups' } },
-      { href: '/admin/operations', label: { it: 'Monitoraggio', en: 'Monitoring' } },
-      { href: '/admin/access-logs', label: { it: 'Log accessi', en: 'Access logs' } },
-    ].map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} className={`rounded-md px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-ring ${pathname === href ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}>{t(label)}</Link>)}
+  return <nav aria-label={t({ it: 'Amministrazione', en: 'Administration' })} className="grid grid-cols-3 gap-1 border-t border-border py-2 sm:flex sm:flex-wrap sm:gap-2">
+    {ADMIN_PORTAL_LINKS.map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} className={`flex min-h-11 items-center justify-center rounded-md px-2 py-2 text-center text-xs font-medium leading-snug focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-3 sm:text-sm ${pathname === href ? 'bg-primary/15 font-semibold text-foreground ring-1 ring-inset ring-primary/50' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}>{t(label)}</Link>)}
   </nav>;
 }

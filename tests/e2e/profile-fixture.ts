@@ -21,7 +21,7 @@ export async function openPasswordFixture(page: Page) {
       archidekt_username: null, archidekt_auto_import: false, archidekt_last_sync_at: null }] });
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
   const card = page.locator('[data-web-card]').filter({ has: page.getByRole('button', { name: 'Nickname', exact: true }) });
   await expect(card.getByRole('heading', { name: 'account_fixture', exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'Password', exact: true }).click();

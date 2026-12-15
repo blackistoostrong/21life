@@ -43,7 +43,7 @@ for (const stage of ['import', 'CMC', 'write'] as const) {
     try {
       for (let opening = 0; opening < 2; opening += 1) {
         if (opening) {
-          await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+          await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
           await expect(fixture.open).toBeVisible();
         }
         await fixture.open.click(); await fixture.input.fill(fixture.targetUrl);

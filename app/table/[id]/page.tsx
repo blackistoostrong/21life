@@ -51,8 +51,6 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { AppLoader } from '@/components/ui/app-loader';
-import { ManaLogo } from '@/components/ui/mana-logo';
-import { AppProfileButton } from '@/components/navigation/app-profile-button';
 
 import { ArenaInviteQrDialog } from '@/components/arena/arena-invite-qr-dialog';
 
@@ -77,7 +75,7 @@ import {
 import { toMatchDateValue } from '@/lib/match-datetime';
 import { parseParticipantKey, type ParticipantKey } from '@/lib/participant-keys';
 
-import { Swords, ArrowLeft, Users, Trash2, Copy, Calendar, Download, Target, Pencil, Share2, Palette, DoorOpen, Award, QrCode } from 'lucide-react';
+import { Swords, Users, Trash2, Copy, Calendar, Download, Target, Pencil, Share2, Palette, DoorOpen, Award, QrCode } from 'lucide-react';
 
 const MATCHES_SELECT = `
   *,
@@ -353,38 +351,7 @@ export default function TablePage() {
 
   return (
     <div className="web-page min-h-screen">
-      <header className="web-header phyrexian-divider safe-top sticky top-0 z-10 border-b">
-        <div className="web-container max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-              <Button variant="ghost" size="icon" aria-label={t({ it: 'Torna alla home', en: 'Back to home' })} onClick={() => router.push('/dashboard')} className="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div className="hidden sm:block">
-                <ManaLogo size="sm" showText />
-              </div>
-              <div className="sm:hidden">
-                <ManaLogo size="sm" />
-              </div>
-              <div className="hidden min-w-0 items-center gap-2 border-l border-border pl-2 sm:flex">
-                <span className="rounded border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs uppercase tracking-[0.16em] text-emerald-200">
-                  Playgroup
-                </span>
-                <span className="truncate font-semibold text-foreground">{group.name}</span>
-                {group.description && <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">— {group.description}</span>}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-              <AppProfileButton />
-              <Button variant="outline" size="sm" onClick={() => void recap.controller.open()} disabled={!user?.id} className="h-11 border-border px-3 text-foreground sm:px-4" title={recap.labels.open} aria-label={recap.labels.open}>
-                <Share2 className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">{recap.labels.open}</span>
-              </Button>
 
-            </div>
-          </div>
-        </div>
-      </header>
 
       <main className="web-container max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">
         {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" onInvite={canManageGroup ? () => setActiveTab('players') : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => {setMatchPlayedAt(toMatchDateValue()); ensureArenaMemberDecksLoaded(); setShowMatchModal(true);}} />}
@@ -424,6 +391,10 @@ export default function TablePage() {
               >
                 <Copy className="mr-2 h-4 w-4" />
                 {t({ it: 'Condividi invito', en: 'Share invite' })}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => void recap.controller.open()} disabled={!user?.id} className="flex-1 border-border text-foreground" aria-label={recap.labels.open}>
+                <Share2 className="mr-2 h-4 w-4" />
+                {recap.labels.open}
               </Button>
               <Button type="button" variant="outline" onClick={() => setShowInviteQr(true)} className="border-cyan-500/30 text-cyan-100">
                 <QrCode className="mr-2 h-4 w-4" />

@@ -150,7 +150,7 @@ test('profile Archidekt settings cancel a pending save when leaving without late
     await expect(page.getByPlaceholder('Archidekt username', { exact: true })).toBeDisabled();
     await expect(page.getByRole('checkbox', { name: /Automatically import new decks/ })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Saving...', exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect.poll(() => cancelled).toBe(1);
     release();

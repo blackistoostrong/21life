@@ -37,7 +37,7 @@ test('profile account preserves failed nickname/password drafts and validates be
     return route.fulfill({ status: 400, json: { msg: 'Synthetic update denied' } });
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
   const card = page.locator('[data-web-card]').filter({ has: page.getByRole('button', { name: 'Nickname', exact: true }) });
   await expect(card.getByRole('heading', { name: 'account_fixture', exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'Nickname', exact: true }).click();
@@ -100,7 +100,7 @@ test('profile password verification aborts when leaving the account', async ({ p
     await card.getByRole('button', { name: 'Update password', exact: true }).click();
     await expect.poll(() => requests).toBe(1);
     await expect(card.getByRole('button', { name: 'Updating...', exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect.poll(() => cancelled).toBe(1);
     expect(writes).toBe(0);
@@ -169,7 +169,7 @@ test('admin account search preserves the selected profile draft through a failed
       : [profile(userId, 'account_fixture', null)] });
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'User management', exact: true })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search by username, nickname or account ID' }).fill('target_fixture');
   await page.getByRole('button', { name: 'Edit profile @target_fixture', exact: true }).click();
@@ -204,12 +204,12 @@ test('profile nickname lifecycle cancels a pending save on navigation across two
   });
   try {
     for (let round = 1; round <= 2; round += 1) {
-      if (round > 1) await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+      if (round > 1) await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
       await fixture.card.getByRole('button', { name: 'Nickname', exact: true }).click();
       await fixture.card.getByRole('textbox').first().fill(`Pending nickname ${round}`);
       await fixture.card.getByRole('button', { name: 'Save nickname', exact: true }).click();
       await expect.poll(() => pending).toBe(round);
-      await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      await page.getByRole('link', { name: 'Back to home', exact: true }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect.poll(() => cancelled).toBe(round);
     }
@@ -225,7 +225,7 @@ test('profile nickname lifecycle cancels pending directory loads on navigation a
     if (request.method() === 'GET' && new URL(request.url()).searchParams.get('select')?.includes('archidekt_last_sync_at')) cancelled += 1;
   });
   await openPasswordFixture(page);
-  await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.route('**/rest/v1/profiles?*', async route => {
     if (!new URL(route.request().url()).searchParams.get('select')?.includes('archidekt_last_sync_at')) return route.fallback();
@@ -236,9 +236,9 @@ test('profile nickname lifecycle cancels pending directory loads on navigation a
   try {
     for (let round = 1; round <= 2; round += 1) {
       const before = pending;
-      await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+      await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
       await expect.poll(() => pending > before).toBe(true);
-      await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      await page.getByRole('link', { name: 'Back to home', exact: true }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect.poll(() => cancelled === pending).toBe(true);
     }
@@ -340,7 +340,7 @@ for (const action of ['clear', 'close', 'leave'] as const) {
     try {
       for (let round = 1; round <= 2; round += 1) {
         if (round > 1 && action === 'leave') {
-          await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+          await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
         }
         await page.getByRole('button', { name: 'Add Deck', exact: true }).click();
         await page.getByRole('button', { name: 'Add manually Search for a commander', exact: true }).click();
