@@ -56,7 +56,7 @@ export function useProfileDirectory(user: { id: string } | null, adminMode: bool
     try {
       const { data, error } = await withRequestDeadline(supabase.from('profiles')
         .select('id, username, display_name, archidekt_username, archidekt_auto_import, archidekt_last_sync_at')
-        .order('username', { ascending: true }), 15000, controller.signal);
+        .eq('id', userId), 15000, controller.signal);
       if (!active()) return;
       if (error) throw error;
       const profiles = data || [];
@@ -76,7 +76,7 @@ export function useProfileDirectory(user: { id: string } | null, adminMode: bool
       if (active()) toast({ title: t({ it: 'Errore', en: 'Error' }),
         description: t({ it: 'Impossibile caricare i giocatori', en: 'Failed to load players' }), variant: 'destructive' });
     }
-  }, [context, t, toast]);
+  }, [context, t, toast, userId]);
 
   const saveProfileDisplayName = async (profileId: string, nextDisplayName: string, signal?: AbortSignal): Promise<boolean> => {
     const owner = ownerRef.current;

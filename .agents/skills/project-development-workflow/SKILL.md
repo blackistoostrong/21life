@@ -40,6 +40,8 @@ description: Apply the PM-led, specification-driven workflow for 21Life. Use for
 
 ## Current code map
 
+Web admin account management: `hooks/use-admin-user-manager.ts` owns paginated profile search and cancellable edits; `components/admin/user-manager.tsx` presents the search/editor and `admin-account-manager.tsx` connects report deep links under Suspense. Profile catalog/metrics and editor command scopes include the selected owner, using the existing authorized personal RPCs. `lib/admin-playgroups.ts` owns pure management filters/order; admin navigation connects user reports, account/deck management, playgroups and operational monitoring. See `docs/ADMIN_ACCOUNT_AUDIT_2026-12-15.md`.
+
 Live sync telemetry9.3.2: `packages/domain/live-game-telemetry.ts` projects pending journal/outbox operations and persisted timestamps; `packages/features/live-game-telemetry/controller.ts` owns one account/group opening's counters, allow-listed errors, bounded writes and private throttling. Web/native session controllers provide captured clients and version/OS attribution; native archived replay shares the same recorder. The additive migration extends the existing service-only operations aggregate with `byClient`; fourteen-day retention is unchanged. See `docs/DEV_9.3.2_TELEMETRY_NOTIFICATIONS.md`.
 
 Native notification preferences: `expo/hooks/use-notification-preferences.ts` owns captured-bearer loads, serialized saves, ten-second deadlines and account expiry. The settings screen presents server-backed values and explicit recovery. `expo/lib/push-device.ts` owns cancellable single-flight registration with a twenty-second deadline; late native responses cannot register an expired attempt.
