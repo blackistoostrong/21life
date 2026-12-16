@@ -9,11 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { AppLoader } from '@/components/ui/app-loader';
-import { ManaLogo } from '@/components/ui/mana-logo';
-import { AppProfileButton } from '@/components/navigation/app-profile-button';
 import { MotionItem, MotionList, MotionPanel } from '@/components/ui/motion';
 import { useLanguage } from '@/components/language-provider';
-import { AdminNavigation } from '@/components/admin/admin-navigation';
 import { PlaygroupManagementFilters } from '@/components/admin/playgroup-filters';
 import { DEFAULT_PLAYGROUP_FILTERS, filterAdminPlaygroups, getGroupPlayerCount } from '@/lib/admin-playgroups';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
@@ -39,7 +36,6 @@ import {
   Users,
   Hash,
   Copy,
-  LogOut,
   Skull,
 
   ArrowRight,
@@ -48,8 +44,6 @@ import {
   Palette,
   BarChart3,
 
-  ScrollText,
-  ServerCog,
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlaygroupGuide } from '@/components/playgroup-guide';
@@ -69,7 +63,7 @@ interface Group {
 }
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { adminMode, loading: adminLoading } = usePlatformAdmin();
   const router = useRouter();
   const { toast } = useToast();
@@ -296,56 +290,9 @@ export default function DashboardPage() {
 
   return (
     <div className="web-page min-h-screen min-w-0 overflow-x-hidden">
-      <header className="web-header safe-top border-b border-border/50 bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="web-container max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
-          <ManaLogo size="md" showText />
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <span className="max-w-[16rem] truncate text-sm text-muted-foreground hidden sm:block" title={user?.email}>{user?.email}</span>
-            {adminMode && (
-              <>
-              <Link href="/admin/users">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" aria-label={t({ it: 'Utenti e report', en: 'Users and reports' })}>
-                  <Users className="h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/admin/operations">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground"
-                  aria-label={t({ it: 'Operazioni', en: 'Operations' })}
-                >
-                  <ServerCog className="h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/admin/access-logs">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground"
-                  aria-label={t({ it: 'Log accessi', en: 'Access logs' })}
-                >
-                  <ScrollText className="h-5 w-5" />
-                </Button>
-              </Link>
-              </>
-            )}
-            <AppProfileButton />
-            <Button
-              variant="ghost"
-              onClick={signOut}
-              aria-label={t({ it: 'Esci', en: 'Exit' })}
-              className="text-muted-foreground hover:text-foreground px-2 sm:px-4"
-            >
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">{t({ it: 'Esci', en: 'Exit' })}</span>
-            </Button>
-          </div>
-        </div>
-      </header>
+
 
       <main className="web-container mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-4 sm:py-8">
-        {adminMode && <AdminNavigation />}
         <PanelWithActions
           variant="strong"
           className="dashboard-heading dashboard-masthead mb-6 sm:mb-8"

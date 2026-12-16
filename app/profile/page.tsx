@@ -14,15 +14,12 @@ import { Button } from '@/components/ui/button';
 import { MotionPanel } from '@/components/ui/motion';
 
 import { AppLoader } from '@/components/ui/app-loader';
-import { ManaLogo } from '@/components/ui/mana-logo';
-import { AppProfileButton } from '@/components/navigation/app-profile-button';
 import { DeckPerformancePanel } from '@/components/profile/deck-performance-panel';
 import { DeckCollectionInsights } from '@/components/profile/deck-collection-insights';
 import { DeckImage } from '@/components/deck-image';
 import { useLanguage } from '@/components/language-provider';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 
-import { AdminNavigation } from '@/components/admin/admin-navigation';
 import { AdminAccountManager } from '@/components/admin/admin-account-manager';
 
 import { getDeckDisplayColors } from '@/lib/deck-metadata';
@@ -62,7 +59,7 @@ import { ModalCard, ModalOverlay } from '@/components/ui/modal-shell';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 import { ProfileDeckOverwriteDialog } from '@/components/profile/profile-deck-overwrite-dialog';
-import { ArrowLeft, Plus, ExternalLink, Swords, Trophy, Crown, Search, User as UserIcon, RefreshCw, Check, Star, Archive } from 'lucide-react';
+import { Plus, ExternalLink, Swords, Trophy, Crown, Search, User as UserIcon, RefreshCw, Check, Star, Archive } from 'lucide-react';
 import Link from 'next/link';
 
 type AddDeckMode = 'choose' | 'import-url' | 'archidekt-user' | 'manual';
@@ -204,27 +201,10 @@ export default function ProfilePage() {
   const ProfileSettingsContainer = adminMode ? 'details' : 'div';
   return (
     <div className="web-page min-h-screen">
-      <header className="web-header phyrexian-divider safe-top sticky top-0 z-10 border-b">
-        <div className="web-container mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 sm:py-4">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => router.push('/dashboard')}
-              aria-label={t({ it: 'Torna alla home', en: 'Back to home' })}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <ManaLogo size="sm" showText />
-          </div>
-          <AppProfileButton />
-        </div>
-      </header>
+
 
       <main className="web-container mx-auto max-w-[92rem] px-3 py-5 sm:px-4 sm:py-8">
         {adminMode && <>
-          <AdminNavigation />
           <h1 className="mb-5 text-2xl font-bold">{t({ it: 'Gestione account', en: 'Account management' })}</h1>
           <AdminAccountManager key={user.id} decksBusy={deckCommandsBusy}
             onProfileSaved={(profile) => {
