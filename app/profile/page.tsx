@@ -4,7 +4,7 @@ import {formatWinRate} from '@/lib/win-rate';
 import { resolveCommanderColorOptions } from '@/lib/profile-commander';
 import type { CommanderArtOption } from '@/lib/profile-commander';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 
@@ -12,24 +12,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 
 import { MotionPanel } from '@/components/ui/motion';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 import { AppLoader } from '@/components/ui/app-loader';
-import { ManaLogo } from '@/components/ui/mana-logo';
-import { AppProfileButton } from '@/components/navigation/app-profile-button';
 import { DeckPerformancePanel } from '@/components/profile/deck-performance-panel';
 import { DeckCollectionInsights } from '@/components/profile/deck-collection-insights';
 import { DeckImage } from '@/components/deck-image';
 import { useLanguage } from '@/components/language-provider';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 
-import { RESERVED_USERNAMES } from '@/lib/reserved-usernames';
+import { AdminAccountManager } from '@/components/admin/admin-account-manager';
 
 import { getDeckDisplayColors } from '@/lib/deck-metadata';
 
@@ -50,7 +41,6 @@ import { ProfileDeckGrid } from '@/components/profile/profile-deck-grid';
 import { ProfileManualDeckForm } from '@/components/profile/profile-manual-deck-form';
 import { useProfileManualDeck } from '@/hooks/use-profile-manual-deck';
 import { useProfileDirectory } from '@/hooks/use-profile-directory';
-import { ProfileNicknameDirectory } from '@/components/profile/profile-nickname-directory';
 import type { ProfileDirectoryEntry as Profile } from '@/lib/types/profile-directory';
 import { useProfileCatalogActions } from '@/hooks/use-profile-catalog-actions';
 import { useProfileDeckLink } from '@/hooks/use-profile-deck-link';
@@ -69,7 +59,7 @@ import { ModalCard, ModalOverlay } from '@/components/ui/modal-shell';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 import { ProfileDeckOverwriteDialog } from '@/components/profile/profile-deck-overwrite-dialog';
-import { ArrowLeft, Plus, ExternalLink, Swords, Trophy, Crown, Search, User as UserIcon, RefreshCw, Check, Star, Archive } from 'lucide-react';
+import { Plus, ExternalLink, Swords, Trophy, Crown, Search, User as UserIcon, RefreshCw, Check, Star, Archive } from 'lucide-react';
 import Link from 'next/link';
 
 type AddDeckMode = 'choose' | 'import-url' | 'archidekt-user' | 'manual';
@@ -88,31 +78,38 @@ export default function ProfilePage() {
   const { copy: t } = useLanguage();
   const fetchCommanderArts = useProfileCommanderArts();
   const { adminMode, loading:adminLoading } = usePlatformAdmin();
-  const { decks, setDecks, loading, catalogError, loadCatalog } = useProfileCatalog(user, adminMode, adminLoading);
+  const [ownerSelection, setOwnerSelection] = useState<{ actorId: string; profile: Profile } | null>(null);
+  const deckOwner = ownerSelection?.actorId === user?.id ? ownerSelection?.profile ?? null : null;
+  const setDeckOwner = (profile: Profile | null) => setOwnerSelection(profile && user ? { actorId: user.id, profile } : null);
+  const ownerId = deckOwner?.id ?? null;
+  const deckSection = useRef<HTMLElement>(null);
+  const scopeKey = user && !adminLoading ? user.id + ':' + adminMode + ':' + (adminMode ? ownerId ?? 'none' : 'self') : null;
+  const { decks, setDecks, loading, catalogError, loadCatalog } = useProfileCatalog(user, adminMode, adminLoading, ownerId);
+  useEffect(() => { if (ownerId) deckSection.current?.scrollIntoView({ block: 'start' }); }, [ownerId]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [addMode, setAddMode] = useState<AddDeckMode>('choose');
   const directory = useProfileDirectory(user, adminMode, adminLoading);
   const { profiles, setProfiles, fetchProfiles, saveProfileDisplayName } = directory;
   const currentProfile = user ? profiles.find((profile) => profile.id === user.id) || null : null;
-  const [selectedTargetProfileId, setSelectedTargetProfileId] = useState<string>('');
+  const selectedTargetProfileId = ownerId || '';
   const { scheduleEnrichment, commanderCmcSyncInProgress } =
-    useProfileMetadataEnrichment(decks, setDecks, showAddModal, resolveCommanderColorOptions,
-      user && !adminLoading ? user.id + ':' + adminMode : null);
-  const urlImport = useProfileUrlImport(user && !adminLoading ? user.id + ':' + adminMode : null,
+    useProfileMetadataEnrichment(decks, setDecks, showAddModal || adminMode, resolveCommanderColorOptions,
+      scopeKey);
+  const urlImport = useProfileUrlImport(scopeKey,
     showAddModal && addMode === 'import-url', fetchCommanderArts);
   const {
     importedDeck, selectedImportedCommander, resetUrlImport,
   } = urlImport;
-  const archidektImport = useProfileArchidektImport(user && !adminLoading ? user.id + ':' + adminMode : null,
+  const archidektImport = useProfileArchidektImport(scopeKey,
     showAddModal && addMode === 'archidekt-user', currentProfile?.archidekt_username || '');
   const {
     setArchidektUsername, importedUserDecks, selectedUserDeckCommanders,
     selectedUserDeckUrls, resetArchidektImport,
   } = archidektImport;
-  const archidektSettings = useProfileArchidektSettings(user && !adminLoading ? user.id + ':' + adminMode : null,
+  const archidektSettings = useProfileArchidektSettings(scopeKey,
     user?.id ?? null, currentProfile, setProfiles);
   const manual = useProfileManualDeck(
-    user && !adminLoading ? user.id + ':' + adminMode : null,
+    scopeKey,
     showAddModal && addMode === 'manual', fetchCommanderArts);
   const { selectedCommander, selectedPartnerCommander, customDeckName, freezeManualSelection } = manual;
 
@@ -120,18 +117,18 @@ export default function ProfilePage() {
     editingArtDeck, deckCommanderOptions, selectedDeckCommander, deckArtOptions,
     loadingDeckArtOptions, savingDeckArt, openDeckArtEditor, selectDeckCommander,
     saveDeckCommanderPresentation, closeCommanderEditor,
-  } = useProfileCommanderEditor(user && !adminLoading ? user.id + ':' + adminMode : null,
+  } = useProfileCommanderEditor(scopeKey,
     fetchCommanderArts, setDecks);
-  const deckLink = useProfileDeckLink(user && !adminLoading ? user.id + ':' + adminMode : null, decks, setDecks);
+  const deckLink = useProfileDeckLink(scopeKey, decks, setDecks);
   const { openDeckLink } = deckLink;
 
-  const { deckWinRates, deckPerformance, metricsLoading, metricsError, refreshMetrics } = useProfileMetrics(adminLoading ? undefined : user?.id, adminMode, decks);
-  const collection = useProfileDeckCollection(decks, adminMode, user?.id, deckPerformance);
+  const { deckWinRates, deckPerformance, metricsLoading, metricsError, refreshMetrics } = useProfileMetrics(adminLoading ? undefined : user?.id, adminMode, decks, ownerId);
+  const collection = useProfileDeckCollection(decks, false, user?.id, deckPerformance);
   const { visibleDecks, archivedDecks, filteredDecks, personalSnapshot, deckPlayerFilter } = collection;
   const { refreshCommandsBusy, refreshingDecks, refreshingDeckIds, deckNeedsRefreshWork, handleRefreshDecks,
-    handleRefreshImportedDeck } = useProfileDeckRefresh(user && !adminLoading ? user.id + ':' + adminMode : null, visibleDecks, setDecks);
+    handleRefreshImportedDeck } = useProfileDeckRefresh(scopeKey, visibleDecks, setDecks);
   const [detailsDeck, setDetailsDeck] = useState<Deck | null>(null);
-  const targetProfiles = profiles.filter((profile) => !RESERVED_USERNAMES.has(profile.username.toLowerCase()));
+
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -139,11 +136,6 @@ export default function ProfilePage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    if (!adminMode || selectedTargetProfileId || targetProfiles.length === 0) return;
-    const firstPlayer = targetProfiles.find((profile) => profile.id !== user?.id) || targetProfiles[0];
-    setSelectedTargetProfileId(firstPlayer.id);
-  }, [adminMode, targetProfiles, selectedTargetProfileId, user?.id]);
 
   const fetchDecks = useCallback(async () => {
     const loaded = await loadCatalog();
@@ -151,7 +143,7 @@ export default function ProfilePage() {
     scheduleEnrichment(loaded.decks, loaded.signal);
   }, [loadCatalog, scheduleEnrichment]);
 
-  const catalogActions = useProfileCatalogActions(user && !adminLoading ? user.id + ':' + adminMode : null, user?.id ?? null, setDecks, fetchDecks);
+  const catalogActions = useProfileCatalogActions(scopeKey, user?.id ?? null, setDecks, fetchDecks);
   const { catalogCommandsBusy, setDeckArchived, toggleDeckFavorite, handleDeleteDeck } = catalogActions;
 
   useEffect(() => {
@@ -168,7 +160,7 @@ export default function ProfilePage() {
 
   const getTargetProfileName = () => {
     if (!adminMode) return null;
-    return getProfileDisplayName(profiles.find((profile) => profile.id === selectedTargetProfileId));
+    return getProfileDisplayName(deckOwner);
   };
 
   const account = useProfileAccountCredentials(user, currentProfile, saveProfileDisplayName);
@@ -182,13 +174,13 @@ export default function ProfilePage() {
   };
   const { savingDeck, savingUserDecks, overwriteConfirm, closeOverwriteConfirm,
     saveArchidektDeck, saveArchidektUserDecks, saveManualDeck } = useProfileDeckPersistence({
-    scopeKey: user && !adminLoading ? user.id + ':' + adminMode : null, open: showAddModal, mode: addMode,
+    scopeKey: scopeKey, open: showAddModal, mode: addMode,
     user, adminMode, decks, getTargetProfileId, getTargetProfileName, importedDeck, selectedImportedCommander,
     importedUserDecks, selectedUserDeckUrls, selectedUserDeckCommanders, selectedCommander,
     selectedPartnerCommander, customDeckName, closeAddModal, fetchDecks, freezeManualSelection,
   });
 
-  useProfileArchidektAutosync(user && !adminLoading ? user.id + ':' + adminMode : null,
+  useProfileArchidektAutosync(adminMode ? null : scopeKey,
     user?.id ?? null, currentProfile, fetchDecks);
 
   const deckCommandsBusy = catalogCommandsBusy || refreshCommandsBusy || deckLink.savingDeckLink
@@ -200,43 +192,42 @@ export default function ProfilePage() {
   ) => <CommanderArtPicker arts={arts} selectedImageUrl={selectedImageUrl} onSelect={onSelect}
     loadingArts={loadingArts} busy={savingDeck || savingUserDecks} />;
 
-  if (authLoading || loading) {
+  if (authLoading || adminLoading || (!adminMode && loading)) {
     return <AppLoader label={t({ it: 'Caricamento profilo...', en: 'Loading profile...' })} />;
   }
 
   if (!user) return null;
 
+  const ProfileSettingsContainer = adminMode ? 'details' : 'div';
   return (
     <div className="web-page min-h-screen">
-      <header className="web-header phyrexian-divider safe-top sticky top-0 z-10 border-b">
-        <div className="web-container mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 sm:py-4">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => router.push('/dashboard')}
-              aria-label={t({ it: 'Torna alla home', en: 'Back to home' })}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <ManaLogo size="sm" showText />
-          </div>
-          <AppProfileButton />
-        </div>
-      </header>
+
 
       <main className="web-container mx-auto max-w-[92rem] px-3 py-5 sm:px-4 sm:py-8">
+        {adminMode && <>
+          <h1 className="mb-5 text-2xl font-bold">{t({ it: 'Gestione account', en: 'Account management' })}</h1>
+          <AdminAccountManager key={user.id} decksBusy={deckCommandsBusy}
+            onProfileSaved={(profile) => {
+              setProfiles((current) => [...current.filter((entry) => entry.id !== profile.id), profile]);
+              if (deckOwner?.id === profile.id) setDeckOwner(profile);
+            }}
+            onEditDecks={(profile) => {
+              collection.setDeckSearchQuery(''); collection.setDeckColorFilter([]); collection.setDeckSort('recent');
+              setProfiles((current) => [...current.filter((entry) => entry.id !== profile.id), profile]);
+              setDeckOwner(profile);
+            }} />
+        </>}
         {/* Profile Info */}
         {catalogError ? <div role="alert" className="mb-4 rounded-xl border border-amber-400/30 p-4"><p>{t({it:'Catalogo non disponibile. Riprova.',en:'Catalog unavailable. Please retry.'})}</p><Button onClick={()=>void fetchDecks()}>{t({it:'Riprova',en:'Retry'})}</Button></div> : null}
         {metricsError ? <div role="alert" className="mb-4 rounded-xl border border-amber-400/30 p-4"><p>{t({ it: 'Statistiche non disponibili. Nessun dato parziale viene mostrato.', en: 'Statistics unavailable. Partial data is not displayed.' })}</p><Button onClick={refreshMetrics}>{t({ it: 'Riprova', en: 'Retry' })}</Button></div> : null}
+        <ProfileSettingsContainer className={adminMode ? 'mb-6' : undefined}>
+        {adminMode && <summary className="cursor-pointer rounded-md py-3 text-sm font-medium focus-visible:outline focus-visible:outline-ring">{t({ it: 'Impostazioni del tuo account amministratore', en: 'Your administrator account settings' })}</summary>}
         <MotionPanel>
           <ProfileAccountPanel user={user} currentProfile={currentProfile} adminMode={adminMode} controls={account}>
               <ProfileArchidektSettingsPanel controls={archidektSettings} />
           </ProfileAccountPanel>
         </MotionPanel>
-
-        {adminMode && <ProfileNicknameDirectory directory={directory} />}
+        </ProfileSettingsContainer>
 
         {!adminMode && !catalogError && (
           <section className="web-player-card mb-8 overflow-hidden rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-cyan-950/45 via-background to-violet-950/35 p-4 shadow-[0_16px_42px_rgba(6,182,212,0.08)] sm:p-5" aria-label={t({ it: 'La tua scheda giocatore', en: 'Your player card' })}>
@@ -255,6 +246,12 @@ export default function ProfilePage() {
           </section>
         )}
 
+        {(!adminMode || deckOwner) && <section ref={deckSection} className="scroll-mt-24" aria-label={t({ it: 'Gestione mazzi', en: 'Deck management' })}>
+        {adminMode && deckOwner && <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="break-words text-xl font-bold">{t({ it: 'Mazzi di', en: 'Decks for' })} {getProfileDisplayName(deckOwner)}</h2>
+          <Button variant="outline" disabled={deckCommandsBusy} onClick={() => setDeckOwner(null)}>{t({ it: 'Chiudi lista mazzi', en: 'Close deck list' })}</Button>
+        </div>}
+        {adminMode && loading ? <p role="status">{t({ it: 'Caricamento mazzi…', en: 'Loading decks…' })}</p> : <>
         {/* Decks Section */}
         <div className="mb-4 flex flex-col gap-3 rounded-lg border border-border/70 bg-black/25 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
@@ -290,9 +287,9 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <ProfileDeckFilters controls={collection} adminMode={adminMode} targetProfiles={targetProfiles} />
+        <ProfileDeckFilters controls={collection} adminMode={false} targetProfiles={[]} />
         <div className="mb-4 mt-2">
-            {user ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
+            {user && !adminMode ? <Button asChild variant="outline" className="border-border text-foreground"><Link href="/profile/archived-decks"><Archive className="mr-2 h-4 w-4" />{t({ it: `Archiviati (${archivedDecks.length})`, en: `Archived (${archivedDecks.length})` })}</Link></Button> : null}
         </div>
 
         {filteredDecks.length > 0 ? (
@@ -353,6 +350,8 @@ export default function ProfilePage() {
             onLink={openDeckLink}
             onRefresh={handleRefreshImportedDeck} onEditCommander={openDeckArtEditor} onDelete={handleDeleteDeck} />
         )}
+        </>}
+        </section>}
       </main>
 
       <Sheet open={Boolean(detailsDeck)} onOpenChange={(open) => { if (!open) setDetailsDeck(null); }}>
@@ -401,27 +400,7 @@ export default function ProfilePage() {
                   <label className="text-sm font-medium text-foreground">
                     {t({ it: 'Giocatore destinatario', en: 'Target player' })}
                   </label>
-                  <Select
-                    value={selectedTargetProfileId}
-                    onValueChange={setSelectedTargetProfileId}
-                    disabled={targetProfiles.length === 0 || savingDeck || savingUserDecks}
-                  >
-                    <SelectTrigger className="border-border bg-background/50 text-foreground">
-                      <SelectValue placeholder={t({ it: 'Seleziona giocatore', en: 'Select player' })} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {targetProfiles.map((profile) => (
-                        <SelectItem key={profile.id} value={profile.id}>
-                          {getProfileDisplayName(profile)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {targetProfiles.length === 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      {t({ it: 'Nessun altro giocatore registrato disponibile.', en: 'No other registered players available.' })}
-                    </p>
-                  )}
+                  <p className="break-words font-medium">{getTargetProfileName()}</p>
                 </div>
               )}
 

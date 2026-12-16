@@ -69,7 +69,7 @@ test('arena realtime updates guests and member decks after a real mixed Dev burs
     await page.getByText('(2 decks)', { exact: true }).click();
     await expect(page.getByText(deckName, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   } finally {
     const cleaned = await Promise.all([request('arena_guests', 'DELETE', guestId), request('decks', 'DELETE', deckId)]);
     cleaned.forEach(response => expect(response.ok).toBe(true));
