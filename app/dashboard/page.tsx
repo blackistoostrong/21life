@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { AppLoader } from '@/components/ui/app-loader';
-import { ManaLogo } from '@/components/ui/mana-logo';
-import { AppProfileButton } from '@/components/navigation/app-profile-button';
 import { MotionItem, MotionList, MotionPanel } from '@/components/ui/motion';
 import { useLanguage } from '@/components/language-provider';
+import { PlaygroupManagementFilters } from '@/components/admin/playgroup-filters';
+import { DEFAULT_PLAYGROUP_FILTERS, filterAdminPlaygroups, getGroupPlayerCount } from '@/lib/admin-playgroups';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 import { useDashboardAnalytics } from '@/hooks/use-dashboard-analytics';
 import { DeckImage } from '@/components/deck-image';
@@ -36,7 +36,6 @@ import {
   Users,
   Hash,
   Copy,
-  LogOut,
   Skull,
 
   ArrowRight,
@@ -45,8 +44,6 @@ import {
   Palette,
   BarChart3,
 
-  ScrollText,
-  ServerCog,
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlaygroupGuide } from '@/components/playgroup-guide';
@@ -61,16 +58,19 @@ interface Group {
   created_by: string;
   created_at: string;
   profiles: { username: string; display_name: string | null };
-  group_members: Array<{ user_id: string }>;
+  group_members: Array<{ user_id?: string; count?: number }>;
+  matches?: Array<{ count: number }>;
 }
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { adminMode, loading: adminLoading } = usePlatformAdmin();
   const router = useRouter();
   const { toast } = useToast();
   const { copy: t } = useLanguage();
   const [groups, setGroups] = useState<Group[]>([]);
+  const [groupFilters, setGroupFilters] = useState(DEFAULT_PLAYGROUP_FILTERS);
+  const visibleGroups = useMemo(() => adminMode ? filterAdminPlaygroups(groups, groupFilters) : groups, [adminMode, groups, groupFilters]);
   const [loading, setLoading] = useState(true);
   const [groupsError, setGroupsError] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -97,22 +97,23 @@ export default function DashboardPage() {
   }, [user, authLoading, router]);
 
   const fetchGroups = useCallback(async () => {
-    if (!user) return;
+    if (!user || adminLoading) return;
 
     setGroupsError(false);
     try {
       if (adminMode) {
-        const { data, error } = await supabase
-          .from('groups')
-          .select(`
-            *,
-            profiles:created_by (username, display_name),
-            group_members (user_id)
-          `)
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-        setGroups(data as unknown as Group[] || []);
+        const loadedGroups: Group[] = [];
+        const pageSize = 500;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabase.from('groups')
+            .select('*, profiles:created_by (username, display_name), group_members (count), matches (count)')
+            .order('created_at', { ascending: false }).order('id')
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          loadedGroups.push(...(data as unknown as Group[] || []));
+          if (!data || data.length < pageSize) break;
+        }
+        setGroups(loadedGroups);
         setLoading(false);
         return;
       }
@@ -148,7 +149,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [adminMode, user]);
+  }, [adminLoading, adminMode, user]);
 
   useEffect(() => {
     if (user) void fetchGroups();
@@ -289,53 +290,7 @@ export default function DashboardPage() {
 
   return (
     <div className="web-page min-h-screen min-w-0 overflow-x-hidden">
-      <header className="web-header safe-top border-b border-border/50 bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="web-container max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
-          <ManaLogo size="md" showText />
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <span className="max-w-[16rem] truncate text-sm text-muted-foreground hidden sm:block" title={user?.email}>{user?.email}</span>
-            {adminMode && (
-              <>
-              <Link href="/admin/users">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" aria-label={t({ it: 'Utenti e report', en: 'Users and reports' })}>
-                  <Users className="h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/admin/operations">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground"
-                  aria-label={t({ it: 'Operazioni', en: 'Operations' })}
-                >
-                  <ServerCog className="h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/admin/access-logs">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground"
-                  aria-label={t({ it: 'Log accessi', en: 'Access logs' })}
-                >
-                  <ScrollText className="h-5 w-5" />
-                </Button>
-              </Link>
-              </>
-            )}
-            <AppProfileButton />
-            <Button
-              variant="ghost"
-              onClick={signOut}
-              aria-label={t({ it: 'Esci', en: 'Exit' })}
-              className="text-muted-foreground hover:text-foreground px-2 sm:px-4"
-            >
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">{t({ it: 'Esci', en: 'Exit' })}</span>
-            </Button>
-          </div>
-        </div>
-      </header>
+
 
       <main className="web-container mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-4 sm:py-8">
         <PanelWithActions
@@ -365,7 +320,7 @@ export default function DashboardPage() {
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
+            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{adminMode ? t({ it: 'Gestione playgroup', en: 'Playgroup management' }) : t({ it: 'I tuoi playgroup', en: 'Your Playgroups' })}</h1>
             {adminMode && (
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
                 {t({ it: 'Vista amministratore', en: 'Admin view' })}
@@ -381,7 +336,8 @@ export default function DashboardPage() {
         {groupsError && <div role="alert" className="web-flow-help"><p>{t({it:'Elenco Playgroup non aggiornato. Riprova prima di creare un nuovo gruppo.',en:'Playgroup list is not current. Retry before creating a new group.'})}</p><Button variant="outline" onClick={() => void fetchGroups()}>{t({it:'Riprova',en:'Retry'})}</Button></div>}
         <div className="dashboard-overview">
         <section className="min-w-0" aria-label={t({ it: 'Playgroup', en: 'Playgroups' })}>
-        {groups.length === 0 && !groupsError ? (
+        {adminMode && <PlaygroupManagementFilters filters={groupFilters} onChange={setGroupFilters} visibleCount={visibleGroups.length} totalCount={groups.length} />}
+        {!groupsError && groups.length > 0 && visibleGroups.length === 0 ? <p role="status" className="py-8 text-muted-foreground">{t({ it: 'Nessun playgroup corrisponde ai filtri.', en: 'No playgroups match the filters.' })}</p> : groups.length === 0 && !groupsError ? (
           <Card className="bg-card/50 border-border">
             <CardContent className="py-12 text-center">
               <Skull className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -398,9 +354,36 @@ export default function DashboardPage() {
               </Button>
             </CardContent>
           </Card>
+        ) : adminMode ? (
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-left text-sm" aria-label={t({ it: 'Elenco playgroup', en: 'Playgroup directory' })}>
+              <thead className="border-b border-border bg-muted/40 text-muted-foreground">
+                <tr>
+                  <th scope="col" className="p-3 font-medium">Playgroup</th>
+                  <th scope="col" className="p-2 text-right font-medium">{t({ it: 'Giocatori', en: 'Players' })}</th>
+                  <th scope="col" className="p-2 text-right font-medium">{t({ it: 'Partite', en: 'Matches' })}</th>
+                  <th scope="col" className="hidden p-3 font-medium md:table-cell">{t({ it: 'Creato il', en: 'Created' })}</th>
+                  <th scope="col" className="p-2"><span className="sr-only">{t({ it: 'Azioni', en: 'Actions' })}</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {visibleGroups.map((group) => <tr key={group.id} className="hover:bg-muted/30">
+                  <th scope="row" className="max-w-[14rem] p-3 font-normal">
+                    <Link href={`/table/${group.id}`} className="break-words font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">{group.name}</Link>
+                    <p className="mt-1 break-words text-xs text-muted-foreground">{t({ it: 'Creatore', en: 'Creator' })}: {group.profiles?.display_name || group.profiles?.username || '—'}</p>
+                    <button type="button" className="mt-1 min-h-8 rounded px-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline focus-visible:outline-ring" onClick={() => void copyInviteCode(group.invite_code)} aria-label={t({ it: `Copia invito per ${group.name}`, en: `Copy invite for ${group.name}` })}>{group.invite_code}</button>
+                  </th>
+                  <td className="p-2 text-right tabular-nums">{getGroupPlayerCount(group)}</td>
+                  <td className="p-2 text-right tabular-nums">{group.matches?.[0]?.count || 0}</td>
+                  <td className="hidden p-3 text-xs text-muted-foreground md:table-cell">{formatArenaDate(group.created_at)}</td>
+                  <td className="p-2"><Button asChild size="sm" variant="outline"><Link href={`/table/${group.id}`}>{t({ it: 'Apri', en: 'Open' })}<span className="sr-only"> {group.name}</span></Link></Button></td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <MotionList className="dashboard-groups grid gap-5 lg:grid-cols-2">
-            {groups.map((group, index) => (
+            {visibleGroups.map((group, index) => (
               <MotionItem
                 key={group.id}
               >
@@ -416,7 +399,7 @@ export default function DashboardPage() {
                         <CardTitle className="dashboard-group-title text-2xl font-bold leading-tight text-foreground transition-colors sm:text-3xl">
                           <Link href={`/table/${group.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(event) => event.stopPropagation()}>{group.name}</Link>
                         </CardTitle>
-                        <p className="dashboard-group-members text-sm text-muted-foreground">{group.group_members?.length || 0} {t({ it: 'giocatori', en: 'players' })}</p>
+                        <p className="dashboard-group-members text-sm text-muted-foreground">{getGroupPlayerCount(group)} {t({ it: 'giocatori', en: 'players' })}</p>
                       </div>
                       <Button
                         variant="ghost"
@@ -446,7 +429,7 @@ export default function DashboardPage() {
                           {t({ it: 'Tavolo', en: 'Table' })}
                         </div>
                         <div className="text-base font-semibold text-foreground sm:text-lg">
-                          {group.group_members?.length || 0}
+                          {getGroupPlayerCount(group)}
                         </div>
                         <div className="text-xs text-muted-foreground">{t({ it: 'giocatori', en: 'players' })}</div>
                       </div>

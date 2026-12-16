@@ -16,10 +16,10 @@ for (const action of ['favorite', 'archive', 'delete'] as const) {
     if (action === 'delete') page.on('dialog', dialog => dialog.accept());
     try {
       for (let opening = 0; opening < 2; opening += 1) {
-        if (opening) await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+        if (opening) await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
         await page.getByTitle(action === 'favorite' ? 'Add to favorites' : action === 'archive' ? 'Archive deck' : 'Delete deck', { exact: true }).click();
         await expect.poll(() => started).toBe(opening + 1);
-        await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+        await page.getByRole('link', { name: 'Back to home', exact: true }).click();
         await expect.poll(() => aborted).toBe(opening + 1);
         releases.splice(0).forEach(release => release());
         await expect(page.getByText(action === 'favorite' ? 'Favorite not updated'
@@ -115,7 +115,7 @@ test('profile catalog command favorite synchronously blocks duplicate submission
     await expect.poll(() => started).toBe(1);
     await expect(page.getByTitle('Remove from favorites', { exact: true })).toBeDisabled();
     await expect(page.getByTitle('Archive deck', { exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   } finally { release(); }
 });
 

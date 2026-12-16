@@ -81,7 +81,7 @@ for (const mode of ['images', 'metadata'] as const) for (const phase of ['import
       if (exit === 'account') {
         await transitionFixtureSession(page, true);
         await expect.poll(() => fixture.accounts.has(process.env.E2E_SECOND_USER_ID!)).toBe(true);
-      } else await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      } else await page.getByRole('link', { name: 'Back to home', exact: true }).click();
       await expect.poll(() => aborted).toBe(1);
       release();
       if (phase === 'import') expect(writes).toBe(0);
@@ -111,7 +111,7 @@ test('arena enrichment excludes duplicate metadata and image work for the same d
     await expect.poll(() => imports).toBe(1);
     await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __arenaMetadataDelayRan?: boolean }).__arenaMetadataDelayRan)), { timeout: 8000 }).toBe(true);
     expect(imports).toBe(1);
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   } finally { release(); }
 });
 
@@ -151,7 +151,7 @@ for (const changed of [false, true]) test(`arena enrichment real server CAS ${ch
     const rows = await read.json(); expect(rows).toHaveLength(1);
     expect(rows[0].name).toBe(changed ? 'Newer server edit' : 'Imported snapshot');
     expect(rows[0].commander_image).toBe(changed ? null : '/images/icons/icon-192x192.png');
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   } finally { release(); const cleanup = await privateFixtureRequest('DELETE'); expect(cleanup.ok).toBe(true); }
 });
 

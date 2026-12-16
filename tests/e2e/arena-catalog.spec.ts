@@ -45,9 +45,9 @@ test('arena catalog releases queued member deck work before leaving the group', 
   });
   await fixtureLogin(page);
   await page.locator(`a[href="/table/${process.env.E2E_GROUP_ID!}"]`).first().click();
-  await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as typeof window & { __arenaCatalogIdle?: number }).__arenaCatalogIdle ?? 0)).toBe(1);
-  await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as typeof window & { __arenaCatalogIdle?: number }).__arenaCatalogIdle ?? 0)).toBe(0);
 });
 
@@ -83,7 +83,7 @@ for (const resource of ['group', 'guests', 'decks'] as const) {
     await alert.getByRole('button', { name: 'Retry', exact: true }).click();
     await expect.poll(() => succeeded).toBeGreaterThan(0);
     await expect(alert).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
     if (resource === 'guests') await expect(page.getByText('No guests registered in this playgroup.', { exact: true })).toBeVisible();
   });
 }
@@ -109,7 +109,7 @@ test('arena catalog aborts previous account reads during a real Auth transition'
     await page.locator(`a[href="/table/${groupId}"]`).first().click();
     await expect.poll(() => started).toBeGreaterThan(0);
     await transitionFixtureSession(page, true);
-    await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
     await expect.poll(() => aborted).toBe(started);
     release();
     await expect(page.getByRole('alert').filter({ hasText: 'Playgroup unavailable.' })).toHaveCount(0);
@@ -130,7 +130,7 @@ test('arena catalog cancels pending member decks on browser Back', async ({ page
   try {
     await page.locator(`a[href="/table/${process.env.E2E_GROUP_ID!}"]`).first().click();
     await expect.poll(() => started).toBeGreaterThan(0);
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect.poll(() => aborted).toBe(started);
   } finally { release(); }
 });

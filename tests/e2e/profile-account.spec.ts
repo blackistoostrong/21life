@@ -37,7 +37,7 @@ test('profile account preserves failed nickname/password drafts and validates be
     return route.fulfill({ status: 400, json: { msg: 'Synthetic update denied' } });
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
   const card = page.locator('[data-web-card]').filter({ has: page.getByRole('button', { name: 'Nickname', exact: true }) });
   await expect(card.getByRole('heading', { name: 'account_fixture', exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'Nickname', exact: true }).click();
@@ -100,7 +100,7 @@ test('profile password verification aborts when leaving the account', async ({ p
     await card.getByRole('button', { name: 'Update password', exact: true }).click();
     await expect.poll(() => requests).toBe(1);
     await expect(card.getByRole('button', { name: 'Updating...', exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect.poll(() => cancelled).toBe(1);
     expect(writes).toBe(0);
@@ -146,46 +146,45 @@ test('profile password change keeps the active session and revokes only temporar
   await expect(page.getByRole('heading', { name: 'account_fixture', exact: true })).toBeVisible();
 });
 
-test('profile nickname directory keeps the target and draft through an error and retry', async ({ page }) => {
+test('admin account search preserves the selected profile draft through a failed write and retry', async ({ page }) => {
   test.skip(process.env.E2E_ANALYTICS_FLOW !== '1', 'Requires disposable authentication.');
   const userId = process.env.E2E_USER_ID!;
   const targetId = '00000000-0000-4000-8000-000000000002';
   let attempts = 0;
+  const profile = (id: string, username: string, display_name: string | null) => ({ id, username, display_name,
+    archidekt_username: null, archidekt_auto_import: false, archidekt_last_sync_at: null });
   await page.route('**/rest/v1/rpc/is_admin', route => route.fulfill({ status: 200, json: true }));
-  await page.route('**/api/admin/profile-catalog*', route => route.fulfill({ status: 200, json: {
-    schemaVersion: 2, scope: 'global', userId: null, revision: 'e'.repeat(32), total: 0, next: null, decks: [],
-  } }));
-  await page.route('**/api/admin/profile-analytics', route => route.fulfill({ status: 200,
-    json: { ...profileCatalogFixture(), scope: 'global', userId: null, total: 0, decks: [] } }));
   await page.route('**/rest/v1/profiles?*', route => {
+    const params = new URL(route.request().url()).searchParams;
     if (route.request().method() === 'PATCH') {
-      expect(new URL(route.request().url()).searchParams.get('id')).toBe(`eq.${targetId}`);
-      expect(route.request().postDataJSON()).toEqual({ display_name: 'Target new' });
+      expect(params.get('id')).toBe('eq.' + targetId);
+      expect(route.request().postDataJSON()).toEqual({ display_name: 'Target new', archidekt_username: null });
       attempts += 1;
-      return attempts === 1 ? route.fulfill({ status: 503, json: { message: 'Synthetic nickname failure' } })
-        : route.fulfill({ status: 204 });
+      return attempts === 1 ? route.fulfill({ status: 503, json: { message: 'Synthetic profile failure' } })
+        : route.fulfill({ status: 200, json: profile(targetId, 'target_fixture', 'Target new') });
     }
-    if (!new URL(route.request().url()).searchParams.get('select')?.includes('archidekt_last_sync_at')) return route.continue();
-    const profile = (id: string, username: string, display_name: string | null) => ({ id, username, display_name,
-      archidekt_username: null, archidekt_auto_import: false, archidekt_last_sync_at: null });
-    return route.fulfill({ status: 200, json: [profile(userId, 'account_fixture', null), profile(targetId, 'target_fixture', 'Target old')] });
+    if (!params.get('select')?.includes('archidekt_last_sync_at')) return route.continue();
+    return route.fulfill({ status: 200, json: params.has('or')
+      ? [profile(targetId, 'target_fixture', 'Target old')]
+      : [profile(userId, 'account_fixture', null)] });
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Player nicknames', exact: true })).toBeVisible();
-  const input = page.getByPlaceholder('target_fixture', { exact: true });
-  const row = input.locator('xpath=..');
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'User management', exact: true })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search by username, nickname or account ID' }).fill('target_fixture');
+  await page.getByRole('button', { name: 'Edit profile @target_fixture', exact: true }).click();
+  const form = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Edit profile: @target_fixture', exact: true }) });
+  const input = form.getByLabel('Display name', { exact: true });
   await input.fill('  Target new  ');
-  await row.getByRole('button', { name: 'Save', exact: true }).click();
+  await form.getByRole('button', { name: 'Save profile', exact: true }).click();
   await expect.poll(() => attempts).toBe(1);
-  await expect(row.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(form.getByRole('button', { name: 'Save profile', exact: true })).toBeEnabled();
   await expect(input).toHaveValue('  Target new  ');
-  await row.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(row.getByText('Target new', { exact: true })).toBeVisible();
-  await expect(input).toHaveValue('Target new');
-  await expect(row.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await form.getByRole('button', { name: 'Save profile', exact: true }).click();
+  await expect(form.getByRole('status')).toHaveText('Profile updated.');
+  await expect(form.getByRole('button', { name: 'Save profile', exact: true })).toBeDisabled();
   expect(attempts).toBe(2);
-  await expect(page.getByRole('heading', { name: 'account_fixture', exact: true })).toBeVisible();
+  await expect(page.getByText('Your administrator account settings', { exact: true })).toBeVisible();
 });
 
 test('profile nickname lifecycle cancels a pending save on navigation across two mounts', async ({ page }) => {
@@ -205,12 +204,12 @@ test('profile nickname lifecycle cancels a pending save on navigation across two
   });
   try {
     for (let round = 1; round <= 2; round += 1) {
-      if (round > 1) await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+      if (round > 1) await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
       await fixture.card.getByRole('button', { name: 'Nickname', exact: true }).click();
       await fixture.card.getByRole('textbox').first().fill(`Pending nickname ${round}`);
       await fixture.card.getByRole('button', { name: 'Save nickname', exact: true }).click();
       await expect.poll(() => pending).toBe(round);
-      await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      await page.getByRole('link', { name: 'Back to home', exact: true }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect.poll(() => cancelled).toBe(round);
     }
@@ -226,7 +225,7 @@ test('profile nickname lifecycle cancels pending directory loads on navigation a
     if (request.method() === 'GET' && new URL(request.url()).searchParams.get('select')?.includes('archidekt_last_sync_at')) cancelled += 1;
   });
   await openPasswordFixture(page);
-  await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to home', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.route('**/rest/v1/profiles?*', async route => {
     if (!new URL(route.request().url()).searchParams.get('select')?.includes('archidekt_last_sync_at')) return route.fallback();
@@ -237,9 +236,9 @@ test('profile nickname lifecycle cancels pending directory loads on navigation a
   try {
     for (let round = 1; round <= 2; round += 1) {
       const before = pending;
-      await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+      await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
       await expect.poll(() => pending > before).toBe(true);
-      await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      await page.getByRole('link', { name: 'Back to home', exact: true }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect.poll(() => cancelled === pending).toBe(true);
     }
@@ -341,7 +340,7 @@ for (const action of ['clear', 'close', 'leave'] as const) {
     try {
       for (let round = 1; round <= 2; round += 1) {
         if (round > 1 && action === 'leave') {
-          await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+          await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
         }
         await page.getByRole('button', { name: 'Add Deck', exact: true }).click();
         await page.getByRole('button', { name: 'Add manually Search for a commander', exact: true }).click();
