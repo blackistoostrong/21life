@@ -1,0 +1,19 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def fdroid = System.getenv('APP_VARIANT') == 'fdroid' ||
+  System.getenv('EXPO_PUBLIC_FDROID_BUILD') == 'true' ||
+  (findProperty('fdroidBuild') ?: '').toString() == 'true'
+
+android {
+  namespace 'win.cardvisor.ocr'
+  sourceSets.main.java.srcDir(fdroid ? 'src/fdroid/java' : 'src/scanner/java')
+}
+
+dependencies {
+  if (!fdroid) {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+  }
+}

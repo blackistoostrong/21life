@@ -24,14 +24,17 @@ export async function capturePrediction(record: LiveGameRecord) {
 export async function publishPrediction(record: LiveGameRecord, client: SupabaseClient) {
   const prediction = pending.get(record.id) ?? await readPending(record).catch(() => null);
   if (!prediction) return;
-  const deadline = AbortSignal.timeout(2500);
-  const {error} = await client.from('table_predictions').insert({
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(), 2500);
+  try {
+    const {error} = await client.from('table_predictions').insert({
     live_id:record.id, group_id:record.group_id, author_id:record.created_by, prediction,
-  }).abortSignal(deadline);
+  }).abortSignal(deadline.signal);
   if (!error || error.code === '23505') {
     pending.delete(record.id);
     await remove(record).catch(() => undefined);
-  }
+    }
+  } finally { clearTimeout(timer); }
 }
 
 
