@@ -5,14 +5,15 @@ import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { colors, spacing } from '@/constants/theme';
 
-export function LiveGameRecoveryPanel({ count, language, syncing, error, onSync, onDiscard }: {
-  count: number;
+export function LiveGameRecoveryPanel({ items, language, syncing, error, onSync, onDiscard }: {
+  items: import('@/lib/live-game-offline').ArchivedLiveGameOperation[];
   language: string;
   syncing: boolean;
   error: string | null;
   onSync: () => void;
-  onDiscard: () => void;
+  onDiscard: (item: import('@/lib/live-game-offline').ArchivedLiveGameOperation) => void;
 }) {
+  const count = items.length;
   const italian = language === 'it';
   return (
     <PhyrexianPanel style={styles.panel}>
@@ -27,8 +28,12 @@ export function LiveGameRecoveryPanel({ count, language, syncing, error, onSync,
       <View style={styles.actions}>
         <Button testID="recovery-sync" label={syncing ? italian ? 'Sincronizzazione…' : 'Syncing…' : italian ? 'Sincronizza ora' : 'Sync now'}
           icon="sync-outline" disabled={syncing} onPress={onSync} style={styles.action} />
-        <Button label={italian ? 'Scarta' : 'Discard'} variant="ghost" disabled={syncing} onPress={onDiscard} style={styles.action} />
       </View>
+      {items.map(item => (
+        <Button key={item.id} variant="ghost" disabled={syncing}
+          label={(italian ? 'Dettagli · ' : 'Details · ') + new Date(item.serverRecord.started_at || item.serverRecord.created_at).toLocaleString(language)}
+          onPress={() => onDiscard(item)} />
+      ))}
     </PhyrexianPanel>
   );
 }

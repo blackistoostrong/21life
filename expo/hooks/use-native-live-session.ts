@@ -85,17 +85,18 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         if (!isLiveScopeCurrent())
             return;
         const bound = bindLiveClient();
+        if (!groupId) return;
         await replayLiveGameOutbox(bound.client, currentUserId ?? '', setRecoveryOutbox, isLiveScopeCurrent, matchId => {
             void apiPost('/api/notifications/match-completed', { matchId }, {
                 authenticated: false, headers: { Authorization: `Bearer ${bound.accessToken}` },
             });
-        }, telemetry);
-    }, [bindLiveClient, currentUserId, isLiveScopeCurrent, setRecoveryOutbox, telemetry]);
+        }, telemetry, groupId);
+    }, [bindLiveClient, currentUserId, isLiveScopeCurrent, setRecoveryOutbox, telemetry, groupId]);
     useEffect(() => {
         let active = true;
         void loadLiveGameOutbox(currentUserId).then(outbox => {
             if (active && isLiveScopeCurrent())
-                setRecoveryOutbox(outbox);
+                setRecoveryOutbox(outbox.filter(item => item.serverRecord.group_id === groupId));
         }).catch(() => {
             if (active && isLiveScopeCurrent()) {
                 journal.markUnavailable();
@@ -103,7 +104,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             }
         });
         return () => { active = false; };
-    }, [journal, currentUserId, isLiveScopeCurrent]);
+    }, [journal, currentUserId, isLiveScopeCurrent, groupId]);
     const syncJournal = useCallback(() => {
         // Bootstrap owns journal/outbox replacement; reconnect must not sync the
         // old session concurrently while its operations are being archived.
@@ -398,24 +399,21 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         void written.then(scheduleSync, scheduleSync);
         void hapticLight();
     } };
-    const discardRecovery = useCallback(() => {
+    const discardRecovery = useCallback((selected: ArchivedLiveGameOperation) => {
         if (!isLiveScopeCurrent()) return Promise.resolve(false);
         if (discardRecoveryRef.current) return discardRecoveryRef.current;
         if (syncPromiseRef.current) return Promise.resolve(false);
-        const confirmed = recoveryOutbox.map(item => ({ id: item.id, expected: JSON.stringify(item) }));
+        if (!currentUserId || !groupId || !selected || selected.serverRecord.group_id !== groupId)
+            return Promise.resolve(false);
+        const expected = JSON.stringify(selected);
         setDiscardingRecovery(true);
         let tracked: Promise<boolean>;
         tracked = (async () => {
             try {
-                for (const item of confirmed) {
-                    if (!isLiveScopeCurrent()) return false;
-                    await acknowledgeLiveGameOutboxItem(item.id, item.expected, null, currentUserId);
-                }
+                const result = await acknowledgeLiveGameOutboxItem(selected.id, expected, null, currentUserId);
                 if (!isLiveScopeCurrent()) return false;
-                const remaining = await loadLiveGameOutbox(currentUserId);
-                if (!isLiveScopeCurrent()) return false;
-                setRecoveryOutbox(remaining);
-                return true;
+                setRecoveryOutbox(result.items.filter(item => item.serverRecord.group_id === groupId));
+                return result.applied;
             } catch (error) {
                 if (isLiveScopeCurrent()) {
                     journal.markUnavailable();
@@ -432,10 +430,10 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         });
         discardRecoveryRef.current = tracked;
         return tracked;
-    }, [currentUserId, recoveryOutbox, isLiveScopeCurrent, journal, copy]);
+    }, [groupId, currentUserId, isLiveScopeCurrent, copy]);
     const archivedPendingCount = recoveryOutbox.reduce((count, item) => count + countLiveGamePendingOperations({ mutations: item.mutations.length,
         needsCreate: item.needsCreate, finalization: Boolean(item.finalization), cancellation: item.cancel }), 0);
     return { journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired,
-        networkOnline, recoveryCount: recoveryOutbox.length, archivedPendingCount, saveJournal, syncJournal, flushArchivedOutbox, cancelScheduledSync,
+        networkOnline, recoveryOutbox, recoveryCount: recoveryOutbox.length, archivedPendingCount, saveJournal, syncJournal, flushArchivedOutbox, cancelScheduledSync,
         enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery };
 }

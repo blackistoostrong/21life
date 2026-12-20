@@ -97,7 +97,8 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [showRematch, setShowRematch] = useState(false);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
   const [completedDurationSeconds, setCompletedDurationSeconds] = useState(0);
-  const [showClearRecoveryConfirm, setShowClearRecoveryConfirm] = useState(false);
+  const [selectedRecovery, selectRecovery] = useState<import('@/lib/live-game-offline').ArchivedLiveGameOperation | null>(null);
+  const recoveryDate = selectedRecovery ? new Date(selectedRecovery.serverRecord.started_at || selectedRecovery.serverRecord.created_at).toLocaleString(language) : '';
   const rouletteTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const previousActivePlayerCountRef = useRef<number | null>(null);
   const onRemoteCompleted=useCallback((remote:LiveGameRecord)=>{
@@ -106,7 +107,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
 },[setCompletedGame,setCompletedDurationSeconds,setShowEndGame,setShowRematch]);
 const liveSession=useNativeLiveSession({groupId,currentUserId,hasCompletedGame:Boolean(completedGame),setSetupRetry,onRemoteCompleted,
  scope:{epoch:liveScopeEpoch,isCurrent:isLiveScopeCurrent,bindClient:bindLiveClient}});
-const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
+const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryOutbox, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
 
 
   const openEndGameModal = useCallback((state: LiveGameState) => {
@@ -144,7 +145,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
   useLayoutEffect(() => {
     setShowEndGame(false); setShowRematch(false); setCompletedGame(null);
-    setShowDiscardConfirm(false); setShowExitChoice(false); setShowClearRecoveryConfirm(false);
+    setShowDiscardConfirm(false); setShowExitChoice(false); selectRecovery(null);
     setEndWinnerKey(''); setEndIsDraw(false); setEndWinCondition(null);
 
     setPendingEliminate(null); setDamagePulse({}); setRandomHighlight(null); setStartingHighlight(null);
@@ -572,8 +573,8 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
       <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled" contentContainerStyle={[scrollContentStyle, styles.content]}>
           {recoveryCount > 0 ? (
-            <LiveGameRecoveryPanel count={recoveryCount} language={language} syncing={syncStatus === 'syncing'}
-              error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={() => setShowClearRecoveryConfirm(true)} />
+            <LiveGameRecoveryPanel items={recoveryOutbox} language={language} syncing={syncStatus === 'syncing'}
+              error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={selectRecovery} />
           ) : null}
           <PhyrexianPanel style={styles.setupPanel}>
             <Text style={styles.setupTitle}>{copy('liveGameSetupTitle')}</Text>
@@ -638,13 +639,13 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           </PhyrexianPanel>
       </KeyboardAwareScrollView>
       <ConfirmModal
-        visible={showClearRecoveryConfirm}
-        title={language === 'it' ? 'Scartare i recuperi?' : 'Discard recovery data?'}
-        message={language === 'it' ? 'I salvataggi non ancora sincronizzati verranno rimossi definitivamente.' : 'Unsynced saves will be permanently removed.'}
+        visible={!!selectedRecovery}
+        title={language === 'it' ? 'Dettagli recupero' : 'Recovery details'}
+        message={`${group?.name || copy('table')} · ${recoveryDate}\n${language === 'it' ? 'Scarta elimina definitivamente il salvataggio locale di questa partita.' : 'Discard permanently deletes the local save for this game.'}`}
         icon="warning-outline"
         tone="danger"
-        onClose={() => { if (!discardingRecovery) setShowClearRecoveryConfirm(false); }}
-        actions={[{ label: copy('cancel'), variant: 'ghost', disabled: discardingRecovery, onPress: () => setShowClearRecoveryConfirm(false) }, { label: language === 'it' ? 'Scarta' : 'Discard', variant: 'destructive', disabled: discardingRecovery || syncStatus === 'syncing', onPress: () => { void discardRecovery().then(cleared => { if (cleared && isLiveScopeCurrent()) setShowClearRecoveryConfirm(false); }); } }]}
+        onClose={() => { if (!discardingRecovery) selectRecovery(null); }}
+        actions={[{ label: copy('cancel'), variant: 'ghost', disabled: discardingRecovery, onPress: () => selectRecovery(null) }, { label: language === 'it' ? 'Scarta' : 'Discard', variant: 'destructive', disabled: discardingRecovery || syncStatus === 'syncing', onPress: () => { if (selectedRecovery) void discardRecovery(selectedRecovery).then(() => { if (isLiveScopeCurrent()) selectRecovery(null); }); } }]}
       />
       <Modal
         visible={showRematch}
