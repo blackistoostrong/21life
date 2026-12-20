@@ -13,7 +13,15 @@ function nodes(value: unknown): Node[] {
   const node = value as Node;
   return [node, ...nodes(node.props.children)];
 }
-const items = [{ id: 'one', serverRecord: { started_at: '2026-12-20T10:00:00Z', state: { players: [] } } }] as ArchivedLiveGameOperation[];
+const items: ArchivedLiveGameOperation[] = [{
+  id: 'one', needsCreate: false, mutations: [], finalization: null, cancel: false,
+  serverRecord: {
+    id: 'game', group_id: 'group', created_by: 'user', status: 'active', starting_life: 40,
+    match_id: null, ended_at: null, started_at: '2026-12-20T10:00:00Z',
+    updated_at: '2026-12-20T10:00:00Z', created_at: '2026-12-20T10:00:00Z',
+    state: {version: 0, players: [], events: []},
+  },
+}];
 describe('recovery sync feedback', () => {
   it('shows sync progress and prevents duplicate sync or discard during the request', () => {
     const tree = nodes(LiveGameRecoveryPanel({ items, language: 'en', syncing: true, error: null, onSync: vi.fn(), onDiscard: vi.fn() }));

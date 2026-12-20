@@ -1,11 +1,32 @@
 'use client';
+import { useMemo } from 'react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { useCardVision } from '@/packages/features/card-vision/use-card-vision';
 
-export function CardVision({ inGame = false }: {inGame?: boolean}) {
+const recents = {
+  async read() {
+    const data: unknown = JSON.parse(localStorage.getItem('21life:cardvision:recent') ?? '[]');
+    return Array.isArray(data) ? data.filter((item): item is string => typeof item === 'string').slice(0, 6) : [];
+  },
+  async write(values: string[]) { localStorage.setItem('21life:cardvision:recent', JSON.stringify(values)); },
+};
+
+const matchRecents = new Map<string, string[]>();
+
+export function CardVision({ inGame = false, match }: {inGame?: boolean; match?: string}) {
   const { copy: t, language } = useLanguage();
-  const view = useCardVision(language === 'it', inGame ? 'rulings' : 'text');
+  const source = useMemo(() => match ? {
+    async read() { return matchRecents.get(match) ?? []; },
+    async write(values: string[]) {
+      matchRecents.set(match, values);
+      if (matchRecents.size > 12) {
+        const oldest = matchRecents.keys().next().value;
+        if (oldest) matchRecents.delete(oldest);
+      }
+    },
+  } : recents, [match]);
+  const view = useCardVision(language === 'it', inGame ? 'rulings' : 'text', source);
   const label = t({it:'Cerca una carta',en:'Search for a card'});
   const retry = t({it:'Riprova',en:'Retry'});
   const card = view.card;
@@ -31,7 +52,7 @@ export function CardVision({ inGame = false }: {inGame?: boolean}) {
         onClick={() => view.select(item)}>{item.printed_name || item.name}</Button></li>)}
     </ul>}
     {card && <article className="space-y-4">
-      <Button variant="ghost" onClick={() => {void view.search();}}>{t({it:'Torna ai risultati',en:'Back to results'})}</Button>
+      <Button variant="ghost" onClick={view.back}>{t({it:'Torna ai risultati',en:'Back to results'})}</Button>
       <h2 className="text-xl font-semibold">{card.printed_name || card.name}</h2>
       <div className="flex gap-2">{(['text','rulings'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'default' : 'outline'}
         aria-pressed={view.tab === tab} onClick={() => view.changeTab(tab)}>{tab === 'text' ? t({it:'Testo',en:'Text'}) : 'Ruling'}</Button>)}</div>

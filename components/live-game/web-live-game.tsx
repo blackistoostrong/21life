@@ -556,7 +556,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         <div className="sticky top-0 z-10 bg-background p-3">
           <Button variant="outline" onClick={() => setCardsOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
         </div>
-        <div className="overflow-y-auto p-4"><CardVision inGame /></div>
+        <div className="overflow-y-auto p-4"><CardVision inGame match={record.id} /></div>
       </ModalCard></ModalOverlay>}
       {toolsOpen && <ModalOverlay><ModalCard><LiveGameModalTitle icon={MoreHorizontal} title={copy({it:'Strumenti del tavolo',en:'Table tools'})} onClose={() => setToolsOpen(false)} /><div className="grid gap-3 p-5">
         <Button variant="outline" onClick={() => {setToolsOpen(false); setCardsOpen(true);}}><Search /> CardVision</Button>

@@ -465,7 +465,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
         {cardsOpen && liveGame && <Modal visible onClose={() => setCardsOpen(false)}
         footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
-        <CardVision inGame />
+        <CardVision inGame match={liveGame.id} />
       </Modal>}
       <Modal
           visible={showExitChoice}

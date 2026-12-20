@@ -24,9 +24,10 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
   const [rows, setRows] = useState<Row[]>([]);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [revision, refresh] = useState(0);
+  const [reloadToken, refresh] = useState(0);
   const running = useRef(false);
   const focused = useRef(false);
+  // The token reopens the storage read when the user requests a refresh.
   useFocusEffect(useCallback(() => {
     let current = true;
     focused.current = true;
@@ -58,9 +59,10 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
         if (unavailable) setFailed(true);
       }
     }
-    void read();
+    // Capture the refresh generation so a previous read cannot publish after this focus pass.
+    void read().catch(() => { if (current) setFailed(true); });
     return () => { current = false; focused.current = false; };
-  }, [account, groups, language, revision]));
+  }, [account, groups, language, reloadToken]));
 
   async function retry(groupId?: string) {
     if (running.current || !focused.current) return;

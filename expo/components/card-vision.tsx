@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { File } from 'expo-file-system';
 import { isFdroidBuild } from '@/lib/env';
@@ -9,10 +10,31 @@ import { colors } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';
 import { useCardVision } from '../../packages/features/card-vision/use-card-vision';
 
-export function CardVision({inGame = false}: {inGame?: boolean}) {
+const recents = {
+  async read() {
+    const raw = await AsyncStorage.getItem('21life:cardvision:recent');
+    const data: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data.filter((item): item is string => typeof item === 'string').slice(0, 6) : [];
+  },
+  async write(values: string[]) { await AsyncStorage.setItem('21life:cardvision:recent', JSON.stringify(values)); },
+};
+
+const matchRecents = new Map<string, string[]>();
+
+export function CardVision({inGame = false, match}: {inGame?: boolean; match?: string}) {
   const {language} = useLanguage();
   const it = language === 'it';
-  const view = useCardVision(it, inGame ? 'rulings' : 'text');
+  const source = useMemo(() => match ? {
+    async read() { return matchRecents.get(match) ?? []; },
+    async write(values: string[]) {
+      matchRecents.set(match, values);
+      if (matchRecents.size > 12) {
+        const oldest = matchRecents.keys().next().value;
+        if (oldest) matchRecents.delete(oldest);
+      }
+    },
+  } : recents, [match]);
+  const view = useCardVision(it, inGame ? 'rulings' : 'text', source);
   const {width} = useWindowDimensions();
   const card = view.card;
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
@@ -64,7 +86,7 @@ export function CardVision({inGame = false}: {inGame?: boolean}) {
     {!card && view.searchState === 'done' && !view.results.length && <Text>{it ? 'Nessuna carta trovata.' : 'No cards found.'}</Text>}
     {!card && view.results.map(item => <Button key={item.id} variant="outline" label={item.printed_name || item.name} onPress={() => view.select(item)} />)}
     {card && <>
-      <Button variant="ghost" label={it ? 'Torna ai risultati' : 'Back to results'} onPress={() => void view.search()} />
+      <Button variant="ghost" label={it ? 'Torna ai risultati' : 'Back to results'} onPress={view.back} />
       <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
       <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
         {(['text','rulings'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}

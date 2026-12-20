@@ -14,7 +14,7 @@ type Send = (vote: Vote, match: string) => Promise<number>;
 const prefix = (account: string) => '21life:feedback:v1:' + encodeURIComponent(account) + ':';
 const key = (scope: FeedbackKey) => prefix(scope.account) + encodeURIComponent(scope.group) + ':' + encodeURIComponent(scope.live);
 
-export function createFeedbackQueue(storage: StoragePort, send: Send) {
+export function createFeedbackQueue(storage: StoragePort, send: Send, findMatch?: (scope: FeedbackKey) => Promise<string | null>) {
   const flights = new Map<string, Promise<unknown>>();
   function exclusive<T>(scope: FeedbackKey, work: () => Promise<T>) {
     const id = key(scope);
@@ -34,7 +34,11 @@ export function createFeedbackQueue(storage: StoragePort, send: Send) {
   async function flush(scope: FeedbackKey) {
     const vote = await read(scope);
     if (!vote?.pending) return vote;
-    const match = await storage.getItem(key(scope) + ':match');
+    let match = await storage.getItem(key(scope) + ':match');
+    if (!match && findMatch) {
+      match = await findMatch(scope).catch(() => null);
+      if (match) await storage.setItem(key(scope) + ':match', match);
+    }
     if (!match) return vote;
     const revision = await send(vote, match);
     const saved = { ...vote, revision, pending: false };

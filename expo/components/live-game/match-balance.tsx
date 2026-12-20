@@ -11,7 +11,7 @@ type Details = { rating: number | null; revision: number; score: number | null;
   prediction: {v2?: number | null; v4?: number | null} | null };
 
 export function MatchBalance({match, group, author}: {match:string; group:string; author:string | null}) {
-  const {user} = useAuth();
+  const account = useAuth().user?.id;
   const {language} = useLanguage();
   const it = language === 'it';
   const [detail, setDetail] = useState<Details | null>(null);
@@ -19,18 +19,18 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const [error, setError] = useState(false);
 
   const read = useCallback(async () => {
-    if (!user?.id) return null;
+    if (!account) return null;
     const [vote, live, balance] = await Promise.all([
       supabase.from('match_balance_feedback').select('rating,revision').eq('match_id', match).maybeSingle(),
       supabase.from('live_games').select('id').eq('match_id', match).eq('group_id', group).maybeSingle(),
-      fetchBalance(user.id, group).catch(() => null),
+      fetchBalance(account, group).catch(() => null),
     ]);
     if (vote.error) throw vote.error;
     const prediction = live.data ? await supabase.from('table_predictions').select('prediction')
       .eq('group_id', group).eq('live_id', live.data.id).maybeSingle() : null;
     return {rating: vote.data?.rating ?? null, revision: vote.data?.revision ?? 0,
       score: balance?.observations?.[match]?.score ?? null, prediction: prediction?.data?.prediction ?? null};
-  }, [group, match, user?.id]);
+  }, [group, match, account]);
 
   useEffect(() => {
     let active = true;
@@ -39,7 +39,7 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   },[read]);
 
   async function update(rating: number | null) {
-    if (!detail || pending || !user?.id || user.id !== author) return;
+    if (!detail || pending || !account || account !== author) return;
     setPending(true);
     setError(false);
     try {
@@ -56,7 +56,7 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   }
 
   if (!detail && !error) return null;
-  const mine = !!detail && !!user?.id && user.id === author;
+  const mine = !!detail && !!account && account === author;
   const score = detail?.score;
   const prediction = detail?.prediction;
   const scoreLabel = it ? 'Contesa osservata β' : 'Observed contest β';

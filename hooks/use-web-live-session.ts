@@ -56,6 +56,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
     }, [journal, telemetry]);
     const persist = journal.persist;
     const clearJournal = journal.finish;
+    const terminalConflict = useRef<string | null>(null);
     const flush = useCallback(async () => {
         if (syncTimerRef.current !== null) {
             window.clearTimeout(syncTimerRef.current);
@@ -74,7 +75,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             // A terminal action can be queued while the previous flush is still
             // acknowledging ordinary mutations. Run another pass for it.
         }
-        if (!isLiveCurrent() || !journal.getSnapshot().record || !journal.getSnapshot().serverRecord || !navigator.onLine)
+        if (!isLiveCurrent() || terminalConflict.current === journal.getSnapshot().record?.id || !journal.getSnapshot().record || !journal.getSnapshot().serverRecord || !navigator.onLine)
             return false;
         const job = beginLiveJob('sync');
         if (!job)
@@ -193,9 +194,12 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
     const handleTerminal = useCallback((remote: LiveGameRecord) => {
         if (!isLiveCurrent() || journal.getSnapshot().record?.id !== remote.id || remote.group_id !== groupId) return;
             if (remote.status !== 'active') {
+                const previous = journal.getSnapshot().serverRecord;
+                if (previous?.id === remote.id && remote.state.version < previous.state.version) return;
                 if (journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel)
                     return;
                 if (journal.getSnapshot().needsCreate || journal.getSnapshot().mutations.length > 0) {
+                    terminalConflict.current = remote.id;
                     setRecoveryIssue('pending_game');
                     return;
                 }
@@ -319,9 +323,15 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
                     if (terminalOperationRecovered)
                         return;
                 }
-                const remote = await fetchActiveLiveGame(client, groupId, participantKey, job.signal);
+                const remote = cached && !cached.needsCreate
+                    ? await fetchLiveGameById(client, groupId, cached.record.id, job.signal)
+                    : await fetchActiveLiveGame(client, groupId, participantKey, job.signal);
                 if (!mounted || !job.active())
                     return;
+                if (remote && remote.status !== 'active') {
+                    handleTerminal(remote);
+                    return;
+                }
                 if (remote) {
                     if (cached && cached.record.id !== remote.id && webJournalHasPendingOperations(cached)) {
                         setRecoveryIssue('pending_game');
@@ -355,7 +365,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             }
         })();
         return () => { mounted = false; cancelLiveJob('bootstrap'); };
-    }, [beginLiveJob, cancelLiveJob, journal, clearJournal, flush, groupId, persist, userId]);
+    }, [beginLiveJob, cancelLiveJob, journal, clearJournal, flush, groupId, persist, userId, handleTerminal]);
     useEffect(() => {
         if (!activeRecordId || journal.getSnapshot().needsCreate)
             return;

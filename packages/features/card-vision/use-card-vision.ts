@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRulings, searchCards, type Card, type Ruling } from '../../data/card-vision';
 
-export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings') {
+type Recents = {read: () => Promise<string[]>; write: (values: string[]) => Promise<void>};
+export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', recents: Recents) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Card[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -10,6 +11,20 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings') {
   const [rulings, setRulings] = useState<Ruling[]>([]);
   const [searchState, setSearchState] = useState<'idle'|'loading'|'done'|'error'>('idle');
   const [rulingState, setRulingState] = useState<'idle'|'loading'|'done'|'error'>('idle');
+  const editedRecents = useRef(false);
+  useEffect(() => {
+    let active = true;
+    void recents.read().then(values => {
+      if (active && !editedRecents.current) setRecent(values);
+    }).catch(() => undefined);
+    return () => {active = false;};
+  }, [recents]);
+  function saveRecent(values: string[]) {
+    editedRecents.current = true;
+    setRecent(values);
+    void recents.write(values).catch(() => undefined);
+  }
+
   const request = useRef<AbortController | null>(null);
   const detail = useRef<AbortController | null>(null);
   useEffect(() => () => { request.current?.abort(); detail.current?.abort(); }, []);
@@ -25,7 +40,7 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings') {
     setCard(null);
     setResults([]);
     setSearchState('loading');
-    setRecent(current => [value, ...current.filter(item => item !== value)].slice(0, 6));
+    saveRecent([value, ...recent.filter(item => item !== value)].slice(0, 6));
     try {
       const cards = await searchCards(value, italian, pending.signal);
       if (!pending.signal.aborted) { setResults(cards); setSearchState('done'); }
@@ -54,6 +69,6 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings') {
     setTab(next);
     if (next === 'rulings' && card && (rulingState === 'idle' || rulingState === 'error')) void loadRulings(card);
   }
-  return {query, setQuery, search, searchState, results, recent, clearRecent: () => setRecent([]),
+  return {query, setQuery, search, searchState, results, recent, clearRecent: () => saveRecent([]), back: () => {detail.current?.abort(); setCard(null);},
     card, select, tab, changeTab, rulings, rulingState, loadRulings};
 }

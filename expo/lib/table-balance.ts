@@ -29,11 +29,11 @@ export async function publishPrediction(record: LiveGameRecord, client: Supabase
   const timer = setTimeout(() => deadline.abort(), 2500);
   try {
     const {error} = await client.from('table_predictions').insert({
-    live_id:record.id, group_id:record.group_id, author_id:record.created_by, prediction,
-  }).abortSignal(deadline.signal);
-  if (!error || error.code === '23505') {
-    pending.delete(record.id);
-    await remove(record).catch(() => undefined);
+      live_id: record.id, group_id: record.group_id, author_id: record.created_by, prediction,
+    }).abortSignal(deadline.signal);
+    if (!error || error.code === '23505') {
+      pending.delete(record.id);
+      await remove(record).catch(() => undefined);
     }
   } finally { clearTimeout(timer); }
 }

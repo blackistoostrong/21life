@@ -65,13 +65,14 @@ interface Group {
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const account = user?.id;
   useEffect(() => {
-    if (!user?.id) return;
-    const retry = () => { void feedback.retry(user.id).catch(() => undefined); };
+    if (!account) return;
+    const retry = () => { void feedback.retry(account).catch(() => undefined); };
     retry();
     window.addEventListener('online', retry);
     return () => window.removeEventListener('online', retry);
-  }, [user?.id]);
+  }, [account]);
   const { adminMode, loading: adminLoading } = usePlatformAdmin();
   const router = useRouter();
   const { toast } = useToast();

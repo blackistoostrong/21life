@@ -30,7 +30,7 @@ function fixture(){
     supabase:{},isLiveScopeCurrent:vi.fn(()=>true),syncRunningRef:{current:false},copy:(key:string)=>key,
     currentUserId:'alice',groupId:'group',refreshAuthoritativeState:vi.fn().mockResolvedValue(undefined),
     router:{replace:vi.fn()},saveJournal:vi.fn(),showToast:vi.fn(),syncJournal:vi.fn(),
-    setSyncStatus:vi.fn(),onRemoteCompleted:vi.fn(),setCompletedGame:vi.fn(),setCompletedDurationSeconds:vi.fn(),
+    terminalConflict:{current:null},setSyncError:vi.fn(),setSyncStatus:vi.fn(),onRemoteCompleted:vi.fn(),setCompletedGame:vi.fn(),setCompletedDurationSeconds:vi.fn(),
     setShowEndGame:vi.fn(),setShowRematch:vi.fn(),getGameDurationSeconds:()=>42};
   if(!terminal)throw Error('Missing terminal handler');
   const terminalCode=ts.transpile(`const handleTerminal=${terminal.getText(ast)};`,{target:ts.ScriptTarget.ES2022});
