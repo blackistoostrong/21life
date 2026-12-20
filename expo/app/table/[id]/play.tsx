@@ -467,11 +467,11 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           }}
         />
 
-        {actionsOpen && liveGame && <Modal visible onClose={() => setActionsOpen(false)}
+        {actionsOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']} onClose={() => setActionsOpen(false)}
           footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setActionsOpen(false)} />}>
           <LiveActionList state={liveGame.state} />
         </Modal>}
-        {cardsOpen && liveGame && <Modal visible onClose={() => setCardsOpen(false)}
+        {cardsOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']} onClose={() => setCardsOpen(false)}
         footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
         <CardVision inGame match={liveGame.id} />
       </Modal>}
