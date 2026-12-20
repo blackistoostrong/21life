@@ -7,7 +7,7 @@ import { useCommandScope } from '@/hooks/use-command-scope';
 import { useWebLiveJournal } from '@/hooks/use-web-live-journal';
 import { createWebLiveCommandClient } from '@/lib/web-live-command-client';
 import { supabase } from '@/lib/supabase';
-import { applyQueuedLiveGameMutations, cancelLiveGame, ensureLiveGameCreated, fetchActiveLiveGame, finalizeLiveGameAsMatch, subscribeToLiveGame } from '@/lib/live-game-service';
+import { applyQueuedLiveGameMutations, cancelLiveGame, ensureLiveGameCreated, fetchActiveLiveGame, fetchLiveGameById, finalizeLiveGameAsMatch, subscribeToLiveGame } from '@/lib/live-game-service';
 import { createLiveGameTelemetry, persistLiveGameTelemetry } from '@/lib/live-game-telemetry';
 import { isLiveGameAuthenticationError } from '@/lib/live-game-sync-presentation';
 import { LIVE_GAME_SYNC_BATCH_SIZE, getLiveGameSyncDelay } from '@/lib/live-game-sync-policy';
@@ -188,6 +188,26 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             void flush();
         }, delay);
     }, [flush, journal]);
+    const handleTerminal = useCallback((remote: LiveGameRecord) => {
+        if (!isLiveCurrent() || journal.getSnapshot().record?.id !== remote.id || remote.group_id !== groupId) return;
+            if (remote.status !== 'active') {
+                if (journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel)
+                    return;
+                if (journal.getSnapshot().needsCreate || journal.getSnapshot().mutations.length > 0) {
+                    setRecoveryIssue('pending_game');
+                    return;
+                }
+                clearJournal(remote.id);
+                if (remote.status === 'ended') {
+                    onRemoteCompleted(remote, readDuration());
+                    toast({ title: copy({ it: 'Partita conclusa su un altro dispositivo', en: 'Game ended on another device' }) });
+                }
+                else {
+                    router.replace(`/table/${groupId}`);
+                }
+                return;
+            }
+    }, [isLiveCurrent, journal, groupId, clearJournal, onRemoteCompleted, readDuration, toast, copy, router]);
     const refreshAuthoritativeState = useCallback(async () => {
         const current = journal.getSnapshot().record;
         if (!current || journal.getSnapshot().needsCreate || syncingRef.current)
@@ -199,17 +219,18 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             const { client } = await createWebLiveCommandClient(userId, job.signal);
             if (!job.active())
                 return;
-            const remote = await fetchActiveLiveGame(client, groupId, `user:${userId}` as ParticipantKey, job.signal);
+            const remote = await fetchLiveGameById(client, groupId, current.id, job.signal);
             if (!job.active())
                 return;
             if (!remote || remote.id !== current.id || journal.getSnapshot().record?.id !== current.id)
                 return;
-            journal.applyRemote(remote);
+            if (remote.status !== 'active') return handleTerminal(remote);
+            if (!syncingRef.current) journal.applyRemote(remote);
         }
         finally {
             job.finish();
         }
-    }, [beginLiveJob, groupId, journal, userId]);
+    }, [beginLiveJob, groupId, journal, userId, handleTerminal]);
     useEffect(() => {
         if (journal.getSnapshot().mutations.length > 0)
             scheduleFlush();
@@ -344,20 +365,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             if (journal.getSnapshot().record?.id !== activeRecordId)
                 return;
             if (remote.status !== 'active') {
-                if (journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel)
-                    return;
-                if (journal.getSnapshot().needsCreate || journal.getSnapshot().mutations.length > 0) {
-                    setRecoveryIssue('pending_game');
-                    return;
-                }
-                clearJournal(remote.id);
-                if (remote.status === 'ended') {
-                    onRemoteCompleted(remote, readDuration());
-                    toast({ title: copy({ it: 'Partita conclusa su un altro dispositivo', en: 'Game ended on another device' }) });
-                }
-                else {
-                    router.replace(`/table/${groupId}`);
-                }
+                handleTerminal(remote);
                 return;
             }
             if (syncingRef.current)
@@ -370,7 +378,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             }
         });
         return () => { active = false; stop(); };
-    }, [activeRecordId, onRemoteCompleted, readDuration, journal, clearJournal, copy, flush, groupId, isLiveCurrent, persist, refreshAuthoritativeState, router, toast]);
+    }, [handleTerminal, activeRecordId, onRemoteCompleted, readDuration, journal, clearJournal, copy, flush, groupId, isLiveCurrent, persist, refreshAuthoritativeState, router, toast]);
     const beginRoundCommand = useCallback(() => beginLiveJob('command'), [beginLiveJob]);
     const dismissRecovery = useCallback(() => setRecoveredJournal(false), []);
     return { journal, record, undoDepth, redoDepth, pendingSyncCount, localSaveError, booting, online, syncing, syncError,

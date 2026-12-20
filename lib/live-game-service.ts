@@ -9,6 +9,16 @@ import {
 } from '@/lib/live-game';
 import { recordLiveGameMutationSync, recordLiveGameSyncError, type LiveGameTelemetryRecorder } from '@/lib/live-game-telemetry';
 
+export async function fetchLiveGameById(client: SupabaseClient, groupId: string, id: string, signal?: AbortSignal) {
+  let query = client.from('live_games').select('*').eq('group_id', groupId).eq('id', id);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query.maybeSingle();
+  signal?.throwIfAborted();
+  if (error) throw error;
+  if (!data || data.id !== id || data.group_id !== groupId) throw new Error('LIVE_GAME_NOT_READABLE');
+  return toLiveGameRecord(data);
+}
+
 function toLiveGameRecord(data: Record<string, unknown>): LiveGameRecord {
   return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
 }

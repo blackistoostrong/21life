@@ -86,8 +86,8 @@ export async function readWebLiveCatalog(client: SupabaseClient, groupId: string
         const userDecks: UserDeck[] = [];
         const pageSize = 100;
         // Bound concurrency for large Playgroups. A stable tie-breaker keeps page boundaries deterministic.
-        const remaining = [...new Set(memberIds)];
-        async function readMemberDecks() {
+        const remaining = Array.from(new Set(memberIds));
+        const readMemberDecks = async () => {
             while (remaining.length) {
                 const owner = remaining.shift()!;
                 for (let offset = 0; ; offset += pageSize) {
@@ -104,7 +104,7 @@ export async function readWebLiveCatalog(client: SupabaseClient, groupId: string
                     if (!data || data.length < pageSize) break;
                 }
             }
-        }
+        };
         await Promise.all(Array.from({ length: Math.min(4, remaining.length) }, readMemberDecks));
         signal.throwIfAborted();
         const restoredIds = loadWebLiveGameSetup(groupId, userId).seats.flatMap(seat => seat.deckId ? [seat.deckId] : []);

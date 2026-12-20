@@ -6,7 +6,7 @@ import type { LiveGameMutation, LiveGameRecord } from '@/lib/live-game';
 import { withLiveGameTimeout } from '@/lib/live-game-async';
 import { acknowledgeLiveGameOutboxItem, loadLiveGameOutbox, type ArchivedLiveGameOperation } from '@/lib/live-game-offline';
 import { replayLiveGameOutbox } from '@/lib/live-game-outbox-replay';
-import { applyQueuedLiveGameMutations, cancelLiveGame, ensureLiveGameCreated, fetchActiveLiveGame, subscribeToLiveGame } from '@/lib/live-game-service';
+import { applyQueuedLiveGameMutations, cancelLiveGame, ensureLiveGameCreated, fetchActiveLiveGame, fetchLiveGameById, subscribeToLiveGame } from '@/lib/live-game-service';
 import { LIVE_GAME_SYNC_BATCH_SIZE, getLiveGameSyncDelay } from '@/lib/live-game-sync-policy';
 import { countLiveGamePendingOperations, isLiveGameAuthenticationError } from '@/lib/live-game-sync-presentation';
 import { persistLiveGameTelemetry, createLiveGameTelemetry } from '@/lib/live-game-telemetry';
@@ -276,16 +276,48 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         })();
         return () => { mounted = false; };
     }, [journal, bindLiveClient, currentUserId, groupId, isLiveScopeCurrent, saveJournal, syncJournal]);
+    const handleTerminal = useCallback((remote: LiveGameRecord) => {
+        if (!isLiveScopeCurrent() || journal.getSnapshot().record?.id !== remote.id || remote.group_id !== groupId) return;
+            if (remote.status !== 'active') {
+                if (journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel)
+                    return;
+                void journal.closeRemote().then(closed => {
+                    if (!isLiveScopeCurrent())
+                        return;
+                    if (!closed) {
+                        if (isLiveScopeCurrent())
+                            setSyncStatus('error');
+                        return;
+                    }
+                    // Closing clears the record and can tear down this channel before
+                    // the promise continuation. The terminal ACK belongs to the journal
+                    // opening; publish only while it is still closed and has no new round.
+                    if (!journal.getSnapshot().closed || journal.getSnapshot().record)
+                        return;
+                    if (remote.status === 'ended') {
+                        onRemoteCompleted(remote);
+                        showToast(copy('liveGameSaved'));
+                    }
+                    else {
+                        router.replace(`/table/${groupId}`);
+                    }
+                }).catch(() => { if (isLiveScopeCurrent()) {
+                    journal.markUnavailable();
+                    setSyncStatus('error');
+                } });
+                return;
+            }
+    }, [isLiveScopeCurrent, groupId, journal, onRemoteCompleted, showToast, copy, router, setSyncStatus]);
     const refreshAuthoritativeState = useCallback(async () => {
         const current = journal.getSnapshot().record;
         if (!isLiveScopeCurrent() || !groupId || !currentUserId || !current || journal.getSnapshot().needsCreate || syncRunningRef.current)
             return;
-        const remote = await fetchActiveLiveGame(bindLiveClient().client, groupId, toUserParticipantKey(currentUserId));
+        const remote = await withLiveGameTimeout(fetchLiveGameById(bindLiveClient().client, groupId, current.id));
         if (!isLiveScopeCurrent() || !remote || remote.id !== current.id || journal.getSnapshot().closed || journal.getSnapshot().record?.id !== current.id)
             return;
-        journal.applyRemote(remote);
-        await saveJournal();
-    }, [journal, bindLiveClient, currentUserId, groupId, isLiveScopeCurrent, saveJournal]);
+        if (remote.status !== 'active') return handleTerminal(remote);
+        if (!syncRunningRef.current && journal.applyRemote(remote)) await saveJournal();
+    }, [handleTerminal, journal, bindLiveClient, currentUserId, groupId, isLiveScopeCurrent, saveJournal]);
     const resumeRemoteGame = useCallback(async () => {
         if (!isLiveScopeCurrent() || bootstrappingRef.current || !groupId || !currentUserId || journal.getSnapshot().record)
             return;
@@ -324,32 +356,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             if (journal.getSnapshot().record?.id !== realtimeRecordId)
                 return;
             if (remote.status !== 'active') {
-                if (journal.getSnapshot().pendingFinalization || journal.getSnapshot().pendingCancel)
-                    return;
-                void journal.closeRemote().then(closed => {
-                    if (!isLiveScopeCurrent())
-                        return;
-                    if (!closed) {
-                        if (active)
-                            setSyncStatus('error');
-                        return;
-                    }
-                    // Closing clears the record and can tear down this channel before
-                    // the promise continuation. The terminal ACK belongs to the journal
-                    // opening; publish only while it is still closed and has no new round.
-                    if (!journal.getSnapshot().closed || journal.getSnapshot().record)
-                        return;
-                    if (remote.status === 'ended') {
-                        onRemoteCompleted(remote);
-                        showToast(copy('liveGameSaved'));
-                    }
-                    else {
-                        router.replace(`/table/${groupId}`);
-                    }
-                }).catch(() => { if (active && isLiveScopeCurrent()) {
-                    journal.markUnavailable();
-                    setSyncStatus('error');
-                } });
+                handleTerminal(remote);
                 return;
             }
             if (syncRunningRef.current)
@@ -369,7 +376,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             }
         });
         return () => { active = false; stop(); };
-    }, [onRemoteCompleted, journal, copy, currentUserId, groupId, isLiveScopeCurrent, realtimeRecordId, refreshAuthoritativeState, router, saveJournal, showToast, syncJournal]);
+    }, [handleTerminal, onRemoteCompleted, journal, copy, currentUserId, groupId, isLiveScopeCurrent, realtimeRecordId, refreshAuthoritativeState, router, saveJournal, showToast, syncJournal]);
     const cancelScheduledSync = useCallback(() => {
         if (timerEpochRef.current !== liveScopeEpoch)
             return;
