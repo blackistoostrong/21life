@@ -1,3 +1,4 @@
+import { recoverySummary } from '../../../packages/domain/recovery-summary';
 import { Text } from '@/components/ui/text';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,7 +32,8 @@ export function LiveGameRecoveryPanel({ items, language, syncing, error, onSync,
       </View>
       {items.map(item => (
         <Button key={item.id} variant="ghost" disabled={syncing}
-          label={(italian ? 'Dettagli · ' : 'Details · ') + new Date(item.serverRecord.started_at || item.serverRecord.created_at).toLocaleString(language)}
+          label={(italian ? 'Dettagli · ' : 'Details · ') + recoverySummary(item.serverRecord, language,
+            item.finalization ? 'finish' : item.cancel ? 'cancel' : item.needsCreate ? 'create' : 'update')}
           onPress={() => onDiscard(item)} />
       ))}
     </PhyrexianPanel>

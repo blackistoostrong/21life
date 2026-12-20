@@ -27,6 +27,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { AddGuestModal, type GuestModalMode } from '@/components/table/add-guest-modal';
 import { EditMatchModal } from '@/components/table/edit-match-modal';
 import { BalanceCalibration } from '@/components/live-game/balance-calibration';
+import { TableVote } from '@/components/live-game/table-vote';
 import { MatchDetailsModal } from '@/components/table/match-details-modal';
 import { ArenaInviteQrModal } from '@/components/table/arena-invite-qr-modal';
 import { ArenaFilterPanel } from '@/components/table/arena-filter-panel';
@@ -153,6 +154,8 @@ export default function TableScreen() {
   const [deckStatsSort, setDeckStatsSort] = useState<DeckStatsSort>('winRate');
   const [refreshing, setRefreshing] = useState(false);
   const {activeGameId: activeLiveGameId, refresh: refreshActiveLiveGame} = useNativeArenaActiveGame(user?.id, groupId);
+  const [manualVote, setManualVote] = useState<{id:string; scope:string} | null>(null);
+  const voteScope = JSON.stringify([groupId, user?.id]);
   const [showRecordModal, setShowRecordModal] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [guestModalMode, setGuestModalMode] = useState<GuestModalMode | undefined>(undefined);
@@ -1057,11 +1060,15 @@ export default function TableScreen() {
         onError={(message) => showAppAlert(copy('error'), message)}
         onSave={async (input) => {
           await createFormCommand.run(signal => createMatch({ ...input, signal, requestScope: createFormCommand.opening }),
-            () => { setShowRecordModal(false); void hapticSuccess(); showToast(copy('battleRecordedHint')); },
+            id => { setShowRecordModal(false); if (id) setManualVote({id, scope:voteScope}); void hapticSuccess(); showToast(copy('battleRecordedHint')); },
             error => showAppAlert(copy('error'), getArenaMatchWriteFailureMessage(error, language === 'it' ? 'it' : 'en')));
         }}
       />
 
+      {user && manualVote?.scope === voteScope && <Modal visible onClose={() => setManualVote(null)}
+        footer={<Button variant="outline" label={language === 'it' ? 'Chiudi' : 'Close'} onPress={() => setManualVote(null)} />}>
+        <TableVote key={manualVote.id} account={user.id} group={groupId} live={manualVote.id} match={manualVote.id} />
+      </Modal>}
       <MatchDetailsModal
         visible={Boolean(detailsMatch)}
         match={detailsMatch}

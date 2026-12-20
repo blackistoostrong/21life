@@ -47,6 +47,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
     const bootstrappingRef = useRef(true);
     const syncRunningRef = useRef(false);
     const syncPromiseRef = useRef<Promise<void> | null>(null);
+    const automaticRetries = useRef(0);
     const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const timerEpochRef = useRef(liveScopeEpoch);
     const discardRecoveryRef = useRef<Promise<boolean> | null>(null);
@@ -78,6 +79,7 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             clearTimeout(syncTimerRef.current);
         syncTimerRef.current = null;
         setBooting(true);
+        automaticRetries.current = 0;
         setRecoveryOutbox([]);
     }, [liveScopeEpoch]);
     const saveJournal = journal.persist;
@@ -392,6 +394,17 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
         scope: { epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient },
         getLiveGameId: () => journal.getSnapshot().record?.id ?? null, getTelemetrySessionId: () => telemetryOwner.id, getTelemetry: () => telemetry,
         cancelScheduledSync });
+    useEffect(() => {
+        if (syncStatus === 'synced') automaticRetries.current = 0;
+        if (syncStatus !== 'error' || authenticationRequired || !networkOnline) return;
+        const delay = Math.min(60_000, 1500 * Math.pow(2, automaticRetries.current));
+        const timer = setTimeout(() => {
+            if (!isLiveScopeCurrent()) return;
+            automaticRetries.current++;
+            void syncJournal();
+        }, delay);
+        return () => clearTimeout(timer);
+    }, [syncStatus, authenticationRequired, networkOnline, isLiveScopeCurrent, syncJournal]);
     const enqueueMutation = useCallback((mutation: LiveGameMutation, inverse?: LiveGameMutation, historyMode: 'record' | 'skip' = 'record') => {
         const written = journal.enqueue(mutation, inverse, historyMode);
         if (!written)

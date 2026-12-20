@@ -155,12 +155,6 @@ export function WebLiveGame({
   const { toast } = useToast();
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
-  useEffect(() => {
-    if (!cardsOpen) return;
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setCardsOpen(false); };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [cardsOpen]);
   const [toolsOpen,setToolsOpen] = useState(false);
   const [duration, setDuration] = useState('00:00');
   const [damageDraft, setDamageDraft] = useState<DamageDraft | null>(null);
@@ -199,6 +193,7 @@ export function WebLiveGame({
 
   const readLiveDuration=useCallback(()=>durationRef.current,[]);
   const showRemoteCompletedGame=useCallback((remote:LiveGameRecord,currentDuration:string)=>{
+    setCardsOpen(false);
     setCompletedRecord(remote);setCompletedDuration(currentDuration);
   },[]);
   const session=useWebLiveSession(groupId,userId,{
@@ -556,9 +551,10 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         ['d20', 'd20'],
       ] as Array<[TableRandomKind, string]>).map(([kind, label]) => <button key={kind} onClick={() => setRandomizerResult(rollTableRandom(kind))} className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 font-black transition active:scale-95">{label}</button>)}</div>{randomizerResult !== null ? <div className="rounded-3xl border border-emerald-400/20 bg-black/30 p-8 text-center text-7xl font-black text-emerald-200">{randomizerResult === 'heads' ? copy({ it: 'Testa', en: 'Heads' }) : randomizerResult === 'tails' ? copy({ it: 'Croce', en: 'Tails' }) : randomizerResult}</div> : null}</div></ModalCard></ModalOverlay>}
 
-      {cardsOpen && <ModalOverlay><ModalCard size="lg">
+      {cardsOpen && <ModalOverlay title="CardVision" onClose={() => setCardsOpen(false)}
+         container={typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}><ModalCard size="lg">
         <div className="sticky top-0 z-10 bg-background p-3">
-          <Button autoFocus variant="outline" onClick={() => setCardsOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
+          <Button variant="outline" onClick={() => setCardsOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
         </div>
         <div className="overflow-y-auto p-4"><CardVision inGame /></div>
       </ModalCard></ModalOverlay>}

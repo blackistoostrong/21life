@@ -773,8 +773,6 @@ export function TableArena({
 
       {isChoosingActivePlayer ? (
         <View style={[styles.toolsSheet, { top: spacing.md }]}>
-          {onOpenCards && <Pressable style={[styles.toolBtn, styles.toolBtnSurface]} accessibilityRole="button" accessibilityLabel="CardVision"
-            onPress={() => {setToolsOpen(false); onOpenCards();}}><Ionicons name="albums-outline" size={24} color={colors.foreground} /></Pressable>}
           <View style={styles.activePickerPrompt}>
             <View style={styles.activePickerRow}>
               <Ionicons name="finger-print-outline" size={19} color={colors.primaryMuted} />
@@ -819,6 +817,11 @@ export function TableArena({
       ) : null}
 
       <Modal visible={toolsOpen} onClose={() => setToolsOpen(false)}><ModalHeader title={language === 'it' ? 'Strumenti del tavolo' : 'Table tools'} onClose={() => setToolsOpen(false)} /><View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Assegna danno' : 'Assign damage'} style={styles.menuTool} disabled={activePlayers.length < 2} onPress={() => {setToolsOpen(false);setManualSource(activePlayers[0]?.participantKey ?? null);setManualTarget(activePlayers[1]?.participantKey ?? null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/><Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Assegna danno' : 'Assign damage'}</Text></Pressable>
+      {onOpenCards && <Pressable style={styles.menuTool} accessibilityRole="button"
+        onPress={() => {setToolsOpen(false); onOpenCards();}}>
+        <Ionicons name="albums-outline" size={24} color={colors.foreground} />
+        <Text style={{color:colors.foreground,fontSize:16}}>CardVision</Text>
+      </Pressable>}
       <Pressable
         style={styles.menuTool}
         onPress={() => { setToolsOpen(false);

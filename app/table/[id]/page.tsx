@@ -14,6 +14,7 @@ import { ArenaMetaPanel } from '@/components/arena/arena-meta-panel';
 import { useArenaActiveGame } from '@/hooks/use-arena-active-game';
 import { useArenaMatchDetails } from '@/hooks/use-arena-match-details';
 import { BalanceCalibration } from '@/components/live-game/balance-calibration';
+import { TableVote } from '@/components/live-game/table-vote';
 import { MatchBalance } from '@/components/live-game/match-balance';
 import { ArenaMatchDetailsDialog } from '@/components/arena/arena-match-details-dialog';
 import { ArenaMatchEditDialog } from '@/components/arena/arena-match-edit-dialog';
@@ -59,7 +60,7 @@ import { ArenaInviteQrDialog } from '@/components/arena/arena-invite-qr-dialog';
 import { useLanguage } from '@/components/language-provider';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 
-import { ModalCard, ModalOverlay } from '@/components/ui/modal-shell';
+import { AppModal, ModalCard, ModalOverlay } from '@/components/ui/modal-shell';
 
 import { PanelWithActions } from '@/components/ui/panel-with-actions';
 
@@ -187,11 +188,13 @@ export default function TablePage() {
   const [occasionalChoices, setOccasionalChoices] = useState<Deck[]>([]);
   const canManageGroup = Boolean(group && user && (group.created_by === user.id || adminMode));
   const matchAccessKey = JSON.stringify([adminMode, canManageGroup]);
+  const [manualVote, setManualVote] = useState<{id:string; scope:string} | null>(null);
+  const voteScope = JSON.stringify([groupId, user?.id]);
   const matchCreation = useArenaMatchCreation({
     userId: user?.id ?? null, groupId, matchAccessKey, anyOccasionalCreationBusy, matches,
     getParticipantDeckOptions: key => getParticipantDeckOptions(key),
     refreshMissingImportedDeckImages: ids => refreshMissingImportedDeckImages(ids),
-    refreshMatches: () => refreshMatches(), reloadGuests,
+    refreshMatches: () => refreshMatches(), reloadGuests, onRecorded: id => setManualVote({id, scope:voteScope}),
   });
   const {
     setShowMatchModal,
@@ -729,6 +732,10 @@ export default function TablePage() {
       <ArenaMembershipDialogs group={group} controls={membership} />
 
       {/* Edit Match Modal */}
+      {user && manualVote?.scope === voteScope && <AppModal open onOpenChange={open => {if (!open) setManualVote(null);}}
+        title={t({it:'Risultato registrato',en:'Result recorded'})}>
+        <TableVote key={manualVote.id} account={user.id} group={groupId} live={manualVote.id} match={manualVote.id} />
+      </AppModal>}
       <ArenaMatchDetailsDialog balance={matchDetails.detailsMatch && <MatchBalance key={matchDetails.detailsMatch.id}
         match={matchDetails.detailsMatch.id} group={matchDetails.detailsMatch.group_id} author={matchDetails.detailsMatch.created_by} />} controls={matchDetails} groupName={group.name} getWinConditionLabel={getWinConditionLabel} />
 

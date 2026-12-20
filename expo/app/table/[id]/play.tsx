@@ -103,9 +103,12 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [completedDurationSeconds, setCompletedDurationSeconds] = useState(0);
   const [selectedRecovery, selectRecovery] = useState<import('@/lib/live-game-offline').ArchivedLiveGameOperation | null>(null);
   const recoveryDate = selectedRecovery ? new Date(selectedRecovery.serverRecord.started_at || selectedRecovery.serverRecord.created_at).toLocaleString(language) : '';
+  const recoveryServerDate = selectedRecovery && !selectedRecovery.needsCreate
+    ? new Date(selectedRecovery.serverRecord.updated_at).toLocaleString(language) : null;
   const rouletteTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const previousActivePlayerCountRef = useRef<number | null>(null);
   const onRemoteCompleted=useCallback((remote:LiveGameRecord)=>{
+ setCardsOpen(false);
  setCompletedGame(remote);setCompletedDurationSeconds(getGameDurationSeconds(remote.started_at,remote.ended_at??new Date().toISOString()));
  setShowEndGame(false);setShowRematch(true);
 },[setCompletedGame,setCompletedDurationSeconds,setShowEndGame,setShowRematch]);
@@ -650,7 +653,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
       <ConfirmModal
         visible={!!selectedRecovery}
         title={language === 'it' ? 'Dettagli recupero' : 'Recovery details'}
-        message={`${group?.name || copy('table')} · ${recoveryDate}\n${language === 'it' ? 'Scarta elimina definitivamente il salvataggio locale di questa partita.' : 'Discard permanently deletes the local save for this game.'}`}
+        message={`${group?.name || copy('table')} · ${recoveryDate}${recoveryServerDate ? '\n' + (language === 'it' ? 'Ultimo aggiornamento server · ' : 'Last server update · ') + recoveryServerDate : ''}\n${language === 'it' ? 'Scarta elimina definitivamente il salvataggio locale di questa partita.' : 'Discard permanently deletes the local save for this game.'}`}
         icon="warning-outline"
         tone="danger"
         onClose={() => { if (!discardingRecovery) selectRecovery(null); }}

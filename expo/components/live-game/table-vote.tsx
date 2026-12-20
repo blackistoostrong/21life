@@ -6,7 +6,7 @@ import { feedbackLabels } from '../../../packages/data/table-feedback';
 import { useState } from 'react';
 import { feedback } from '@/lib/table-feedback';
 
-export function TableVote({account, group, live}: {account: string; group: string; live: string}) {
+export function TableVote({account, group, live, match}: {account: string; group: string; live: string; match?: string}) {
   const { language } = useLanguage();
   const it = language === 'it';
   const labels = feedbackLabels[it ? 'it' : 'en'];
@@ -24,7 +24,9 @@ export function TableVote({account, group, live}: {account: string; group: strin
     select(rating);
     setPhase('saving');
     try {
-      const vote = await feedback.save({account, group, live}, rating);
+      const scope = {account, group, live};
+      if (match) await feedback.link(scope, match);
+      const vote = await feedback.save(scope, rating);
       setPhase(vote?.pending ? 'pending' : 'saved');
     } catch { setPhase('error'); }
   }
