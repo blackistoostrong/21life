@@ -564,6 +564,11 @@
       "version": "20261220154100",
       "name": "20261220154100_dev94_calibration.sql",
       "checksum": "ec0dec1e86b4a1f6ef3f89347ed5deaa1ea6fadcaebae71133e685c03feccfa5"
+    },
+    {
+      "version": "20261220155300",
+      "name": "20261220155300_dev94_recovered_operations.sql",
+      "checksum": "5822e10ffc58aa51295cc1f74b7af1e1005aeb72e956dd973dd1b1459b8f8e8d"
     }
   ]
 }
