@@ -2,8 +2,20 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 const path = require('node:path');
-config.watchFolders = [...(config.watchFolders || []), path.resolve(__dirname, '../packages/features/live-game-telemetry')];
-config.watchFolders = [...(config.watchFolders || []), path.resolve(__dirname, '../packages/domain'), path.resolve(__dirname, '../packages/data'), path.resolve(__dirname, '../packages/features/table-presets'), path.resolve(__dirname, '../packages/features/arena-recap'), path.resolve(__dirname, '../packages/features/playgroup-guide'), path.resolve(__dirname, '../packages/features/brand-icons')];
+const sharedFolders = [
+  'data',
+  'domain',
+  'features/arena-recap',
+  'features/brand-icons',
+  'features/card-vision',
+  'features/live-game-telemetry',
+  'features/playgroup-guide',
+  'features/table-presets',
+];
+config.watchFolders = [
+  ...(config.watchFolders || []),
+  ...sharedFolders.map(folder => path.resolve(__dirname, '../packages', folder)),
+];
 
 // On Windows, jest-worker child processes open a CMD window per node.exe.
 // Single worker + worker threads avoids the console spam.
