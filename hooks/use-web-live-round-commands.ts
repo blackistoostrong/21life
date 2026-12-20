@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import {createLiveGameReferenceReader} from '@/lib/live-game-reference-reader';
 import {readLiveGameRoundReferences} from '../packages/data/live-game-round-references';
 import {liveGameReferenceStamp,reconcileLiveGameReferences} from '../packages/domain/live-game-reference-validation';
-import { capturePrediction } from '@/lib/table-balance';
+import { capturePrediction, fetchBalance } from '@/lib/table-balance';
 import { createLiveGameRound } from '@/lib/live-game-round';
 import { createWebLiveCommandClient } from '@/lib/web-live-command-client';
 import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
@@ -144,6 +144,10 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
             if(!active())return;
             if(resolved.some(seat=>!seat))
                 throw new Error(copy({it:'Controlla i giocatori e i mazzi selezionati.',en:'Check the selected players and decks.'}));
+            if (previous) {
+                await fetchBalance(userId, groupId, 1200, controller.signal).catch(() => null);
+                if (!active()) return;
+            }
             const created = createLiveGameRound({
                 id: crypto.randomUUID(), groupId, actorId: userId, startedAt: new Date().toISOString(),
                 startingLife: nextStartingLife, layoutVariant: nextLayoutVariant, random: secureRandom,

@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useLanguage } from '@/contexts/language-context';
 import { useToast } from '@/contexts/toast-context';
+import { capturePrediction, fetchBalance } from '@/lib/table-balance';
 import { createLiveGameRound } from '@/lib/live-game-round';
 import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
 import { createLiveGameReferenceReader } from '@/lib/live-game-reference-reader';
@@ -155,6 +156,8 @@ export function useNativeLiveRematch({ groupId, user, completedGame, rematchOpen
             }
             if (!active())
                 return;
+            await fetchBalance(user.id, groupId, 1200, controller.signal).catch(() => null);
+            if (!active()) return;
             const record = createLiveGameRound({ id: Crypto.randomUUID(), groupId, actorId: user.id, startedAt: new Date().toISOString(),
                 startingLife: previous.starting_life, layoutVariant: previous.state.layoutVariant ?? 'classic', seats: resolved, random: Math.random });
             if (referenceRequestRef.current === request)
@@ -164,6 +167,8 @@ export function useNativeLiveRematch({ groupId, user, completedGame, rematchOpen
                 return;
             }
             committedId = record.id;
+            await capturePrediction(record);
+            if (!active()) return;
             revealStartingPlayer(record.state.startingPlayerKey ?? null, keys);
             onEvent({ type: 'rematch-prepared' });
             await saveJournal();

@@ -1,3 +1,4 @@
+import { withRequestDeadline } from '@/packages/data/request-deadline';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { balance, type BalanceData } from '@/packages/domain/table-balance';
 import type { LiveGameRecord } from '@/lib/live-game';
@@ -6,9 +7,11 @@ import type { LiveGameRecord } from '@/lib/live-game';
 const cache = new Map<string, BalanceData>();
 const pending = new Map<string, ReturnType<typeof balance>>();
 const scope = (account: string, group: string) => account + ':' + group;
-export async function fetchBalance(account: string, group: string) {
+export async function fetchBalance(account: string, group: string, timeout = 8000, signal?: AbortSignal) {
   const {supabase} = await import('@/lib/supabase');
-  const {data, error} = await supabase.rpc('table_balance_data', {p_group:group});
+  const {data, error} = await withRequestDeadline({
+    abortSignal: requestSignal => supabase.rpc('table_balance_data', {p_group:group}).abortSignal(requestSignal),
+  }, timeout, signal);
   if (error || data?.group !== group || !data.decks) return null;
   cache.set(scope(account, group), data);
   return data as BalanceData;
