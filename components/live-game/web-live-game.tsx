@@ -125,12 +125,14 @@ export function WebLiveGame({
   groupId,
   arenaName,
   userId,
-  participants: catalogParticipants,
+  participants: catalogParticipants, recoveryOnly = false, retryCatalog,
 }: {
   groupId: string;
   arenaName: string;
   userId: string;
   participants: WebTrackerParticipant[];
+  recoveryOnly?: boolean;
+  retryCatalog?: () => void;
 }) {
   const setup = useWebTrackerSetup(groupId, userId, catalogParticipants);
   const {restoreSetup}=setup;
@@ -374,6 +376,10 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         onRematch={(previousSetup) => void startGame(previousSetup,completedRecord)}
         onBack={() => router.replace(`/table/${groupId}`)} />;
     }
+    if (recoveryOnly) return <main className="mx-auto max-w-md space-y-4 p-6">
+      <p role="status">{copy({it: 'Ricarica il catalogo per preparare il tavolo.', en: 'Reload the catalog to set up the table.'})}</p>
+      <button type="button" className="rounded-xl border border-border p-3" onClick={retryCatalog}>{copy({it:'Riprova',en:'Retry'})}</button>
+    </main>;
     return <WebTrackerWizard setup={setup} groupId={groupId} arenaName={arenaName}
       presetControls={<WebTablePresets groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
       online={online} journalError={recoveryIssue || localSaveError} starting={starting}

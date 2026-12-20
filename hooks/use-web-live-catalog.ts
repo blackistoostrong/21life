@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { loadWebLiveGameJournal } from '@/lib/live-game-offline';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { subscribeToArenaCatalog } from '@/lib/arena-catalog-realtime';
@@ -7,7 +8,7 @@ import { readWebLiveCatalog, type WebLiveCatalogResult } from '@/lib/web-live-ca
 import { withRequestDeadline } from '@/packages/data/request-deadline';
 import { useCommandScope } from '@/hooks/use-command-scope';
 type Result = WebLiveCatalogResult | {
-    kind: 'loading' | 'error';
+    kind: 'loading' | 'error' | 'offline';
 };
 /** Private reads belong to one committed account/group, independent of JWT renewal. */
 export function useWebLiveCatalog(groupId: string, userId: string | null) {
@@ -31,7 +32,7 @@ export function useWebLiveCatalog(groupId: string, userId: string | null) {
                 if (!job.active())
                     return previous;
                 // Background failures must never unmount or eject a running game.
-                if (next.kind !== 'ready' && previous?.context === context && previous.result.kind === 'ready')
+                if ((next.kind === 'loading' || next.kind === 'error' || next.kind === 'offline') && previous?.context === context && previous.result.kind === 'ready')
                     return previous;
                 return { context, result: next };
             });
@@ -40,8 +41,15 @@ export function useWebLiveCatalog(groupId: string, userId: string | null) {
         try {
             publish(await withRequestDeadline({ abortSignal: signal => readWebLiveCatalog(supabase, groupId, userId, signal) }, 15000, job.signal));
         }
-        catch {
-            publish({ kind: 'error' });
+        catch (error) {
+            if (!job.active()) return;
+            const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+            if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(code)) {
+                publish({ kind: 'denied' });
+            } else {
+                const saved = loadWebLiveGameJournal(groupId, userId).journal;
+                publish({ kind: saved?.record.group_id === groupId ? 'offline' : 'error' });
+            }
         }
         finally {
             job.finish();
@@ -61,6 +69,7 @@ export function useWebLiveCatalog(groupId: string, userId: string | null) {
             router.replace(`/table/${groupId}`);
     }, [committed, groupId, result.kind, router]);
     return {
+        offline: result.kind === 'offline',
         loading: result.kind === 'loading' || result.kind === 'denied',
         loadError: result.kind === 'error' || result.kind === 'missing',
         arenaName: result.kind === 'ready' ? result.arenaName : '',

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,9 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
       ? true
       : matchesLiveGameDeckSearch(deck, setupDeckSearch)
   )) ?? [];
+  const deckScope = JSON.stringify([activeSetupSeat?.participantKey, setupDeckSearch]);
+  const [page, setPage] = useState({ scope: '', size: 24 });
+  const visibleCount = page.scope === deckScope ? page.size : 24;
   const setupComplete = seats.length === playerCount
     && seats.every((seat) => Boolean(seat.participantKey && seat.deckId));
   return (
@@ -312,7 +316,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                           </label>
                         ) : null}
                         <div data-testid="live-deck-list" className="flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2">
-                        {activeSetupDecks.map((deck) => {
+                        {activeSetupDecks.slice(0, visibleCount).map((deck) => {
                           const selected = activeSetupSeat?.deckId === deck.id;
                           return (
                             <button
@@ -329,6 +333,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                             </button>
                           );
                         })}
+                        {activeSetupDecks.length > visibleCount && (
+                          <Button type="button" variant="outline" className="shrink-0 self-center"
+                            onClick={() => setPage({ scope: deckScope, size: visibleCount + 24 })}>
+                            {copy({ it: 'Altri mazzi', en: 'More decks' })}
+                          </Button>
+                        )}
                         {activeSetupDecks.length === 0 ? (
                           <p className="py-5 text-sm text-muted-foreground">{copy({ it: 'Nessun mazzo corrispondente.', en: 'No matching decks.' })}</p>
                         ) : null}

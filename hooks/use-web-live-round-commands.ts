@@ -10,7 +10,7 @@ import { createLiveGameRound } from '@/lib/live-game-round';
 import { createWebLiveCommandClient } from '@/lib/web-live-command-client';
 import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
 import { isValidLiveGameResult, type LiveGameMutation, type LiveGameRecord, type WinCondition } from '@/lib/live-game';
-import type { ParticipantKey } from '@/lib/participant-keys';
+import { parseParticipantKey, type ParticipantKey } from '@/lib/participant-keys';
 import type { TableLayoutVariant } from '@/lib/live-game-table-layout';
 import type { WebLiveGameSetup, WebLiveGameSeatSetup } from '@/lib/live-game-setup';
 import type { WebTrackerSetupController } from '@/hooks/use-web-tracker-setup';
@@ -195,6 +195,26 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
             toast({ title: copy({ it: 'Seleziona vincitore e condizione di vittoria.', en: 'Select a winner and win condition.' }), variant: 'destructive' });
             return;
         }
+        const players = [];
+        const seen = new Set<ParticipantKey>();
+        const current = journal.getSnapshot().record;
+        if (!current || current.id !== record.id || current.group_id !== groupId ||
+            !isValidLiveGameResult(current.state, result)) return;
+        for (const player of current.state.players) {
+            const identity = parseParticipantKey(player.participantKey);
+            if (!identity || !identity.id.trim() || identity.id.includes(':') ||
+                !player.deckId?.trim() || seen.has(player.participantKey)) {
+                toast({ title: copy({ it: 'Identità o mazzo non validi nella partita salvata.', en: 'Invalid player or deck in the saved game.' }), variant: 'destructive' });
+                return;
+            }
+            seen.add(player.participantKey);
+            players.push({
+                participantKey: player.participantKey, deckId: player.deckId,
+                isGuest: identity.type === 'guest',
+                userId: identity.type === 'user' ? identity.id : null,
+                guestId: identity.type === 'guest' ? identity.id : null,
+            });
+        }
         const job = beginRoundCommand();
         if (!job)
             return;
@@ -202,17 +222,6 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
             if (!isDraw && result.winCondition === 'last_standing' && result.winnerKey) {
                 enqueue({ type: 'last_standing', winnerKey: result.winnerKey });
             }
-            const finalRecord = journal.getSnapshot().record ?? record;
-            const players = finalRecord.state.players.map((player) => {
-                const participant = participants.find((entry) => entry.key === player.participantKey)!;
-                return {
-                    participantKey: player.participantKey,
-                    deckId: player.deckId,
-                    isGuest: participant.isGuest,
-                    userId: participant.userId,
-                    guestId: participant.guestId,
-                };
-            });
             journal.requestFinalization({
                 winnerKey: result.winnerKey,
                 isDraw,

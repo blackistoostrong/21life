@@ -277,9 +277,9 @@ export default function AdminOperationsPage() {
                     value={formatNumber(data.liveGameSync14d.versionConflicts, locale)}
                   />
                   <StatRow
-                    label={t({ it: 'Partite recuperate', en: 'Recovered games' })}
+                    label={t({ it: 'Sessioni con successi ed errori', en: 'Sessions with successes and errors' })}
                     value={formatNumber(data.liveGameSync14d.recoveredSessions, locale)}
-                    hint={t({ it: 'riprese dopo un errore', en: 'resumed after a failure' })}
+                    hint={t({ it: 'ordine degli eventi non verificato', en: 'event order unverified' })}
                   />
                 </div>
                 {data.liveGameSync14d.queryLimited && (
