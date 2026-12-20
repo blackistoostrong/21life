@@ -1,7 +1,4 @@
 import { balance, alternative, summary, deckDetail, type BalanceData } from '../../../packages/domain/table-balance';
-import { fetchBalance } from '@/lib/table-balance';
-import { useAuth } from '@/contexts/auth-context';
-import { useLanguage } from '@/contexts/language-context';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -69,6 +66,8 @@ type Labels = {
 type Props = {
   reviewRevision?: number;
   groupId: string;
+  figures?: BalanceData | null;
+  language?: string;
   onOccasionalDeckCreated: (deck: MemberDeck) => void;
   playerCount: number;
   layoutVariant: TableLayoutVariant;
@@ -136,6 +135,8 @@ function LayoutPreview({ count, variant, orientation }: {
 export function LiveGameConfigurator({
   reviewRevision = 0,
   groupId,
+  figures = null,
+  language = 'en',
   onOccasionalDeckCreated,
   playerCount,
   layoutVariant,
@@ -154,20 +155,7 @@ export function LiveGameConfigurator({
   onStart,
   starting,
 }: Props) {
-  const {user} = useAuth();
-  const {language} = useLanguage();
   const italian = language === 'it';
-  const [history, setHistory] = useState<{account:string; data:BalanceData} | null>(null);
-  const account = user?.id;
-  useEffect(() => {
-    if (!account || !groupId) return;
-    let active = true;
-    void fetchBalance(account, groupId).then(data => {
-      if (active) setHistory(data ? {account, data} : null);
-    }).catch(() => { if (active) setHistory(null); });
-    return () => {active = false;};
-  }, [account, groupId]);
-  const figures = history && history.account === account && history.data.group === groupId ? history.data : null;
   const { featureFlags } = useRuntimeConfig();
   const deckSearchEnabled = featureFlags?.deckWizardSearch !== false;
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();

@@ -38,7 +38,7 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
         onChange={event => view.setQuery(event.target.value)} />
       <Button className="min-h-12" type="submit" disabled={view.query.trim().length<2}>{t({it:'Cerca',en:'Search'})}</Button>
     </form>
-    {!card && view.recent.length > 0 && <div className="flex flex-wrap gap-2">
+    {!card && view.searchState !== 'loading' && !view.results.length && view.recent.length > 0 && <div className="flex flex-wrap gap-2">
       {view.recent.map(item => <Button key={item} variant="outline" onClick={() => void view.search(item)}>{item}</Button>)}
       <Button variant="ghost" onClick={view.clearRecent}>{t({it:'Cancella recenti',en:'Clear recent searches'})}</Button>
     </div>}

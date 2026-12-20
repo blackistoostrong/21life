@@ -1,3 +1,5 @@
+import { fetchBalance } from '@/lib/table-balance';
+import type { BalanceData } from '../../../../packages/domain/table-balance';
 import { LiveActionList } from '@/components/live-game/live-action-list';
 import { CardVision } from '@/components/card-vision';
 import { TableVote } from '@/components/live-game/table-vote';
@@ -72,6 +74,16 @@ export default function LiveGameScreen() {
   const router = useRouter();
   const { user, session } = useAuth();
   const currentUserId = user?.id;
+  const [history, setHistory] = useState<{account:string; data: BalanceData} | null>(null);
+  useEffect(() => {
+    if (!currentUserId || !groupId) return;
+    let active = true;
+    void fetchBalance(currentUserId, groupId).then(data => {
+      if (active) setHistory(data ? {account: currentUserId, data} : null);
+    }).catch(() => { if (active) setHistory(null); });
+    return () => {active = false;};
+  }, [currentUserId, groupId]);
+  const figures = history?.account === currentUserId && history?.data.group === groupId ? history.data : null;
   const { epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient, beginCommand: beginLiveCommand } =
     useLiveGameCommandScope(currentUserId, groupId, session);
   const { copy, language } = useLanguage();
@@ -605,6 +617,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
               scope={{epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient}}
               online={networkOnline} disabled={starting} />
             <LiveGameConfigurator
+              figures={figures} language={language}
               reviewRevision={liveSetup.presetReviewRevision}
               groupId={groupId}
               onOccasionalDeckCreated={deck => setOccasionalDecks(current => [...current.filter(item => item.id !== deck.id), deck])}
