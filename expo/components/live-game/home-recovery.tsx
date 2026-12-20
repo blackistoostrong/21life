@@ -1,3 +1,4 @@
+import { feedback } from '@/lib/table-feedback';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { View } from 'react-native';
@@ -29,6 +30,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
   useFocusEffect(useCallback(() => {
     let current = true;
     focused.current = true;
+    void feedback.retry(account).catch(() => undefined);
     async function read() {
       const byId = new Map(groups.map(group => [group.id, group]));
       const found = new Map<string, Row>();
@@ -71,7 +73,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
         void apiPost('/api/notifications/match-completed', { matchId }, {
           authenticated: false, headers: { Authorization: 'Bearer ' + bound.accessToken },
         }).catch(() => undefined);
-      }, undefined, groupId);
+      }, undefined, groupId, feedback.link);
     } catch { setFailed(true); }
     finally {
       running.current = false;

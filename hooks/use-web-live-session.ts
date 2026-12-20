@@ -1,4 +1,5 @@
 'use client';
+import { feedback } from '@/lib/table-feedback';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/components/language-provider';
@@ -128,9 +129,10 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
                         signal,
                         body: JSON.stringify({ matchId }),
                     }) }, 5000, job.signal).catch(() => undefined);
+                void feedback.link({account:userId, group:server.group_id, live:server.id}, matchId).catch(() => undefined);
                 clearJournal(server.id);
                 if (completed)
-                    showCompletedGame(completed, finalization.endedAt);
+                    showCompletedGame({...completed, match_id:matchId}, finalization.endedAt);
                 return true;
             }
             if (journal.getSnapshot().pendingCancel) {

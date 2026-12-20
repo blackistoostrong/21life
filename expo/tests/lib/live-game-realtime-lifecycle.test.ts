@@ -89,7 +89,7 @@ it('a record delivered after teardown cannot enter the journal',()=>{
 it('its own successful close may clear the channel before the terminal continuation',async()=>{
   const f=fixture();f.snapshot.needsCreate=false;let resolve!:(value:boolean)=>void;
   f.closeRemote.mockImplementation(()=>new Promise<boolean>(done=>{resolve=done;}));
-  const cleanup=f.render().run();const ended={id:'game-a',status:'ended'};f.change(ended);
+  const cleanup=f.render().run();const ended={id:'game-a',status:'ended',group_id:'group'};f.change(ended);
   f.snapshot.record=null;f.snapshot.closed=true;cleanup?.();resolve(true);
   await Promise.resolve();await Promise.resolve();
   expect(f.ports.onRemoteCompleted).toHaveBeenCalledWith(ended);

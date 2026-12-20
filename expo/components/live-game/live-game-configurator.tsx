@@ -1,3 +1,7 @@
+import { balance, alternative, summary, deckDetail, type BalanceData } from '../../../packages/domain/table-balance';
+import { fetchBalance } from '@/lib/table-balance';
+import { useAuth } from '@/contexts/auth-context';
+import { useLanguage } from '@/contexts/language-context';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -150,6 +154,20 @@ export function LiveGameConfigurator({
   onStart,
   starting,
 }: Props) {
+  const {user} = useAuth();
+  const {language} = useLanguage();
+  const italian = language === 'it';
+  const [history, setHistory] = useState<{account:string; data:BalanceData} | null>(null);
+  const account = user?.id;
+  useEffect(() => {
+    if (!account || !groupId) return;
+    let active = true;
+    void fetchBalance(account, groupId).then(data => {
+      if (active) setHistory(data ? {account, data} : null);
+    }).catch(() => { if (active) setHistory(null); });
+    return () => {active = false;};
+  }, [account, groupId]);
+  const figures = history && history.account === account && history.data.group === groupId ? history.data : null;
   const { featureFlags } = useRuntimeConfig();
   const deckSearchEnabled = featureFlags?.deckWizardSearch !== false;
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -350,6 +368,14 @@ export function LiveGameConfigurator({
         })}
       </View> : null}
 
+      {step === 3 && <View style={{gap: 8}}>
+        <Text accessibilityLiveRegion="polite" style={{fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
+        {figures && balance(seats, figures).decks.map((deck,i) => deck.deckId ?
+          <Pressable key={i} accessibilityRole="button" onPress={() => openSeat(i)} disabled={creatingDeck}
+            style={{minHeight: 48, justifyContent: 'center'}}>
+            <Text>{i+1} · {deckDetail(deck, italian)}</Text>
+          </Pressable> : null)}
+      </View>}
       <View style={styles.wizardActions}>
         {step > 0 ? (
           <Button label={labels.back} variant="outline" icon="arrow-back" disabled={creatingDeck} onPress={() => { if (!creatingDeck) setStep((value) => value - 1); }} style={styles.actionButton} />
@@ -460,7 +486,7 @@ export function LiveGameConfigurator({
                   <CompactDeckCard
                     key={deck.id}
                     artUri={deck.commander_image}
-                    title={deck.name}
+                    title={deck.name + ' · ' + alternative(seats, figures, editingSeat ?? -1, deck.id)}
                     commander={deck.commander}
                     onPress={() => { if (!creatingDeck) setDraftDeck(deck.id); }}
                     accessibilityLabel={`${labels.chooseDeck}: ${deck.name}`}

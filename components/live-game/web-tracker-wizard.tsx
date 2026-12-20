@@ -1,6 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { balance, alternative, summary, deckDetail, type BalanceData } from '@/packages/domain/table-balance';
+import { fetchBalance } from '@/lib/table-balance';
+import { useAuth } from '@/hooks/use-auth';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
@@ -30,6 +33,20 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
   onExit: () => void;
   onStart: () => void;
 }) {
+  const {user} = useAuth();
+  const {language} = useLanguage();
+  const italian = language === 'it';
+  const [history, setHistory] = useState<{account:string; data:BalanceData} | null>(null);
+  const account = user?.id;
+  useEffect(() => {
+    if (!account || !groupId) return;
+    let active = true;
+    void fetchBalance(account, groupId).then(data => {
+      if (active) setHistory(data ? {account, data} : null);
+    }).catch(() => { if (active) setHistory(null); });
+    return () => {active = false;};
+  }, [account, groupId]);
+  const figures = history && history.account === account && history.data.group === groupId ? history.data : null;
   const { copy } = useLanguage();
   const { participants, occasionalCreationBusy, playerCount, layoutVariant, setLayoutVariant,
     startingLife, setStartingLife, seats, setSeats, setupStep, setSetupStep,
@@ -329,7 +346,8 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                               className={cn('w-24 shrink-0 overflow-hidden rounded-xl border bg-card text-left transition active:scale-[.98]', selected ? 'border-emerald-300 ring-2 ring-emerald-500/25' : 'border-white/10')}
                             >
                               <DeckImage src={deck.commanderImage} alt={deck.commander} className="h-24 w-full rounded-none object-cover object-top" fallbackClassName="h-24 w-full rounded-none" />
-                              <b className="line-clamp-2 p-2 text-[10px] leading-tight">{deck.commander}</b>
+                              <b className="line-clamp-2 p-2 text-xs leading-tight">{deck.commander}</b>
+                              <span className="block px-2 pb-2 text-xs">{alternative(seats, figures, setupSeatIndex, deck.id)}</span>
                             </button>
                           );
                         })}
@@ -350,6 +368,15 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
               ) : null}
             </section>
 
+            {setupStep === 3 && <section className="space-y-2 py-3">
+              <p aria-live="polite" className="font-semibold">{summary(seats, figures, italian)}</p>
+              {figures && balance(seats, figures).decks.map((deck,i) => deck.deckId ?
+                <button key={i} type="button" disabled={occasionalCreationBusy}
+                  className="block min-h-12 w-full rounded-xl border border-border px-3 text-left text-sm"
+                  onClick={() => {setSetupSeatIndex(i); setSetupDeckSearch('');}}>
+                  {i+1} · {deckDetail(deck, italian)}
+                </button> : null)}
+            </section>}
             <div className="sticky bottom-0 z-20 -mx-4 -mb-4 flex flex-col-reverse gap-3 rounded-b-3xl border-t border-border bg-card/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur sm:-mx-7 sm:-mb-7 sm:flex-row sm:px-7 sm:pb-[max(1.75rem,env(safe-area-inset-bottom))]">
               {setupStep > 0 ? <Button disabled={occasionalCreationBusy} variant="outline" onClick={() => setSetupStep((step) => step - 1)} className="w-full sm:w-auto"><ArrowLeft className="mr-2 h-4 w-4" />{copy({ it: 'Indietro', en: 'Back' })}</Button> : <span className="hidden flex-1 sm:block" />}
               {setupStep < 3 ? (

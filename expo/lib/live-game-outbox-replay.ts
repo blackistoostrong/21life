@@ -8,7 +8,8 @@ import type { LiveGameTelemetryRecorder } from '@/lib/live-game-telemetry';
 /** Replay one captured account archive; callers own lifecycle and feedback. */
 export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUserId: string,
   setRecoveryOutbox: (items: ArchivedLiveGameOperation[]) => void, isCurrent: () => boolean,
-  notifyMatch: (matchId: string) => void, telemetry?: LiveGameTelemetryRecorder, groupId?: string) {
+  notifyMatch: (matchId: string) => void, telemetry?: LiveGameTelemetryRecorder, groupId?: string,
+  linkResult?: (scope: {account: string; group: string; live: string}, match: string) => Promise<unknown>) {
     if (!currentUserId || !isCurrent()) return;
     const scoped = (items: ArchivedLiveGameOperation[]) =>
       groupId === undefined ? items : items.filter(item => item.serverRecord.group_id === groupId);
@@ -57,6 +58,9 @@ export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUser
             item.finalization,
             serverRecord.state,
           );
+          if (!isCurrent()) return;
+          const scope = { account: currentUserId, group: serverRecord.group_id, live: serverRecord.id };
+          await linkResult?.(scope, matchId).catch(() => undefined);
           if (!isCurrent()) return;
           notifyMatch(matchId);
         } else if (item.cancel) {

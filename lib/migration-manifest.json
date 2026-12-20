@@ -554,6 +554,11 @@
       "version": "20261220123000",
       "name": "20261220123000_dev94_balance.sql",
       "checksum": "d04d274336509d80306d8f1249b99290953ee1b914623fc53cf813e420d76ed4"
+    },
+    {
+      "version": "20261220123600",
+      "name": "20261220123600_dev94_estimates.sql",
+      "checksum": "d7b9e62d468d0bc1ea893cdf4c5019060fa9e220873fe549370c390937629582"
     }
   ]
 }

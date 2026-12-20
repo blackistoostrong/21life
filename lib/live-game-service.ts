@@ -125,6 +125,7 @@ export async function ensureLiveGameCreated(client: SupabaseClient, record: Live
     started_at: record.started_at,
   }, { onConflict: 'id', ignoreDuplicates: true }).select('*').maybeSingle();
   if (error) throw error;
+  if (data) void import('@/lib/table-balance').then(module => module.publishPrediction(record)).catch(() => undefined);
   if (data) return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
 
   const { data: existing, error: fetchError } = await client

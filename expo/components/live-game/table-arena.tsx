@@ -103,6 +103,7 @@ type TableArenaProps = {
   onBack: () => void;
   canUndo: boolean;
   onUndo: () => void;
+  onOpenCards?: () => void;
   canRedo: boolean;
   onRedo: () => void;
   syncStatus: 'offline' | 'pending' | 'syncing' | 'synced' | 'error';
@@ -277,6 +278,7 @@ export function TableArena({
   onBack,
   canUndo,
   onUndo,
+  onOpenCards,
   canRedo,
   onRedo,
   syncStatus,
@@ -442,7 +444,7 @@ export function TableArena({
   const centerToolbarMainSize = isVerticalCenterToolbar
     ? centerToolbarBand?.height ?? 0
     : centerToolbarBand?.width ?? 0;
-  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, 9));
+  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, onOpenCards ? 10 : 9));
   const toolbarButtonSize = centerToolbarBand
     ? Math.max(30, Math.min(56, (centerToolbarMainSize - 94) / 7))
     : 44;
@@ -681,6 +683,7 @@ export function TableArena({
       </Pressable>
 
       {expandedToolbar ? <>
+        {onOpenCards && <Pressable style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel="CardVision" onPress={onOpenCards}><Ionicons name="albums-outline" size={24} color={colors.foreground} /></Pressable>}
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={language==='it'?'Assegna danno':'Assign damage'} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.dieOrCoin} onPress={()=>{clearRandomizerTimers();setRandomizerKind(null);setRandomizerResult(null);setRandomizerRolling(false);setRandomizerOpen(true);}}><Ionicons name="diamond-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.randomAll} onPress={()=>{setActivePickerKey(null);onPickRandom();}}><Ionicons name="people-outline" size={24} color={colors.foreground}/></Pressable>
@@ -770,6 +773,8 @@ export function TableArena({
 
       {isChoosingActivePlayer ? (
         <View style={[styles.toolsSheet, { top: spacing.md }]}>
+          {onOpenCards && <Pressable style={[styles.toolBtn, styles.toolBtnSurface]} accessibilityRole="button" accessibilityLabel="CardVision"
+            onPress={() => {setToolsOpen(false); onOpenCards();}}><Ionicons name="albums-outline" size={24} color={colors.foreground} /></Pressable>}
           <View style={styles.activePickerPrompt}>
             <View style={styles.activePickerRow}>
               <Ionicons name="finger-print-outline" size={19} color={colors.primaryMuted} />

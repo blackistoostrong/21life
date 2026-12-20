@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import {createLiveGameReferenceReader} from '@/lib/live-game-reference-reader';
 import {readLiveGameRoundReferences} from '../packages/data/live-game-round-references';
 import {liveGameReferenceStamp,reconcileLiveGameReferences} from '../packages/domain/live-game-reference-validation';
+import { capturePrediction } from '@/lib/table-balance';
 import { createLiveGameRound } from '@/lib/live-game-round';
 import { createWebLiveCommandClient } from '@/lib/web-live-command-client';
 import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
@@ -150,6 +151,7 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
             });
             if (!journal.start(created))
                 throw new Error(copy({ it: 'La partita precedente ha ancora operazioni da sincronizzare.', en: 'The previous game still has pending operations to sync.' }));
+            capturePrediction(created);
             committed=true;
             if(requestRef.current===request)requestRef.current=null;
             onRoundCreated();

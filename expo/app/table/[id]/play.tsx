@@ -1,3 +1,5 @@
+import { CardVision } from '@/components/card-vision';
+import { TableVote } from '@/components/live-game/table-vote';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Text } from '@/components/ui/text';
 import { NativeLiveRoundResultDialog } from '@/components/live-game/native-live-round-result-dialog';
@@ -95,6 +97,8 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [showExitChoice, setShowExitChoice] = useState(false);
   const [showRematch, setShowRematch] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
   const [completedDurationSeconds, setCompletedDurationSeconds] = useState(0);
   const [selectedRecovery, selectRecovery] = useState<import('@/lib/live-game-offline').ArchivedLiveGameOperation | null>(null);
@@ -236,7 +240,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
     runRoulette(pool, key, 'starting');
   }, [runRoulette]);
  const onRoundEvent=useCallback((event:NativeRoundPresentationEvent)=>{
-  if(event.type==='finalizing'){setCompletedGame(event.record);setCompletedDurationSeconds(event.durationSeconds);}
+  if(event.type==='finalizing'){setRecordedHere(event.record.id);setCompletedGame(event.record);setCompletedDurationSeconds(event.durationSeconds);}
   else if(event.type==='completed')setShowRematch(true);
   else if(event.type==='rematch-prepared')setShowRematch(false);
   else{setShowEndGame(false);if(event.type==='discard-finished')setShowDiscardConfirm(false);}
@@ -422,6 +426,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           onBack={() => setShowExitChoice(true)}
           canUndo={undoDepth > 0}
           onUndo={handleUndo}
+          onOpenCards={() => setCardsOpen(true)}
           canRedo={redoDepth > 0}
           onRedo={handleRedo}
           syncStatus={getLiveGameSyncIndicator(presentationState)}
@@ -455,7 +460,11 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           }}
         />
 
-        <Modal
+        {cardsOpen && liveGame && <Modal visible onClose={() => setCardsOpen(false)}
+        footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
+        <CardVision inGame />
+      </Modal>}
+      <Modal
           visible={showExitChoice}
           onClose={() => setShowExitChoice(false)}
           presentation="dialog"
@@ -671,6 +680,10 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           <Text style={{color:colors.muted}}>{language === 'it' ? 'Risultato conservato sul dispositivo. Controlla lo storico del Playgroup per la conferma finale.' : 'Result kept on this device. Check Playgroup history for final confirmation.'}</Text>
           {archivedPendingCount > 0 && <><Text accessibilityLiveRegion="polite" style={{color:colors.amber}}>{archivedPendingCount} {language === 'it' ? 'operazioni in attesa di sincronizzazione' : 'operations waiting to sync'}</Text><Button label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} variant="outline" onPress={() => void liveSession.flushArchivedOutbox()} /></>}
         </View>
+        {completedGame && recordedHere === completedGame.id && currentUserId && (
+          <View style={{paddingHorizontal:16}}><TableVote key={completedGame.id} account={currentUserId}
+            group={completedGame.group_id} live={completedGame.id} /></View>
+        )}
         {completedGame ? (
           <LiveGameRecapView
             record={completedGame}

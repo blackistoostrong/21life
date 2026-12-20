@@ -90,7 +90,10 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             void apiPost('/api/notifications/match-completed', { matchId }, {
                 authenticated: false, headers: { Authorization: `Bearer ${bound.accessToken}` },
             });
-        }, telemetry, groupId);
+        }, telemetry, groupId, async (scope, match) => {
+            const {feedback} = await import('@/lib/table-feedback');
+            await feedback.link(scope, match);
+        });
     }, [bindLiveClient, currentUserId, isLiveScopeCurrent, setRecoveryOutbox, telemetry, groupId]);
     useEffect(() => {
         let active = true;
@@ -419,6 +422,11 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
             try {
                 const result = await acknowledgeLiveGameOutboxItem(selected.id, expected, null, currentUserId);
                 if (!isLiveScopeCurrent()) return false;
+                if (result.applied && selected.finalization) {
+                    const {feedback} = await import('@/lib/table-feedback');
+                    await feedback.discard({ account: currentUserId, group: groupId, live: selected.serverRecord.id });
+                    if (!isLiveScopeCurrent()) return false;
+                }
                 setRecoveryOutbox(result.items.filter(item => item.serverRecord.group_id === groupId));
                 return result.applied;
             } catch (error) {

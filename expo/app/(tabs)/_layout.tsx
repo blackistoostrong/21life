@@ -34,7 +34,7 @@ export default function TabsLayout() {
         tabBarActiveBackgroundColor: width >= 700 ? colors.selectionTint : 'transparent',
         tabBarButton: ({style,children,onPress,onLongPress,accessibilityState,accessibilityLabel,testID,'aria-selected':selected,'aria-label':ariaLabel}) => <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="tab" accessibilityState={{...accessibilityState,selected: typeof selected === 'boolean' ? selected : accessibilityState?.selected}} accessibilityLabel={ariaLabel ?? accessibilityLabel} testID={testID} style={[style,{minHeight:48}]}>{children}</Pressable>,
         tabBarItemStyle: { minHeight: width >= 700 ? 56 + Math.max(0, fontScale - 1) * 24 : 48 },
-        tabBarLabel: ({children,color}) => <Text maxFontSizeMultiplier={2} style={{color,fontSize:12,fontFamily:'Inter_600SemiBold',textAlign:width >= 700 ? 'left' : 'center'}}>{children}</Text>,
+        tabBarLabel: ({children,color,focused}) => width < 700 && (width < 400 || fontScale > 1.15) && !focused ? null : <Text maxFontSizeMultiplier={2} style={{color,fontSize:12,fontFamily:'Inter_600SemiBold',textAlign:width >= 700 ? 'left' : 'center'}}>{children}</Text>,
         headerTransparent: true,
         headerTitleStyle: { color: colors.foreground, fontWeight: '700' },
         headerTintColor: colors.foreground,
@@ -80,6 +80,10 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen name="cards" options={{
+        title: language === 'it' ? 'Carte' : 'Cards',
+        tabBarIcon: ({ color, focused }) => <TabIcon name="albums-outline" focusedName="albums" color={color} focused={focused} />,
+      }} />
       <Tabs.Screen
         name="profile"
         options={{

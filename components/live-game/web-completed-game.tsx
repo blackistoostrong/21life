@@ -1,5 +1,6 @@
 'use client';
 
+import { TableVote } from './table-vote';
 import { useState } from 'react';
 import { Trophy, Clock3, RotateCcw, Swords, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
@@ -14,7 +15,8 @@ import type { WebLiveGameSetup } from '@/lib/live-game-setup';
 import type { TableLayoutVariant } from '@/lib/live-game-table-layout';
 
 /** Owns the recap confirmation UI; session creation/persistence belong to its caller. */
-export function WebCompletedGame({ record, duration, arenaName, journalError, starting, onReselect, onRematch, onBack }: {
+export function WebCompletedGame({ recorder, record, duration, arenaName, journalError, starting, onReselect, onRematch, onBack }: {
+  recorder?: string;
   record: LiveGameRecord;
   duration: string;
   arenaName: string;
@@ -54,6 +56,7 @@ export function WebCompletedGame({ record, duration, arenaName, journalError, st
           </div>
         </div>
         <div className="space-y-3 p-5 sm:p-7">
+          {recorder && <TableVote key={record.id} account={recorder} group={record.group_id} live={record.id} />}
           <LiveGameRecapView
             record={record}
             labels={{

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { feedback } from '@/lib/table-feedback';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -64,6 +65,13 @@ interface Group {
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  useEffect(() => {
+    if (!user?.id) return;
+    const retry = () => { void feedback.retry(user.id).catch(() => undefined); };
+    retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [user?.id]);
   const { adminMode, loading: adminLoading } = usePlatformAdmin();
   const router = useRouter();
   const { toast } = useToast();

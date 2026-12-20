@@ -192,6 +192,7 @@ export async function ensureLiveGameCreated(
     .maybeSingle() });
 
   if (error) throw error;
+  if (data) void import('@/lib/table-balance').then(module => module.publishPrediction(record)).catch(() => undefined);
   if (data) return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
 
   const { data: existing, error: fetchError } = await withLiveGameRequestTimeout({ abortSignal: signal => supabase
