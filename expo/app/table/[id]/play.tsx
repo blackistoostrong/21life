@@ -1,3 +1,4 @@
+import { LiveActionList } from '@/components/live-game/live-action-list';
 import { CardVision } from '@/components/card-vision';
 import { TableVote } from '@/components/live-game/table-vote';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -97,6 +98,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [showExitChoice, setShowExitChoice] = useState(false);
   const [showRematch, setShowRematch] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
@@ -109,6 +111,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const previousActivePlayerCountRef = useRef<number | null>(null);
   const onRemoteCompleted=useCallback((remote:LiveGameRecord)=>{
  setCardsOpen(false);
+ setActionsOpen(false);
  setCompletedGame(remote);setCompletedDurationSeconds(getGameDurationSeconds(remote.started_at,remote.ended_at??new Date().toISOString()));
  setShowEndGame(false);setShowRematch(true);
 },[setCompletedGame,setCompletedDurationSeconds,setShowEndGame,setShowRematch]);
@@ -430,6 +433,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           canUndo={undoDepth > 0}
           onUndo={handleUndo}
           onOpenCards={() => setCardsOpen(true)}
+          onOpenActions={() => setActionsOpen(true)}
           canRedo={redoDepth > 0}
           onRedo={handleRedo}
           syncStatus={getLiveGameSyncIndicator(presentationState)}
@@ -463,6 +467,10 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           }}
         />
 
+        {actionsOpen && liveGame && <Modal visible onClose={() => setActionsOpen(false)}
+          footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setActionsOpen(false)} />}>
+          <LiveActionList state={liveGame.state} />
+        </Modal>}
         {cardsOpen && liveGame && <Modal visible onClose={() => setCardsOpen(false)}
         footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
         <CardVision inGame match={liveGame.id} />

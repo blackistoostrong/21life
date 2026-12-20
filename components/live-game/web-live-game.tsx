@@ -2,6 +2,7 @@
 import { TableVote } from './table-vote';
 import { fetchBalance } from '@/lib/table-balance';
 import type { BalanceData } from '@/packages/domain/table-balance';
+import { LiveActionList } from './live-action-list';
 import { CardVision } from '@/components/card-vision';
 
 import {useWebLiveRoundCommands} from '@/hooks/use-web-live-round-commands';
@@ -27,6 +28,7 @@ import {
   Maximize2,
   Minus,
   MoreHorizontal,
+  History,
   Search,
   Pause,
   Plus,
@@ -154,6 +156,7 @@ export function WebLiveGame({
   const { copy } = useLanguage();
   const { toast } = useToast();
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [toolsOpen,setToolsOpen] = useState(false);
   const [duration, setDuration] = useState('00:00');
@@ -194,6 +197,7 @@ export function WebLiveGame({
   const readLiveDuration=useCallback(()=>durationRef.current,[]);
   const showRemoteCompletedGame=useCallback((remote:LiveGameRecord,currentDuration:string)=>{
     setCardsOpen(false);
+    setActionsOpen(false);
     setCompletedRecord(remote);setCompletedDuration(currentDuration);
   },[]);
   const session=useWebLiveSession(groupId,userId,{
@@ -430,7 +434,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
   const toolbarCrossSize = centerToolbarBand?.axis === 'vertical'
     ? centerToolbarBand.width
     : centerToolbarBand?.height ?? 0;
-  const expandedToolbar = shouldExpandLiveToolbar(tableSize.width, tableSize.height, toolbarMainSize, 11);
+  const expandedToolbar = shouldExpandLiveToolbar(tableSize.width, tableSize.height, toolbarMainSize, 12);
   const toolbarControlSize = expandedToolbar ? 48 : Math.max(44, Math.min(56, toolbarCrossSize - 12, (toolbarMainSize - 96) / 9));
   const toolbarButtonStyle = { width: toolbarControlSize, height: toolbarControlSize };
   const toolbarDurationStyle = expandedToolbar ? {width:48,height:48} : centerToolbarBand?.axis === 'vertical'
@@ -527,6 +531,8 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
           {expandedToolbar ? <>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle}
               aria-label="CardVision" onClick={() => setCardsOpen(true)}><Search /></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle}
+              aria-label={copy({it:'Azioni recenti',en:'Recent actions'})} onClick={() => setActionsOpen(true)}><History /></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} disabled={activePlayers.length<2} aria-label={copy({it:'Assegna danno',en:'Assign damage'})} title={copy({it:'Assegna danno',en:'Assign damage'})} onClick={()=>{if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Giocatore casuale',en:'Random player'})} title={copy({it:'Giocatore casuale',en:'Random player'})} onClick={()=>runRoulette(activePlayers.map(player=>player.participantKey))}><Dices/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Dado o moneta',en:'Dice or coin'})} title={copy({it:'Dado o moneta',en:'Dice or coin'})} onClick={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}><Box/></Button>
@@ -551,6 +557,15 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         ['d20', 'd20'],
       ] as Array<[TableRandomKind, string]>).map(([kind, label]) => <button key={kind} onClick={() => setRandomizerResult(rollTableRandom(kind))} className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 font-black transition active:scale-95">{label}</button>)}</div>{randomizerResult !== null ? <div className="rounded-3xl border border-emerald-400/20 bg-black/30 p-8 text-center text-7xl font-black text-emerald-200">{randomizerResult === 'heads' ? copy({ it: 'Testa', en: 'Heads' }) : randomizerResult === 'tails' ? copy({ it: 'Croce', en: 'Tails' }) : randomizerResult}</div> : null}</div></ModalCard></ModalOverlay>}
 
+      {actionsOpen && <ModalOverlay title={copy({it:'Azioni recenti',en:'Recent actions'})}
+        onClose={() => setActionsOpen(false)}
+        container={document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}>
+        <ModalCard><div className="overflow-y-auto p-4"><LiveActionList state={record.state} /></div>
+          <div className="border-t border-border p-3"><Button variant="outline" onClick={() => setActionsOpen(false)}>
+            {copy({it:'Torna al tavolo',en:'Back to table'})}
+          </Button></div>
+        </ModalCard>
+      </ModalOverlay>}
       {cardsOpen && <ModalOverlay title="CardVision" onClose={() => setCardsOpen(false)}
          container={typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}><ModalCard size="lg">
         <div className="sticky top-0 z-10 bg-background p-3">
@@ -560,6 +575,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
       </ModalCard></ModalOverlay>}
       {toolsOpen && <ModalOverlay><ModalCard><LiveGameModalTitle icon={MoreHorizontal} title={copy({it:'Strumenti del tavolo',en:'Table tools'})} onClose={() => setToolsOpen(false)} /><div className="grid gap-3 p-5">
         <Button variant="outline" onClick={() => {setToolsOpen(false); setCardsOpen(true);}}><Search /> CardVision</Button>
+        <Button variant="outline" onClick={() => {setToolsOpen(false); setActionsOpen(true);}}><History />{copy({it:'Azioni recenti',en:'Recent actions'})}</Button>
         <Button variant="outline" disabled={activePlayers.length < 2} onClick={() => {setToolsOpen(false);if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords className="mr-2 h-5 w-5"/>{copy({it:'Assegna danno',en:'Assign damage'})}</Button>
         <Button variant="outline" onClick={() => {setToolsOpen(false);runRoulette(activePlayers.map(player=>player.participantKey));}}><Dices className="mr-2 h-5 w-5" />{copy({it:'Giocatore casuale',en:'Random player'})}</Button>
         <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>

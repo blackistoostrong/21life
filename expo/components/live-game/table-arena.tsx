@@ -104,6 +104,7 @@ type TableArenaProps = {
   canUndo: boolean;
   onUndo: () => void;
   onOpenCards?: () => void;
+  onOpenActions?: () => void;
   canRedo: boolean;
   onRedo: () => void;
   syncStatus: 'offline' | 'pending' | 'syncing' | 'synced' | 'error';
@@ -279,6 +280,7 @@ export function TableArena({
   canUndo,
   onUndo,
   onOpenCards,
+  onOpenActions,
   canRedo,
   onRedo,
   syncStatus,
@@ -444,7 +446,7 @@ export function TableArena({
   const centerToolbarMainSize = isVerticalCenterToolbar
     ? centerToolbarBand?.height ?? 0
     : centerToolbarBand?.width ?? 0;
-  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, onOpenCards ? 10 : 9));
+  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, 9 + Number(Boolean(onOpenCards)) + Number(Boolean(onOpenActions))));
   const toolbarButtonSize = centerToolbarBand
     ? Math.max(30, Math.min(56, (centerToolbarMainSize - 94) / 7))
     : 44;
@@ -684,6 +686,10 @@ export function TableArena({
 
       {expandedToolbar ? <>
         {onOpenCards && <Pressable style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel="CardVision" onPress={onOpenCards}><Ionicons name="albums-outline" size={24} color={colors.foreground} /></Pressable>}
+        {onOpenActions && <Pressable style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]} accessibilityRole="button"
+          accessibilityLabel={language === 'it' ? 'Azioni recenti' : 'Recent actions'} onPress={onOpenActions}>
+          <Ionicons name="time-outline" size={24} color={colors.foreground} />
+        </Pressable>}
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={language==='it'?'Assegna danno':'Assign damage'} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.dieOrCoin} onPress={()=>{clearRandomizerTimers();setRandomizerKind(null);setRandomizerResult(null);setRandomizerRolling(false);setRandomizerOpen(true);}}><Ionicons name="diamond-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.randomAll} onPress={()=>{setActivePickerKey(null);onPickRandom();}}><Ionicons name="people-outline" size={24} color={colors.foreground}/></Pressable>
@@ -817,6 +823,11 @@ export function TableArena({
       ) : null}
 
       <Modal visible={toolsOpen} onClose={() => setToolsOpen(false)}><ModalHeader title={language === 'it' ? 'Strumenti del tavolo' : 'Table tools'} onClose={() => setToolsOpen(false)} /><View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Assegna danno' : 'Assign damage'} style={styles.menuTool} disabled={activePlayers.length < 2} onPress={() => {setToolsOpen(false);setManualSource(activePlayers[0]?.participantKey ?? null);setManualTarget(activePlayers[1]?.participantKey ?? null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/><Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Assegna danno' : 'Assign damage'}</Text></Pressable>
+      {onOpenActions && <Pressable style={styles.menuTool} accessibilityRole="button"
+        onPress={() => {setToolsOpen(false); onOpenActions();}}>
+        <Ionicons name="time-outline" size={24} color={colors.foreground} />
+        <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Azioni recenti' : 'Recent actions'}</Text>
+      </Pressable>}
       {onOpenCards && <Pressable style={styles.menuTool} accessibilityRole="button"
         onPress={() => {setToolsOpen(false); onOpenCards();}}>
         <Ionicons name="albums-outline" size={24} color={colors.foreground} />
