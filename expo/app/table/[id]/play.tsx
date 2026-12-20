@@ -12,7 +12,7 @@ import { NativeTablePresets } from '@/components/live-game/native-table-presets'
 import { useLiveGameCommandScope } from '@/hooks/use-live-game-command-scope';
 import { useLiveSetupMemberSync } from '@/hooks/use-live-setup-member-sync';
 import { useNativeLiveRoundCommands,type NativeRoundPresentationEvent } from '@/hooks/use-native-live-round-commands';
-import { useNativeLiveSession } from '@/hooks/use-native-live-session';
+import { useNativeLiveSession, type NativeRecoveryItem } from '@/hooks/use-native-live-session';
 import { useNativeLiveSetup } from '@/hooks/use-native-live-setup';
 import { useFocusEffect,useLocalSearchParams,useRouter } from 'expo-router';
 
@@ -115,7 +115,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
   const [completedDurationSeconds, setCompletedDurationSeconds] = useState(0);
-  const [selectedRecovery, selectRecovery] = useState<import('@/lib/live-game-offline').ArchivedLiveGameOperation | null>(null);
+  const [selectedRecovery, selectRecovery] = useState<NativeRecoveryItem | null>(null);
   const recoveryDate = selectedRecovery ? new Date(selectedRecovery.serverRecord.started_at || selectedRecovery.serverRecord.created_at).toLocaleString(language) : '';
   const recoveryServerDate = selectedRecovery && !selectedRecovery.needsCreate
     ? new Date(selectedRecovery.serverRecord.updated_at).toLocaleString(language) : null;
@@ -129,7 +129,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
 },[setCompletedGame,setCompletedDurationSeconds,setShowEndGame,setShowRematch]);
 const liveSession=useNativeLiveSession({groupId,currentUserId,hasCompletedGame:Boolean(completedGame),setSetupRetry,onRemoteCompleted,
  scope:{epoch:liveScopeEpoch,isCurrent:isLiveScopeCurrent,bindClient:bindLiveClient}});
-const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryOutbox, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
+const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryItems, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
 
 
   const openEndGameModal = useCallback((state: LiveGameState) => {
@@ -605,7 +605,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
       <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled" contentContainerStyle={[scrollContentStyle, styles.content]}>
           {recoveryCount > 0 ? (
-            <LiveGameRecoveryPanel items={recoveryOutbox} language={language} syncing={syncStatus === 'syncing'}
+            <LiveGameRecoveryPanel items={recoveryItems} language={language} syncing={syncStatus === 'syncing'}
               error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={selectRecovery} />
           ) : null}
           <PhyrexianPanel style={styles.setupPanel}>

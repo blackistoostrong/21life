@@ -403,7 +403,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
       <p role="status">{copy({it: 'Ricarica il catalogo per preparare il tavolo.', en: 'Reload the catalog to set up the table.'})}</p>
       <button type="button" className="rounded-xl border border-border p-3" onClick={retryCatalog}>{copy({it:'Riprova',en:'Retry'})}</button>
     </main>;
-    return <WebTrackerWizard figures={figures} setup={setup} groupId={groupId} arenaName={arenaName}
+    return <WebTrackerWizard setup={setup} figures={figures} groupId={groupId} arenaName={arenaName}
       presetControls={<WebTablePresets groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
       online={online} journalError={recoveryIssue || localSaveError} starting={starting}
       deckWizardSearch={featureFlags?.deckWizardSearch !== false}

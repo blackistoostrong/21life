@@ -21,6 +21,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { useLiveGameCommandScope } from './use-live-game-command-scope';
 import { useNativeLiveConnectivity } from './use-native-live-connectivity';
 import { useNativeLiveJournal } from './use-native-live-journal';
+export type NativeRecoveryItem = ArchivedLiveGameOperation;
+
 type Ports = {
     groupId: string | undefined;
     currentUserId: string | undefined;
@@ -481,6 +483,6 @@ export function useNativeLiveSession({ groupId, currentUserId, scope, hasComplet
     const archivedPendingCount = recoveryOutbox.reduce((count, item) => count + countLiveGamePendingOperations({ mutations: item.mutations.length,
         needsCreate: item.needsCreate, finalization: Boolean(item.finalization), cancellation: item.cancel }), 0);
     return { journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired,
-        networkOnline, recoveryOutbox, recoveryCount: recoveryOutbox.length, archivedPendingCount, saveJournal, syncJournal, flushArchivedOutbox, cancelScheduledSync,
+        networkOnline, recoveryItems: recoveryOutbox, recoveryCount: recoveryOutbox.length, archivedPendingCount, saveJournal, syncJournal, flushArchivedOutbox, cancelScheduledSync,
         enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery };
 }

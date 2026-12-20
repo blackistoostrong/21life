@@ -178,3 +178,15 @@ it('preserves restored cancellation intent until an acknowledged terminal clear'
   expect(await journal.acknowledgeCancellation(initial.id)).toBe(true);expect(await journal.loadSaved()).toBeNull();
   expect(journal.undo()).toBeNull();expect(journal.redo()).toBeNull();
 });
+
+it('keeps the authoritative version when the same round is reopened from a delayed read', async () => {
+  const journal = owner();
+  const original = round();
+  expect(await journal.replaceRemote(original)).toBe(true);
+  const updated = { ...original, state: {...original.state, version: 3} };
+  expect(journal.applyRemote(updated)).toBe(true);
+  expect(journal.applyRemote(original)).toBe(false);
+  expect(journal.applyRemote({...updated, status:'ended'})).toBe(false);
+  expect(await journal.replaceRemote(original)).toBe(true);
+  expect(journal.getSnapshot().serverRecord?.state.version).toBe(3);
+});
