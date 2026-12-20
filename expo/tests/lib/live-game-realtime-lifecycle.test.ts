@@ -6,10 +6,11 @@ import {expect,it,vi} from 'vitest';
 // This characterizes controller lifetime, not the React Native renderer or SDK.
 const source=readFileSync('hooks/use-native-live-session.ts','utf8');
 const ast=ts.createSourceFile('play.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
-let effect:ts.CallExpression|undefined;let identity:ts.VariableDeclaration|undefined;
+let terminal:ts.Expression|undefined;let effect:ts.CallExpression|undefined;let identity:ts.VariableDeclaration|undefined;
 function visit(node:ts.Node){
   if(ts.isCallExpression(node)&&node.expression.getText(ast)==='useEffect'
     &&node.arguments[0]?.getText(ast).includes('subscribeToLiveGame('))effect=node;
+  if(ts.isVariableDeclaration(node)&&node.name.getText(ast)==='handleTerminal'&&node.initializer&&ts.isCallExpression(node.initializer))terminal=node.initializer.arguments[0];
   if(ts.isVariableDeclaration(node)&&node.name.getText(ast)==='realtimeRecordId')identity=node;
   ts.forEachChild(node,visit);
 }
@@ -31,12 +32,15 @@ function fixture(){
     router:{replace:vi.fn()},saveJournal:vi.fn(),showToast:vi.fn(),syncJournal:vi.fn(),
     setSyncStatus:vi.fn(),onRemoteCompleted:vi.fn(),setCompletedGame:vi.fn(),setCompletedDurationSeconds:vi.fn(),
     setShowEndGame:vi.fn(),setShowRematch:vi.fn(),getGameDurationSeconds:()=>42};
+  if(!terminal)throw Error('Missing terminal handler');
+  const terminalCode=ts.transpile(`const handleTerminal=${terminal.getText(ast)};`,{target:ts.ScriptTarget.ES2022});
+  const handleTerminal=new Function(...Object.keys(ports),terminalCode+';return handleTerminal;')(...Object.values(ports));
   const render=()=>{
     const {realtimeRecordId:unused,...inputs}=ports;void unused;
-    new Function(...Object.keys(inputs),code)(...Object.values(inputs));
+    new Function('handleTerminal',...Object.keys(inputs),code)(handleTerminal,...Object.values(inputs));
     return {run,dependencies};
   };
-  return {snapshot,ports,stop,closeRemote,render,status:(value:string)=>onStatus(value),change:(value:typeof record)=>onRecord(value)};
+  return {snapshot,ports,stop,closeRemote,render,status:(value:string)=>onStatus(value),change:(value:typeof record)=>onRecord({...value,group_id:'group'} as typeof record)};
 }
 
 it('creation ACK makes the same round eligible for a Realtime subscription',()=>{

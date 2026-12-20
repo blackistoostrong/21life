@@ -1,3 +1,4 @@
+import { BracketEditor } from './bracket-editor';
 import { Text } from '@/components/ui/text';
 import { useEffect, useState } from 'react';
 import {
@@ -22,6 +23,8 @@ import {
 import type { ProfileDeck } from '@/lib/types/profile';
 
 type EditDeckModalProps = {
+  owner?: string;
+  refreshBracket?: () => unknown;
   visible: boolean;
   saving: boolean;
   deck: ProfileDeck | null;
@@ -51,6 +54,7 @@ type EditDeckModalProps = {
 };
 
 export function EditDeckModal({
+  owner, refreshBracket,
   visible,
   saving,
   deck,
@@ -108,6 +112,7 @@ export function EditDeckModal({
       <View style={styles.content}>
         <Text style={styles.title}>{labels.title}</Text>
         <Text style={styles.deckName}>{deck.name}</Text>
+        {owner && refreshBracket && <BracketEditor key={deck.id} owner={owner} deckId={deck.id} refresh={refreshBracket} />}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{labels.linkSource}</Text>

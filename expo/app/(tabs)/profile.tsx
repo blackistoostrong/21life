@@ -513,6 +513,7 @@ export default function ProfileScreen() {
       />
 
       <EditDeckModal
+        owner={user?.id} refreshBracket={refresh}
         visible={Boolean(editingDeck)}
         saving={savingDeckEdit}
         deck={editingDeck}
