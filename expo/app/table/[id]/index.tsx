@@ -26,6 +26,7 @@ import { GuestDialogHost } from '@/components/table/guest-dialog-host';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { AddGuestModal, type GuestModalMode } from '@/components/table/add-guest-modal';
 import { EditMatchModal } from '@/components/table/edit-match-modal';
+import { BalanceCalibration } from '@/components/live-game/balance-calibration';
 import { MatchDetailsModal } from '@/components/table/match-details-modal';
 import { ArenaInviteQrModal } from '@/components/table/arena-invite-qr-modal';
 import { ArenaFilterPanel } from '@/components/table/arena-filter-panel';
@@ -591,6 +592,7 @@ export default function TableScreen() {
         </Pressable>
 
         {arenaError?<View style={{gap:10}}><Text accessibilityRole="alert" style={{color:colors.destructive}}>{language==='it'?'Dati del playgroup non aggiornati. Riprova.':'Playgroup data is not current. Retry.'}</Text><Button label={language==='it'?'Riprova':'Retry'} onPress={()=>void refresh()}/></View>:null}
+        {user && <BalanceCalibration key={groupId} group={groupId} />}
         {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" initiallyOpen={guide === '1'} onInvite={canManage ? () => setShowPlayersManagement(true) : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => setShowRecordModal(true)} />}
 
         <ArenaCommandPanel

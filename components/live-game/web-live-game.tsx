@@ -1,4 +1,7 @@
 'use client';
+import { TableVote } from './table-vote';
+import { fetchBalance } from '@/lib/table-balance';
+import type { BalanceData } from '@/packages/domain/table-balance';
 import { CardVision } from '@/components/card-vision';
 
 import {useWebLiveRoundCommands} from '@/hooks/use-web-live-round-commands';
@@ -136,6 +139,15 @@ export function WebLiveGame({
   recoveryOnly?: boolean;
   retryCatalog?: () => void;
 }) {
+  const [history, setHistory] = useState<{account:string; data: BalanceData} | null>(null);
+  useEffect(() => {
+    let current = true;
+    void fetchBalance(userId, groupId).then(data => {
+      if (current) setHistory(data ? {account: userId, data} : null);
+    }).catch(() => { if (current) setHistory(null); });
+    return () => {current = false;};
+  }, [groupId, userId]);
+  const figures = history?.account === userId && history.data.group === groupId ? history.data : null;
   const setup = useWebTrackerSetup(groupId, userId, catalogParticipants);
   const {restoreSetup}=setup;
   const router = useRouter();
@@ -381,7 +393,8 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
 
   if (!record) {
     if (completedRecord) {
-      return <WebCompletedGame recorder={recordedHere === completedRecord.id ? userId : undefined} record={completedRecord} duration={completedDuration}
+      return <WebCompletedGame vote={recordedHere === completedRecord.id ? <TableVote key={completedRecord.id}
+        account={userId} group={completedRecord.group_id} live={completedRecord.id} /> : undefined} record={completedRecord} duration={completedDuration}
         arenaName={arenaName} journalError={recoveryIssue || localSaveError} starting={starting}
         onReselect={(previousSetup) => { restoreSetup(previousSetup); setCompletedRecord(null); }}
         onRematch={(previousSetup) => void startGame(previousSetup,completedRecord)}
@@ -391,7 +404,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
       <p role="status">{copy({it: 'Ricarica il catalogo per preparare il tavolo.', en: 'Reload the catalog to set up the table.'})}</p>
       <button type="button" className="rounded-xl border border-border p-3" onClick={retryCatalog}>{copy({it:'Riprova',en:'Retry'})}</button>
     </main>;
-    return <WebTrackerWizard setup={setup} groupId={groupId} arenaName={arenaName}
+    return <WebTrackerWizard figures={figures} setup={setup} groupId={groupId} arenaName={arenaName}
       presetControls={<WebTablePresets groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
       online={online} journalError={recoveryIssue || localSaveError} starting={starting}
       deckWizardSearch={featureFlags?.deckWizardSearch !== false}

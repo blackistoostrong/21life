@@ -1,9 +1,7 @@
 'use client';
 
 import { balance, alternative, summary, deckDetail, type BalanceData } from '@/packages/domain/table-balance';
-import { fetchBalance } from '@/lib/table-balance';
-import { useAuth } from '@/hooks/use-auth';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
@@ -21,7 +19,7 @@ import type { WebTrackerSetupController } from '@/hooks/use-web-tracker-setup';
 
 /** Presentation delegates occasional creation to its existing form container. */
 export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, online, journalError, starting,
-  deckWizardSearch, onExit, onStart }: {
+  figures = null, deckWizardSearch, onExit, onStart }: {
   setup: WebTrackerSetupController;
   groupId: string;
   presetControls: ReactNode;
@@ -29,24 +27,13 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
   online: boolean;
   journalError: WebJournalError | null;
   starting: boolean;
+  figures?: BalanceData | null;
   deckWizardSearch: boolean;
   onExit: () => void;
   onStart: () => void;
 }) {
-  const {user} = useAuth();
   const {language} = useLanguage();
   const italian = language === 'it';
-  const [history, setHistory] = useState<{account:string; data:BalanceData} | null>(null);
-  const account = user?.id;
-  useEffect(() => {
-    if (!account || !groupId) return;
-    let active = true;
-    void fetchBalance(account, groupId).then(data => {
-      if (active) setHistory(data ? {account, data} : null);
-    }).catch(() => { if (active) setHistory(null); });
-    return () => {active = false;};
-  }, [account, groupId]);
-  const figures = history && history.account === account && history.data.group === groupId ? history.data : null;
   const { copy } = useLanguage();
   const { participants, occasionalCreationBusy, playerCount, layoutVariant, setLayoutVariant,
     startingLife, setStartingLife, seats, setSeats, setupStep, setSetupStep,

@@ -559,6 +559,11 @@
       "version": "20261220123600",
       "name": "20261220123600_dev94_estimates.sql",
       "checksum": "d7b9e62d468d0bc1ea893cdf4c5019060fa9e220873fe549370c390937629582"
+    },
+    {
+      "version": "20261220154100",
+      "name": "20261220154100_dev94_calibration.sql",
+      "checksum": "ec0dec1e86b4a1f6ef3f89347ed5deaa1ea6fadcaebae71133e685c03feccfa5"
     }
   ]
 }

@@ -13,6 +13,8 @@ import { ArenaDeckRankingsPanel } from '@/components/arena/arena-deck-rankings-p
 import { ArenaMetaPanel } from '@/components/arena/arena-meta-panel';
 import { useArenaActiveGame } from '@/hooks/use-arena-active-game';
 import { useArenaMatchDetails } from '@/hooks/use-arena-match-details';
+import { BalanceCalibration } from '@/components/live-game/balance-calibration';
+import { MatchBalance } from '@/components/live-game/match-balance';
 import { ArenaMatchDetailsDialog } from '@/components/arena/arena-match-details-dialog';
 import { ArenaMatchEditDialog } from '@/components/arena/arena-match-edit-dialog';
 import { useArenaMatchEditor } from '@/hooks/use-arena-match-editor';
@@ -568,6 +570,7 @@ export default function TablePage() {
             </div>
           </div>
 
+          <BalanceCalibration key={group.id} group={group.id} />
           <ArenaHistoryPanel season={season} history={history} seasonContext={seasonContext}
             matchDayGroups={matchDayGroups} expandedDayKeys={expandedDayKeys} toggleDayGroup={toggleDayGroup}
             onCreateMatch={() => {
@@ -726,7 +729,8 @@ export default function TablePage() {
       <ArenaMembershipDialogs group={group} controls={membership} />
 
       {/* Edit Match Modal */}
-      <ArenaMatchDetailsDialog controls={matchDetails} groupName={group.name} getWinConditionLabel={getWinConditionLabel} />
+      <ArenaMatchDetailsDialog balance={matchDetails.detailsMatch && <MatchBalance key={matchDetails.detailsMatch.id}
+        match={matchDetails.detailsMatch.id} group={matchDetails.detailsMatch.group_id} author={matchDetails.detailsMatch.created_by} />} controls={matchDetails} groupName={group.name} getWinConditionLabel={getWinConditionLabel} />
 
       {group ? <ArenaInviteQrDialog
         open={showInviteQr}
