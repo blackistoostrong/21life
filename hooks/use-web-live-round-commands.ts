@@ -151,7 +151,7 @@ export function useWebLiveRoundCommands(groupId: string, userId: string, { setup
             });
             if (!journal.start(created))
                 throw new Error(copy({ it: 'La partita precedente ha ancora operazioni da sincronizzare.', en: 'The previous game still has pending operations to sync.' }));
-            capturePrediction(created);
+            await capturePrediction(created);
             committed=true;
             if(requestRef.current===request)requestRef.current=null;
             onRoundCreated();

@@ -192,7 +192,8 @@ export async function ensureLiveGameCreated(
     .maybeSingle() });
 
   if (error) throw error;
-  if (data) void import('@/lib/table-balance').then(module => module.publishPrediction(record)).catch(() => undefined);
+  const publish = () => import('@/lib/table-balance').then(module => module.publishPrediction(record, supabase)).catch(() => undefined);
+  if (data) await publish();
   if (data) return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
 
   const { data: existing, error: fetchError } = await withLiveGameRequestTimeout({ abortSignal: signal => supabase
@@ -202,6 +203,7 @@ export async function ensureLiveGameCreated(
     .abortSignal(signal)
     .single() });
   if (fetchError) throw fetchError;
+  if (existing.status === 'active') await publish();
   return { ...existing, state: parseLiveGameState(existing.state) } as LiveGameRecord;
 }
 

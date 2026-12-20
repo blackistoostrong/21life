@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { balance, type BalanceData } from '@/packages/domain/table-balance';
 import type { LiveGameRecord } from '@/lib/live-game';
 
@@ -12,17 +13,37 @@ export async function fetchBalance(account: string, group: string) {
   cache.set(scope(account, group), data);
   return data as BalanceData;
 }
-export function capturePrediction(record: LiveGameRecord) {
+export async function capturePrediction(record: LiveGameRecord) {
   const data = cache.get(scope(record.created_by, record.group_id));
   if (!data || pending.has(record.id)) return;
-  pending.set(record.id, balance(record.state.players, data));
+  if (record.started_at && Date.parse(data.asOf) > Date.parse(record.started_at)) return;
+  const prediction = balance(record.state.players, data);
+  pending.set(record.id, prediction);
+  try { await store(record, prediction); } catch { /* The in-memory snapshot can still be sent. */ }
 }
-export async function publishPrediction(record: LiveGameRecord) {
-  const prediction = pending.get(record.id);
+export async function publishPrediction(record: LiveGameRecord, client: SupabaseClient) {
+  const prediction = pending.get(record.id) ?? await readPending(record).catch(() => null);
   if (!prediction) return;
-  const {supabase} = await import('@/lib/supabase');
-  const {error} = await supabase.from('table_predictions').insert({
+  const deadline = AbortSignal.timeout(2500);
+  const {error} = await client.from('table_predictions').insert({
     live_id:record.id, group_id:record.group_id, author_id:record.created_by, prediction,
-  });
-  if (!error || error.code === '23505') pending.delete(record.id);
+  }).abortSignal(deadline);
+  if (!error || error.code === '23505') {
+    pending.delete(record.id);
+    await remove(record).catch(() => undefined);
+  }
+}
+
+
+const storageId = (record: LiveGameRecord) =>
+  '21life:prediction:v1:' + scope(record.created_by, record.group_id) + ':' + record.id;
+async function store(record: LiveGameRecord, prediction: ReturnType<typeof balance>) {
+  return localStorage.setItem(storageId(record), JSON.stringify(prediction));
+}
+async function readPending(record: LiveGameRecord) {
+  const raw = localStorage.getItem(storageId(record));
+  return raw ? JSON.parse(raw) as ReturnType<typeof balance> : null;
+}
+async function remove(record: LiveGameRecord) {
+  return localStorage.removeItem(storageId(record));
 }

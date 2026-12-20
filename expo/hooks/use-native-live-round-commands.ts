@@ -125,7 +125,7 @@ export function useNativeLiveRoundCommands({ groupId, user, completedGame, remat
             });
             if (!journal.start(created))
                 throw Error('Previous game has pending operations');
-            capturePrediction(created);
+            await capturePrediction(created);
             await saveLiveGameSetup(groupId, user.id, {
                 playerCount,
                 layoutVariant,
