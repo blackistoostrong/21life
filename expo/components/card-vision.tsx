@@ -95,7 +95,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       {view.tab === 'text' && (card.card_faces ?? [card]).map(face => {
         const image = face.image_uris?.normal;
         return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
-          {image && <Image source={{uri: image}} accessibilityLabel={face.printed_name || face.name}
+          {image && <Image source={{uri: image}} alt={face.printed_name || face.name}
             style={{width: 110, height: 154, borderRadius: 8}} />}
           <View style={{gap: 6, flexShrink: 1}}>
             <Text style={{fontWeight: '700'}}>{face.printed_name || face.name}</Text>

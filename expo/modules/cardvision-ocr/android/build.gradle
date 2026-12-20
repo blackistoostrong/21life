@@ -3,12 +3,19 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
+group = 'win.cardvisor.ocr'
+version = '0.1.0'
+
 def fdroid = System.getenv('APP_VARIANT') == 'fdroid' ||
   System.getenv('EXPO_PUBLIC_FDROID_BUILD') == 'true' ||
   (findProperty('fdroidBuild') ?: '').toString() == 'true'
 
 android {
   namespace 'win.cardvisor.ocr'
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
   sourceSets.main.java.srcDir(fdroid ? 'src/fdroid/java' : 'src/scanner/java')
 }
 

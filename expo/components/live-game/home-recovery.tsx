@@ -1,5 +1,5 @@
 import { feedback } from '@/lib/table-feedback';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -27,10 +27,15 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
   const [reloadToken, refresh] = useState(0);
   const running = useRef(false);
   const focused = useRef(false);
-  // The token reopens the storage read when the user requests a refresh.
+  const [hasFocus, setHasFocus] = useState(false);
   useFocusEffect(useCallback(() => {
-    let current = true;
     focused.current = true;
+    setHasFocus(true);
+    return () => { focused.current = false; setHasFocus(false); };
+  }, []));
+  useEffect(() => {
+    if (!hasFocus) return;
+    let current = true;
     void feedback.retry(account).catch(() => undefined);
     async function read() {
       const byId = new Map(groups.map(group => [group.id, group]));
@@ -61,8 +66,8 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
     }
     // Capture the refresh generation so a previous read cannot publish after this focus pass.
     void read().catch(() => { if (current) setFailed(true); });
-    return () => { current = false; focused.current = false; };
-  }, [account, groups, language, reloadToken]));
+    return () => { current = false; };
+  }, [account, groups, language, reloadToken, hasFocus]);
 
   async function retry(groupId?: string) {
     if (running.current || !focused.current) return;

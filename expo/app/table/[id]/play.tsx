@@ -83,7 +83,7 @@ export default function LiveGameScreen() {
     }).catch(() => { if (active) setHistory(null); });
     return () => {active = false;};
   }, [currentUserId, groupId]);
-  const figures = history?.account === currentUserId && history?.data.group === groupId ? history.data : null;
+  const figures = history !== null && history.account === currentUserId && history.data.group === groupId ? history.data : null;
   const { epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient, beginCommand: beginLiveCommand } =
     useLiveGameCommandScope(currentUserId, groupId, session);
   const { copy, language } = useLanguage();
