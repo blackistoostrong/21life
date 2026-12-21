@@ -150,7 +150,7 @@ export default function DashboardScreen() {
           <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text>{groups.length === 0 && <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>}</View>
           <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" icon="enter-outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} variant="outline" icon="add" onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
         </View>
-        {user && <HomeRecovery key={user.id} account={user.id} groups={groups} />}
+        {user && <HomeRecovery key={'recovery-' + user.id} account={user.id} groups={groups} />}
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations
           labels={{ title: copy('arenaInvitation'), accept: copy('accept'), decline: copy('decline') }}
