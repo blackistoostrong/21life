@@ -569,6 +569,16 @@
       "version": "20261220155300",
       "name": "20261220155300_dev94_recovered_operations.sql",
       "checksum": "5822e10ffc58aa51295cc1f74b7af1e1005aeb72e956dd973dd1b1459b8f8e8d"
+    },
+    {
+      "version": "20261221134500",
+      "name": "20261221134500_dev94_historical_brackets.sql",
+      "checksum": "af013765924a990ea7926a44c04191c1230e28a6cf198550ca52216eb10c751d"
+    },
+    {
+      "version": "20261221183000",
+      "name": "20261221183000_dev94_observation_version.sql",
+      "checksum": "c378a712c97d412a2136a58d603f9fa1e766b95f6b6483e7c64a630c057d7207"
     }
   ]
 }

@@ -17,6 +17,7 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const {language} = useLanguage();
   const it = language === 'it';
   const [detail, setDetail] = useState<Details | null>(null);
+  const [skipped,skip] = useState<string>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
@@ -69,7 +70,11 @@ export function MatchBalance({match, group, author}: {match:string; group:string
     {mine && <RatingPicker value={detail?.rating ?? null} disabled={pending} onSelect={update} />}
     {mine && !!detail?.rating && <Button variant="ghost" label={it ? 'Rimuovi' : 'Remove'} onPress={() => void update(null)} disabled={pending} />}
     {error && <Text accessibilityRole="alert">{errorLabel}</Text>}
+    {mine && !detail?.rating && skipped !== match && (score != null || prediction?.v4 != null) &&
+      <Button variant="outline" label={it ? 'Mostra senza votare' : 'View without rating'} onPress={() => skip(match)} />}
+    {(!mine || !!detail?.rating || skipped === match) && <>
     <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
     <BalanceBar value={score == null ? null : score * 100} label={scoreLabel} />
+    </>}
   </View>;
 }

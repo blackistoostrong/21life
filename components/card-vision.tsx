@@ -59,8 +59,8 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
       <div className="flex flex-wrap gap-2">{(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'default' : 'outline'}
         aria-pressed={view.tab === tab} onClick={() => view.changeTab(tab)}>{tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? t({it:'Testo',en:'Text'}) : 'Ruling'}</Button>)}</div>
       {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
-      {view.tab === 'text' && (card.card_faces ?? [card]).map(face => {
-        const image = face.image_uris?.normal ?? (face === card ? card.image_uris?.normal : undefined);
+      {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
+        const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <div key={face.name} className="grid gap-4 rounded-xl border border-border p-3 sm:grid-cols-[10rem_1fr]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {image && <img src={image} alt={face.printed_name || face.name} className="w-28 rounded-lg sm:w-full" />}

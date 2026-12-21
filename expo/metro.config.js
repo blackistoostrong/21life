@@ -10,6 +10,7 @@ const sharedFolders = [
   'features/card-vision',
   'features/live-game-telemetry',
   'features/playgroup-guide',
+  'features/table-balance',
   'features/table-presets',
 ];
 config.watchFolders = [
@@ -20,6 +21,9 @@ config.watchFolders = [
 // Shared hooks use the same React instance as the Expo renderer.
 const resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, name, platform) => {
+  if (process.env.APP_VARIANT === 'fdroid' && name === 'expo-image-picker') {
+    return { type: 'empty' };
+  }
   if (name === 'react') {
     return { type: 'sourceFile', filePath: require.resolve('react', { paths: [__dirname] }) };
   }

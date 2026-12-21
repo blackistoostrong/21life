@@ -36,8 +36,6 @@ export function WebPlayerSeat({player, layout, rotation, selected, damageTarget,
   const contentHeight = sideways ? layout.width : layout.height;
   const shortestSide = Math.min(contentWidth, contentHeight);
   const controlSize = Math.max(48, Math.min(68, shortestSide * 0.16));
-  const controlWidth = controlSize * 1.35;
-  const controlInset = Math.max(8, Math.min(24, contentWidth * 0.055));
   const iconSize = Math.max(18, Math.min(31, controlSize * 0.48));
   const auxiliarySize = 48;
   return (
@@ -47,8 +45,7 @@ export function WebPlayerSeat({player, layout, rotation, selected, damageTarget,
     </div>
     <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/5 to-black/50" />
     <div data-testid="live-player-canvas" className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
-      <HoldActionButton variant="ghost" disabled={controlsDisabled} stopPropagation onShort={() => onAction({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' })} onLong={() => onAction({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ left: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Riduci punti vita di', en: 'Reduce life for' })} ${player.displayName}`}><Minus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
-      <HoldActionButton variant="ghost" disabled={controlsDisabled} stopPropagation onShort={() => onAction({ type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => onAction({ type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ right: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Aumenta punti vita di', en: 'Increase life for' })} ${player.displayName}`}><Plus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
+      <LifeControls player={player} controlsDisabled={controlsDisabled} onAction={onAction} controlSize={controlSize} contentWidth={contentWidth} iconSize={iconSize} />
       <div className="pointer-events-none absolute left-1/2 top-[7%] z-10 max-w-[66%] -translate-x-1/2 truncate rounded-full border border-white/15 bg-gradient-to-r from-black/75 via-zinc-900/80 to-black/75 px-[clamp(10px,3%,20px)] py-[clamp(4px,1.5%,9px)] font-black tracking-wide text-white shadow-xl backdrop-blur-md" style={{ fontSize: `clamp(11px, ${shortestSide * 0.052}px, 22px)` }}>{player.displayName}</div>
       {(player.counters.monarch || player.counters.initiative || player.counters.energy > 0 || player.counters.experience > 0 || player.counters.commanderTax > 0) ? (
         <div className="pointer-events-none absolute bottom-3 right-3 z-20 flex max-w-24 flex-wrap-reverse justify-end gap-1.5" aria-label={[
@@ -88,4 +85,19 @@ export function WebPlayerSeat({player, layout, rotation, selected, damageTarget,
     </div>
   </section>
   );
+}
+
+function LifeControls({player, controlsDisabled, onAction, controlSize, contentWidth, iconSize}:
+  Pick<Props,'player'|'controlsDisabled'|'onAction'> & {controlSize:number; contentWidth:number; iconSize:number}) {
+  const {copy} = useLanguage();
+  const controlWidth = controlSize * 1.35;
+  const controlInset = Math.max(8, Math.min(24, contentWidth * 0.055));
+  function adjust(amount:number) {
+    const change = {type:'adjust',targetKey:player.participantKey,mode:'life',amount} as const;
+    onAction(change,{...change,amount:-amount});
+  }
+  return <>
+      <HoldActionButton variant="ghost" disabled={controlsDisabled} stopPropagation onShort={() => adjust(1)} onLong={() => adjust(10)} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ left: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Riduci punti vita di', en: 'Reduce life for' })} ${player.displayName}`}><Minus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
+      <HoldActionButton variant="ghost" disabled={controlsDisabled} stopPropagation onShort={() => adjust(-1)} onLong={() => adjust(-10)} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ right: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Aumenta punti vita di', en: 'Increase life for' })} ${player.displayName}`}><Plus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
+  </>;
 }

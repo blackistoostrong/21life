@@ -335,7 +335,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                             >
                               <DeckImage src={deck.commanderImage} alt={deck.commander} className="h-24 w-full rounded-none object-cover object-top" fallbackClassName="h-24 w-full rounded-none" />
                               <b className="line-clamp-2 p-2 text-xs leading-tight">{deck.commander}</b>
-                              <span className="block px-2 pb-2 text-xs">{alternative(seats, figures, setupSeatIndex, deck.id)}</span>
+                              <DeckPreview preview={alternative(seats, figures, setupSeatIndex, deck.id)} italian={italian} />
                             </button>
                           );
                         })}
@@ -395,4 +395,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
       </div>
     </div>
   );
+}
+
+function DeckPreview({preview,italian}:{preview:ReturnType<typeof alternative>;italian:boolean}) {
+  if (preview.value === null) return null;
+  return <div className="flex items-center gap-2 px-2 pb-2 text-xs">
+    <div className="flex-1"><BalanceBar compact value={preview.value} label={italian ? 'Equilibrio previsto' : 'Predicted balance'} /></div>
+    {preview.label}
+  </div>;
 }

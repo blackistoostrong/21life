@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CardVision } from '@/components/card-vision';
 import Link from 'next/link';
 import {
   ArrowLeft, Crown, Dices, Download, Minus, Plus, RotateCcw, Shield,
-  Settings, Sparkles, Swords,
+  Search, Settings, Sparkles, Swords,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HoldActionButton } from '@/components/ui/hold-action-button';
@@ -111,6 +112,7 @@ export function StandaloneCounter() {
   const [format, setFormat] = useState<Format>('commander');
   const [playerCount, setPlayerCount] = useState(4);
   const [setup, setSetup] = useState(() => Array.from({ length: 6 }, (_, index) => defaultSetup(index)));
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [state, setState] = useState<LiveGameState | null>(null);
   const [startedAt, setStartedAt] = useState('');
   const [history, setHistory] = useState<LiveGameState[]>([]);
@@ -288,8 +290,8 @@ export function StandaloneCounter() {
         {player.commanderImage ? <DeckImage priority src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-70" /> : null}
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/55" />
         <div className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%,-50%) rotate(${rotation}deg)` }}>
-          <HoldActionButton variant="ghost" onShort={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute left-[5%] top-1/2 z-10 grid h-14 w-16 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/55 text-3xl"><Minus /></HoldActionButton>
-          <HoldActionButton variant="ghost" onShort={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' })} onLong={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' })} className="absolute right-[5%] top-1/2 z-10 grid h-14 w-16 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/55 text-3xl"><Plus /></HoldActionButton>
+          <HoldActionButton disabled={cardsOpen} variant="ghost" onShort={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute left-[5%] top-1/2 z-10 grid h-14 w-16 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/55 text-3xl"><Minus /></HoldActionButton>
+          <HoldActionButton disabled={cardsOpen} variant="ghost" onShort={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' })} onLong={() => mutate({ type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' })} className="absolute right-[5%] top-1/2 z-10 grid h-14 w-16 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/55 text-3xl"><Plus /></HoldActionButton>
           <div className="pointer-events-none absolute left-1/2 top-[8%] max-w-[70%] -translate-x-1/2 truncate rounded-full border border-white/15 bg-black/65 px-4 py-1 font-black">{player.displayName}</div>
           <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
             <LifeReadout life={player.life} className="font-black leading-none drop-shadow-xl" style={{ fontSize: Math.max(52, Math.min(110, shortest * .3)) }} />
@@ -303,11 +305,21 @@ export function StandaloneCounter() {
       <Button size="icon" variant="ghost" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (!previous) return; setRedo((current) => [...current, state]); setState(previous); setHistory((current) => current.slice(0, -1)); }}><RotateCcw /></Button>
       <Button size="icon" variant="ghost" disabled={!redo.length} onClick={() => { const next = redo.at(-1); if (!next) return; setHistory((current) => [...current, state]); setState(next); setRedo((current) => current.slice(0, -1)); }}><RotateCcw className="-scale-x-100" /></Button>
       <Button size="icon" variant="ghost" onClick={() => setRandomOpen(true)}><Dices /></Button>
+      <Button size="icon" variant="ghost" aria-label="CardVision" onClick={() => setCardsOpen(true)}><Search /></Button>
       <Button size="icon" variant="ghost" onClick={() => exportRecap(state, startedAt)}><Download /></Button>
     </div>
 
+    {cardsOpen && <ModalOverlay title="CardVision" onClose={() => setCardsOpen(false)}
+      container={document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}>
+      <ModalCard size="lg">
+        <div className="sticky top-0 z-10 bg-background p-3">
+          <Button className="min-h-12" onClick={() => setCardsOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
+        </div>
+        <div className="overflow-y-auto p-4"><CardVision inGame match={'quick:' + startedAt} /></div>
+      </ModalCard>
+    </ModalOverlay>}
     {randomOpen ? <ModalOverlay><ModalCard><div className="space-y-5 p-5"><div className="flex items-center justify-between"><h2 className="text-xl font-black">{copy({ it: 'Dado o moneta', en: 'Die or coin' })}</h2><button onClick={() => setRandomOpen(false)}>×</button></div><div className="grid grid-cols-4 gap-2">{([['coin', copy({ it: 'Moneta', en: 'Coin' })], ['d4', 'd4'], ['d6', 'd6'], ['d20', 'd20']] as Array<[TableRandomKind, string]>).map(([kind, label]) => <button key={kind} onClick={() => setRandomResult(rollTableRandom(kind))} className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 font-black">{label}</button>)}</div>{randomResult !== null ? <div className="rounded-3xl bg-black/35 p-8 text-center text-7xl font-black text-emerald-200">{randomResult === 'heads' ? copy({ it: 'Testa', en: 'Heads' }) : randomResult === 'tails' ? copy({ it: 'Croce', en: 'Tails' }) : randomResult}</div> : null}</div></ModalCard></ModalOverlay> : null}
-    {confirmExit ? <ModalOverlay><ModalCard><div className="space-y-4 p-5"><h2 className="text-xl font-black">Terminare la partita veloce?</h2><p className="text-sm text-zinc-400">Potrai esportare il riepilogo prima di uscire.</p><div className="flex gap-3"><Button variant="outline" className="flex-1" onClick={() => setConfirmExit(false)}>Continua</Button><Button variant="destructive" className="flex-1" onClick={() => { localStorage.removeItem(STORAGE_KEY); setState(null); setConfirmExit(false); }}>Termina</Button></div></div></ModalCard></ModalOverlay> : null}
+    {confirmExit ? <ModalOverlay><ModalCard><div className="space-y-4 p-5"><h2 className="text-xl font-black">{copy({it:'Terminare la partita veloce?',en:'End quick game?'})}</h2><p className="text-sm text-zinc-400">{copy({it:'Esporta il riepilogo dal tavolo prima di uscire.',en:'Export the summary from the table before leaving.'})}</p><div className="flex gap-3"><Button variant="outline" className="flex-1" onClick={() => setConfirmExit(false)}>{copy({it:'Continua',en:'Continue'})}</Button><Button variant="destructive" className="flex-1" onClick={() => { localStorage.removeItem(STORAGE_KEY); setState(null); setConfirmExit(false); }}>{copy({it:'Termina',en:'End game'})}</Button></div></div></ModalCard></ModalOverlay> : null}
 
     {shieldPlayer ? <ModalOverlay><ModalCard size="lg"><div className="space-y-4 overflow-y-auto p-5"><div className="flex items-center justify-between"><div><h2 className="text-xl font-black">{shieldPlayer.displayName}</h2><p className="text-xs text-zinc-400">Segnalini e stato</p></div><button onClick={() => setShieldKey(null)}>×</button></div>
       <div className="grid grid-cols-2 gap-3">{([['monarch', 'Monarca', Crown], ['initiative', 'Iniziativa', Swords]] as Array<[PlayerEmblem, string, typeof Crown]>).map(([emblem, label, Icon]) => <button key={emblem} onClick={() => mutate({ type: 'set_emblem', targetKey: shieldPlayer.participantKey, emblem, active: !shieldPlayer.counters[emblem] })} className={`rounded-2xl border p-4 text-left ${shieldPlayer.counters[emblem] ? 'border-amber-300 bg-amber-500/20' : 'border-white/10 bg-white/5'}`}><Icon className="mb-3" /><b>{label}</b></button>)}</div>

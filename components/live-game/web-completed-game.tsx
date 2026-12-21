@@ -41,9 +41,10 @@ export function WebCompletedGame({ vote, record, duration, arenaName, journalErr
     onReselect(previousSetup);
   };
   return (
-    <div className="grid min-h-dvh place-items-center bg-background p-4 text-foreground">
+    <div className="grid h-dvh place-items-center bg-background p-4 text-foreground">
       <WebJournalWarning error={journalError} />
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-emerald-400/30 bg-card/95 shadow-2xl shadow-emerald-950/50 ">
+      <div className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-emerald-400/30 bg-card/95 shadow-2xl shadow-emerald-950/50 ">
+        <div className="min-h-0 overflow-y-auto">
         <div className="bg-gradient-to-br from-emerald-600/30 via-teal-600/15 to-transparent p-7 text-center">
           <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500/20 text-emerald-200 shadow-lg">
             <Trophy className="h-8 w-8" />
@@ -64,11 +65,14 @@ export function WebCompletedGame({ vote, record, duration, arenaName, journalErr
               empty: copy({ it: 'Nessun momento chiave registrato.', en: 'No highlights recorded.' }),
             }}
           />
-          <Button onClick={() => setConfirmRematch(true)} className="h-14 w-full bg-gradient-to-r from-emerald-600 to-teal-600 font-black">
+        </div>
+        </div>
+        <div className="shrink-0 space-y-2 border-t border-border p-3">
+          <Button onClick={() => setConfirmRematch(true)} className="h-auto min-h-12 w-full whitespace-normal bg-gradient-to-r from-emerald-600 to-teal-600 font-black">
             <RotateCcw className="mr-2 h-5 w-5" />
             {copy({ it: 'Rivincita · stessi mazzi', en: 'Rematch · same decks' })}
           </Button>
-          <Button variant="outline" onClick={prepareReselection} className="h-14 w-full font-bold">
+          <Button variant="outline" onClick={prepareReselection} className="h-auto min-h-12 w-full whitespace-normal font-bold">
             <Swords className="mr-2 h-5 w-5" />
             {copy({ it: 'Rivincita · cambia mazzi', en: 'Rematch · change decks' })}
           </Button>

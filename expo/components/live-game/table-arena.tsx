@@ -5,16 +5,12 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  LayoutChangeEvent,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSharedValue } from 'react-native-reanimated';
 import { DamageConfirmSheet } from '@/components/live-game/damage-confirm-sheet';
 import { DamageDragOverlay } from '@/components/live-game/damage-drag-overlay';
 import { TableSeat, type TableSeatLabels } from '@/components/live-game/table-seat';
@@ -24,30 +20,15 @@ import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';
 import { colors, radii, spacing, touchSlop } from '@/constants/theme';
 import { hapticLight, hapticSuccess } from '@/lib/haptics';
-import {
-  findPodAtPoint,
-  getCenterToolbarBand,
-  getLandscapeSeatRotation,
-  getSeatRotation,
-  getSquareTableLayouts,
-  getViewportTableOrientation,
-  mapPlayersToSeats,
-  usesCenterToolbar,
-  shouldExpandLiveToolbar,
-  type PodBounds,
-  type TableLayoutVariant,
-} from '@/lib/live-game-table-layout';
+import {getLandscapeSeatRotation,getSeatRotation,type TableLayoutVariant} from '@/lib/live-game-table-layout';
+import {SYSTEM_GESTURE_GUARD, useTableLayout} from './use-table-layout';
+import {useTableDrag} from './use-table-drag';
 import type { DamageMode, GroupDamageScope, LiveGamePlayer, PlayDirection, PlayerCounter, PlayerEmblem } from '@/lib/live-game';
 import { rollTableRandom, type TableRandomKind } from '@/lib/table-randomizer';
 import type { ParticipantKey } from '@/lib/participant-keys';
 import { useReducedMotion } from '@/lib/reduced-motion';
 import { useLiveGameRuntimeStore } from '@/stores/live-game-runtime-store';
 import { useLanguage } from '@/contexts/language-context';
-
-type PendingTransfer = {
-  sourceKey: ParticipantKey;
-  targetKey: ParticipantKey;
-};
 
 type TableArenaProps = {
   players: LiveGamePlayer[];
@@ -111,7 +92,7 @@ type TableArenaProps = {
   syncLabel: string;
   pendingSyncCount: number;
   syncError: string | null;
-  onRetrySync: () => void;
+  onShowSync?: () => void;
   onEndGame: () => void;
   onAdjust: (key: ParticipantKey, delta: number) => void;
   onApplyDragDamage: (input: {
@@ -129,7 +110,7 @@ type TableArenaProps = {
   onSetEmblem: (key: ParticipantKey, emblem: PlayerEmblem, active: boolean) => void;
 };
 
-const SYSTEM_GESTURE_GUARD = 10;
+
 
 type RuntimeSeatHandlers = {
   onAdjust: (key: ParticipantKey, delta: number) => void;
@@ -287,7 +268,7 @@ export function TableArena({
   syncLabel,
   pendingSyncCount,
   syncError,
-  onRetrySync,
+  onShowSync,
   onEndGame,
   onAdjust,
   onApplyDragDamage,
@@ -298,14 +279,8 @@ export function TableArena({
   onSetEmblem,
 }: TableArenaProps) {
   const { copy, language } = useLanguage();
-  const insets = useSafeAreaInsets();
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const [arenaSize, setArenaSize] = useState({ width: 0, height: 0 });
   const [isChoosingActivePlayer, setIsChoosingActivePlayer] = useState(false);
   const [activePickerKey, setActivePickerKey] = useState<ParticipantKey | null>(null);
-  const [dragSource, setDragSource] = useState<ParticipantKey | null>(null);
-  const [dragHoverKey, setDragHoverKey] = useState<ParticipantKey | null>(null);
-  const [pendingTransfer, setPendingTransfer] = useState<PendingTransfer | null>(null);
   const [syncBadgeVisible, setSyncBadgeVisible] = useState(true);
   const announcedSyncLabel = useRef(syncLabel);
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
@@ -349,13 +324,6 @@ export function TableArena({
   const [randomizerProgress] = useState(() => new Animated.Value(0));
   const randomizerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const randomizerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dragX = useSharedValue(0);
-  const dragY = useSharedValue(0);
-  const dragSourceX = useSharedValue(0);
-  const dragSourceY = useSharedValue(0);
-  const dragSourceRef = useRef<ParticipantKey | null>(null);
-  const dragHoverRef = useRef<ParticipantKey | null>(null);
-  const podBoundsRef = useRef<Record<string, PodBounds>>({});
   const activePickerResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seatHandlersRef = useRef<RuntimeSeatHandlers | null>(null);
   const clearRandomizerTimers = useCallback(() => {
@@ -416,143 +384,9 @@ export function TableArena({
     }, duration);
   }, [clearRandomizerTimers, randomizerProgress, reducedMotion]);
 
-  const playerCount = players.length;
-  const arenaWidth = arenaSize.width || screenWidth;
-  const arenaHeight = arenaSize.height || 480;
-  const tableOrientation = getViewportTableOrientation(arenaWidth, arenaHeight);
-  const hasCenterToolbar = usesCenterToolbar(playerCount);
-  const toolbarHeight = hasCenterToolbar
-    ? 0
-    : 64 + Math.max(insets.bottom, 8);
-  const layoutHeight = Math.max(0, arenaHeight - toolbarHeight);
-  const seatLayouts = useMemo(
-    () => getSquareTableLayouts(
-      playerCount,
-      arenaWidth,
-      layoutHeight,
-      layoutVariant,
-      tableOrientation,
-    ),
-    [layoutHeight, arenaWidth, playerCount, layoutVariant, tableOrientation],
-  );
-
-  const centerToolbarBand = useMemo(
-    () => hasCenterToolbar
-      ? getCenterToolbarBand(playerCount, arenaWidth, layoutHeight, layoutVariant, tableOrientation)
-      : null,
-    [arenaWidth, hasCenterToolbar, layoutHeight, layoutVariant, playerCount, tableOrientation],
-  );
-  const isVerticalCenterToolbar = centerToolbarBand?.axis === 'vertical';
-  const centerToolbarMainSize = isVerticalCenterToolbar
-    ? centerToolbarBand?.height ?? 0
-    : centerToolbarBand?.width ?? 0;
-  const expandedToolbar = Boolean(centerToolbarBand && shouldExpandLiveToolbar(screenWidth, screenHeight, centerToolbarMainSize, 9 + Number(Boolean(onOpenCards)) + Number(Boolean(onOpenActions))));
-  const toolbarButtonSize = centerToolbarBand
-    ? Math.max(30, Math.min(56, (centerToolbarMainSize - 94) / 7))
-    : 44;
-  const toolbarButtonStyle = {
-    width: 48,
-    height: 48,
-    borderRadius: toolbarButtonSize / 2,
-  };
-
-  const seatAssignments = useMemo(
-    () => mapPlayersToSeats(players, seatLayouts, null),
-    [players, seatLayouts],
-  );
-  const seatRotations = useMemo(
-    () => new Map(seatAssignments.map(({ player, layout }) => [
-      player.participantKey,
-      tableOrientation === 'landscape'
-        ? getLandscapeSeatRotation(layout, arenaWidth)
-        : getSeatRotation(layout.role, playerCount, layoutVariant),
-    ])),
-    [arenaWidth, layoutVariant, playerCount, seatAssignments, tableOrientation],
-  );
-
-  const playersByKey = useMemo(
-    () => new Map(players.map((player) => [player.participantKey, player])),
-    [players],
-  );
-
-  // Pod bounds are computed from seat layouts + safe area insets instead of
-  // measureInWindow because rotated views (±90°) return wrong coordinates on iOS.
-  // The gridHost has margins of max(insets, SYSTEM_GESTURE_GUARD), so its
-  // screen origin is deterministic from those values.
-  const syncPodBoundsFromLayout = useCallback(() => {
-    const originX = Math.max(insets.left, SYSTEM_GESTURE_GUARD);
-    const originY = Math.max(insets.top, SYSTEM_GESTURE_GUARD);
-    seatAssignments.forEach(({ player, layout }) => {
-      podBoundsRef.current[player.participantKey] = {
-        x: originX + layout.left,
-        y: originY + layout.top,
-        width: layout.width,
-        height: layout.height,
-      };
-    });
-  }, [seatAssignments, insets]);
-
-  const resolveDropTarget = useCallback((x: number, y: number, sourceKey: ParticipantKey) => {
-    return findPodAtPoint(podBoundsRef.current, x, y, sourceKey);
-  }, []);
-
-  const openDamageSheet = useCallback((sourceKey: ParticipantKey, targetKey: ParticipantKey) => {
-    if (sourceKey === targetKey) return;
-    setPendingTransfer({ sourceKey, targetKey });
-    void hapticSuccess();
-  }, []);
-
-  const handleDragStart = useCallback((key: ParticipantKey, x: number, y: number) => {
-    syncPodBoundsFromLayout();
-    dragSourceRef.current = key;
-    dragHoverRef.current = null;
-    setDragSource(key);
-    setDragHoverKey(null);
-    dragX.value = x;
-    dragY.value = y;
-    dragSourceX.value = x;
-    dragSourceY.value = y;
-    void hapticLight();
-  }, [dragSourceX, dragSourceY, dragX, dragY, syncPodBoundsFromLayout]);
-
-  const handleDragMove = useCallback((x: number, y: number) => {
-    dragX.value = x;
-    dragY.value = y;
-    const sourceKey = dragSourceRef.current;
-    if (!sourceKey) return;
-    const hover = resolveDropTarget(x, y, sourceKey) as ParticipantKey | null;
-    if (hover === dragHoverRef.current) return;
-    dragHoverRef.current = hover;
-    setDragHoverKey(hover);
-    if (hover) void hapticLight();
-  }, [dragX, dragY, resolveDropTarget]);
-
-  const handleDragEnd = useCallback((x: number, y: number) => {
-    const sourceKey = dragSourceRef.current;
-    dragSourceRef.current = null;
-    dragHoverRef.current = null;
-    setDragSource(null);
-    setDragHoverKey(null);
-    if (!sourceKey) return;
-    const targetKey = resolveDropTarget(x, y, sourceKey);
-    if (targetKey) {
-      openDamageSheet(sourceKey, targetKey as ParticipantKey);
-    }
-  }, [openDamageSheet, resolveDropTarget]);
-
-  const handleDragCancel = useCallback(() => {
-    dragSourceRef.current = null;
-    dragHoverRef.current = null;
-    setDragSource(null);
-    setDragHoverKey(null);
-  }, []);
-
-  const handleArenaLayout = useCallback((event: LayoutChangeEvent) => {
-    const { width, height } = event.nativeEvent.layout;
-    setArenaSize((current) => (
-      current.width === width && current.height === height ? current : { width, height }
-    ));
-  }, []);
+  const layout = useTableLayout(players, layoutVariant, 9 + Number(!!onOpenCards) + Number(!!onOpenActions));
+  const {insets,arenaSize,playerCount,arenaWidth,tableOrientation,hasCenterToolbar,toolbarHeight,centerToolbarBand,isVerticalCenterToolbar,expandedToolbar,toolbarButtonStyle,seatAssignments,seatRotations,playersByKey,handleArenaLayout} = layout;
+  const {dragSource,dragHoverKey,pendingTransfer,setPendingTransfer,dragX,dragY,dragSourceX,dragSourceY,openDamageSheet,handleDragStart,handleDragMove,handleDragEnd,handleDragCancel} = useTableDrag(layout);
 
   const pendingSource = pendingTransfer ? playersByKey.get(pendingTransfer.sourceKey) ?? null : null;
   const pendingTarget = pendingTransfer ? playersByKey.get(pendingTransfer.targetKey) ?? null : null;
@@ -635,8 +469,8 @@ export function TableArena({
         <Ionicons name="arrow-back" size={23} color={colors.foreground} />
       </Pressable>
       <View style={[styles.durationPill, isVerticalCenterToolbar && styles.durationPillVertical, expandedToolbar && {minWidth:48,width:48,height:48,paddingHorizontal:0,flexDirection:'column'}]}>
-        {syncBadgeVisible ? <Pressable
-          onPress={onRetrySync}
+        {onShowSync ? <Pressable
+          onPress={onShowSync}
           accessibilityRole="button"
           accessibilityLabel={`${syncLabel}${pendingSyncCount > 0 ? ` · ${pendingSyncCount}` : ''}`}
           accessibilityHint={syncError || undefined}
@@ -644,12 +478,12 @@ export function TableArena({
           style={[styles.syncBadge, syncStatus === 'error' && styles.syncBadgeError,
             (syncStatus === 'offline' || syncStatus === 'pending') && styles.syncBadgeOffline]}
         >
-          <Ionicons
+          {!syncBadgeVisible ? <Ionicons name="time-outline" size={15} color={colors.muted} /> : <Ionicons
             name={syncStatus === 'syncing' ? 'sync' : syncStatus === 'pending' ? 'cloud-upload-outline' : syncStatus === 'offline' ? 'cloud-offline-outline' : syncStatus === 'error' ? 'warning-outline' : 'cloud-done-outline'}
             size={10}
             color={syncStatus === 'error' ? '#fecaca' : syncStatus === 'offline' || syncStatus === 'pending' ? '#fde68a' : '#bbf7d0'}
-          />
-          {pendingSyncCount > 0 ? <Text style={styles.syncPendingCount} accessibilityElementsHidden importantForAccessibility="no">{pendingSyncCount > 9 ? '9+' : pendingSyncCount}</Text> : null}
+          />}
+          {syncBadgeVisible && pendingSyncCount > 0 ? <Text style={styles.syncPendingCount} accessibilityElementsHidden importantForAccessibility="no">{pendingSyncCount > 9 ? '9+' : pendingSyncCount}</Text> : null}
         </Pressable> : <Ionicons name="time-outline" size={15} color={colors.muted} />}
         <GameDuration startedAt={startedAt} />
       </View>

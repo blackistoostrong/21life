@@ -1,3 +1,5 @@
+import { CardVision } from '@/components/card-vision';
+import { Modal } from '@/components/ui/modal';
 import { Text } from '@/components/ui/text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
@@ -39,7 +41,8 @@ type SetupPlayer = { name: string; commander: string; commanderImage: string | n
 export default function CounterScreen() {
   useKeepAwake();
   const router = useRouter();
-  const { copy } = useLanguage();
+  const { copy, language } = useLanguage();
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [format, setFormat] = useState<Format>('commander');
   const [playerCount, setPlayerCount] = useState(4);
   const [setup, setSetup] = useState<SetupPlayer[]>(() => Array.from({ length: 6 }, (_, index) => ({
@@ -196,6 +199,7 @@ export default function CounterScreen() {
   return <View testID="counter-arena" style={styles.game}>
     <StatusBar hidden />
     <TableArena
+      onOpenCards={() => setCardsOpen(true)}
       players={state.players}
       startedAt={startedAt}
       randomHighlight={highlight}
@@ -267,7 +271,6 @@ export default function CounterScreen() {
       syncLabel="Locale"
       pendingSyncCount={0}
       syncError={null}
-      onRetrySync={() => undefined}
       onEndGame={() => {
         setRecap(state);
         setRecapEndedAt(Date.now());
@@ -290,6 +293,11 @@ export default function CounterScreen() {
       onAdjustCounter={(key, counter, amount) => mutate({ type: 'adjust_counter', targetKey: key, counter, amount })}
       onSetEmblem={(key, emblem, active) => mutate({ type: 'set_emblem', targetKey: key, emblem, active })}
     />
+    {cardsOpen && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']}
+      onClose={() => setCardsOpen(false)}
+      footer={<Button label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
+      <CardVision inGame match={'quick:' + startedAt} />
+    </Modal>}
     <ConfirmModal
       visible={Boolean(pendingEliminate)}
       title={copy('liveGameConfirmEliminate')}

@@ -90,7 +90,7 @@ export function TableMatchesList({
               onEdit={() => onEditMatch(match)}
               onShare={() => onShareMatch(match)}
               onDelete={() => onDeleteMatch(match.id)}
-              onDetails={(match.tracking_version || match.duration_seconds != null) ? () => onDetailsMatch(match) : undefined}
+              onDetails={() => onDetailsMatch(match)}
             />
           ))}
         </MatchDayGroup>

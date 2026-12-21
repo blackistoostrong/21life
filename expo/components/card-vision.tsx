@@ -38,7 +38,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       }
     },
   } : recents, [match]);
-  const view = useCardVision(it, 'text', source);
+  const view = useCardVision(it, inGame ? 'rulings' : 'text', source);
   const {width} = useWindowDimensions();
   const card = view.card;
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
@@ -94,6 +94,9 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
     {card && <>
       <Button variant="ghost" label={it ? 'Torna ai risultati' : 'Back to results'} onPress={view.back} />
       <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
+      {inGame && view.tab === 'rulings' && (card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal) && <Image
+        source={{uri: card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal, headers: getRemoteImageHeaders(card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal || '')}}
+        contentFit="contain" alt={card.name} style={{width: 100, height: 140, alignSelf: 'center'}} />}
       <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
         {(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
           label={tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}

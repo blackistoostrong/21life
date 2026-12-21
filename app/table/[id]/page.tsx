@@ -60,11 +60,11 @@ import { ArenaInviteQrDialog } from '@/components/arena/arena-invite-qr-dialog';
 import { useLanguage } from '@/components/language-provider';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 
-import { AppModal, ModalCard, ModalOverlay } from '@/components/ui/modal-shell';
+import { AppModal } from '@/components/ui/modal-shell';
 
 import { PanelWithActions } from '@/components/ui/panel-with-actions';
 
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { ArenaDayExportDialog } from '@/components/arena/arena-day-export-dialog';
 
 import { canLeaveArena, isArenaMember } from '@/lib/arena-membership';
 import { isDemoUser } from '@/lib/demo';
@@ -78,7 +78,7 @@ import {
 import { toMatchDateValue } from '@/lib/match-datetime';
 import { parseParticipantKey, type ParticipantKey } from '@/lib/participant-keys';
 
-import { Swords, Users, Trash2, Copy, Calendar, Download, Target, Pencil, Share2, Palette, DoorOpen, Award, QrCode } from 'lucide-react';
+import { Swords, Users, Trash2, Copy, Calendar, Target, Pencil, Share2, Palette, DoorOpen, Award, QrCode } from 'lucide-react';
 
 const MATCHES_SELECT = `
   *,
@@ -223,7 +223,7 @@ export default function TablePage() {
   });
   const { editingMatch, editMatchPlayerDecks, openEditMatch } = matchEditor;
   const sessionExport = useArenaSessionExport(user?.id ?? null, groupId, history.scope, matches);
-  const { expandedDayKeys, exportDayKey, exportIntro, setExportIntro, activeExportDayKey, dayExport, matchDayGroups, toggleDayGroup, openDayExportModal, closeDayExportModal, handleExportDayMatches } = sessionExport;
+  const { expandedDayKeys, matchDayGroups, toggleDayGroup, openDayExportModal } = sessionExport;
 
 
 
@@ -659,60 +659,7 @@ export default function TablePage() {
         getParticipantDeckOptions={getParticipantDeckOptions} getFilteredParticipantDeckOptions={getFilteredParticipantDeckOptions}
         getSelectedParticipantDeck={getSelectedParticipantDeck} />
 
-      {activeExportDayKey && (
-        <ModalOverlay>
-          <ModalCard>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <Download className="h-5 w-5" />
-                {t({ it: 'Export partite', en: 'Export matches' })}
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                {matchDayGroups.find((entry) => entry.dayKey === exportDayKey)?.label}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {dayExport.loading?<p role="status">{t({it:'Caricamento export completo…',en:'Loading complete export…'})}</p>:null}
-              {dayExport.error?<div role="alert"><p>{t({it:'Export non disponibile. Nessun testo parziale viene condiviso.',en:'Export unavailable. Partial text will not be shared.'})}</p><Button variant="outline" onClick={dayExport.retry}>{t({it:'Riprova',en:'Retry'})}</Button></div>:null}
-              {dayExport.ready?<p className="mb-3 text-sm text-muted-foreground">{t({it:dayExport.matches.length+' partite nel periodo · export completo',en:dayExport.matches.length+' matches in period · complete export'})}</p>:null}
-              <RichTextEditor
-                label={t({ it: 'Intro', en: 'Intro' })}
-                value={exportIntro}
-                onChange={setExportIntro}
-                placeholder={t({
-                  it: 'Scrivi l\'intro del post...',
-                  en: 'Write the post intro...',
-                })}
-                hint={t({
-                  it: 'Usa la barra formato per grassetto, corsivo, barrato, a capo ed elenchi.',
-                  en: 'Use the format toolbar for bold, italic, strike, line breaks, and bullet lists.',
-                })}
-                minRows={4}
-              />
-            </CardContent>
-            <div className="shrink-0 border-t border-border/70 bg-card px-6 py-4">
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={closeDayExportModal}
-                  className="flex-1 border-border text-foreground"
-                >
-                  {t({ it: 'Annulla', en: 'Cancel' })}
-                </Button>
-                <Button
-                  type="button"
-                  disabled={!dayExport.ready || dayExport.matches.length===0}
-                  onClick={() => void handleExportDayMatches()}
-                  className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-700"
-                >
-                  {t({ it: 'Genera export', en: 'Generate export' })}
-                </Button>
-              </div>
-            </div>
-          </ModalCard>
-        </ModalOverlay>
-      )}
+      <ArenaDayExportDialog session={sessionExport} />
 
       {arenaSettingsOwner && arenaSettingsOwner === arenaSettingsContext && group?.id === groupId && (
         <ArenaSettingsEditor

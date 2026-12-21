@@ -15,6 +15,7 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const {language} = useLanguage();
   const it = language === 'it';
   const [detail, setDetail] = useState<Details | null>(null);
+  const [skipped,skip] = useState<string>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
@@ -64,13 +65,17 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <section className="space-y-2 rounded-xl border border-border p-3">
     <h3 className="text-center font-semibold">{voteLabel}{detail?.rating ? ' · ' + detail.rating + '/5' : ''}</h3>
-    {mine && <div className="flex justify-center gap-1">
+    {mine && <div className="flex flex-wrap justify-center gap-1">
       {[1,2,3,4,5].map(rating => <Button key={rating} variant={detail?.rating === rating ? 'default' : 'outline'}
         disabled={pending} aria-pressed={detail?.rating === rating} onClick={() => void update(rating)}>{rating}</Button>)}
     </div>}
     {mine && !!detail?.rating && <Button variant="ghost" onClick={() => void update(null)} disabled={pending}>{it ? 'Rimuovi' : 'Remove'}</Button>}
     {error && <p role="alert">{errorLabel}</p>}
+    {mine && !detail?.rating && skipped !== match && (score != null || prediction?.v4 != null) &&
+      <Button variant="outline" onClick={() => skip(match)}>{it ? 'Mostra senza votare' : 'View without rating'}</Button>}
+    {(!mine || !!detail?.rating || skipped === match) && <>
     <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
     <BalanceBar value={score == null ? null : score * 100} label={scoreLabel} />
+    </>}
   </section>;
 }

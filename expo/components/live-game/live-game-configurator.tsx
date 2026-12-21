@@ -485,22 +485,30 @@ export function LiveGameConfigurator({
                   onOccasionalDeckCreated(deck);
                   if (draftPlayerRef.current === `user:${deck.user_id}`) { setDraftDeck(deck.id); setDeckSearch(''); }
                 }} /> : null}
-                {filteredDecks.map((deck) => (
+                {filteredDecks.map((deck) => {
+                  const preview = alternative(seats, figures, editingSeat ?? -1, deck.id);
+                  return (
                   <CompactDeckCard
                     key={deck.id}
                     artUri={deck.commander_image}
-                    title={deck.name + ' · ' + alternative(seats, figures, editingSeat ?? -1, deck.id)}
+                    title={deck.name}
                     commander={deck.commander}
                     onPress={() => { if (!creatingDeck) setDraftDeck(deck.id); }}
-                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}`}
+                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name} ${preview.label ?? ""}`}
                     style={draftDeck === deck.id ? styles.deckOptionActive : undefined}
-                    trailing={<Ionicons
+                    trailing={<View style={{alignItems:"center",width:56}}>
+                    <Ionicons
                       name={draftDeck === deck.id ? 'checkmark-circle' : 'ellipse-outline'}
                       size={23}
                       color={draftDeck === deck.id ? colors.primaryLight : colors.muted}
-                    />}
+                    />
+                    {preview.value !== null && <View style={{width:54}}>
+                      <BalanceBar compact label={italian ? "Equilibrio previsto" : "Predicted balance"} value={preview.value} />
+                      {preview.label && <Text style={{fontSize:12,textAlign:"center",color:colors.foreground}}>{preview.label}</Text>}
+                    </View>}
+                    </View>}
                   />
-                ))}
+                );})}
                 {filteredDecks.length === 0 ? (
                   <Text style={styles.emptyDeckSearch}>{labels.noDecksMatchSearch}</Text>
                 ) : null}

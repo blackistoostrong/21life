@@ -99,7 +99,7 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             if (!server || !initial)
                 return false;
             if (journal.getSnapshot().needsCreate) {
-                server = await ensureLiveGameCreated(client, initial);
+                server = await ensureLiveGameCreated(client, server);
                 if (!job.active())
                     return false;
                 if (!journal.acceptCreated(server))
@@ -179,6 +179,20 @@ export function useWebLiveSession(groupId: string, userId: string, { onCompleted
             job.finish();
         }
     }, [beginLiveJob, isLiveCurrent, journal, clearCancelledGame, clearJournal, persist, showCompletedGame, userId, telemetry, telemetryOwner.id]);
+    const failures = useRef(0);
+    useEffect(() => {
+        if (!syncError) {
+            if (!syncing && !journal.pendingCount()) failures.current = 0;
+            return;
+        }
+        if (!online || authenticationRequired || syncing || terminalConflict.current || !journal.pendingCount()) return;
+        const timer = window.setTimeout(() => {
+            failures.current++;
+            void flush();
+        }, Math.min(60_000, 1500 * Math.pow(2, failures.current)));
+        return () => window.clearTimeout(timer);
+    }, [syncError, syncing, journal, online, authenticationRequired, flush]);
+
     const scheduleFlush = useCallback(() => {
         if (syncTimerRef.current !== null)
             window.clearTimeout(syncTimerRef.current);

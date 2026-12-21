@@ -605,7 +605,7 @@ export default function TableScreen() {
           season={seasonContext ? {
             title: formatArenaSeasonLabel(seasonContext.currentSeasonStart, seasonContext.currentSeasonEnd, language === 'it' ? 'it-IT' : 'en-US'),
             dates: `${formatArenaSeasonDate(seasonContext.currentSeasonStart, language === 'it' ? 'it-IT' : 'en-US')} – ${formatArenaSeasonDate(seasonContext.currentSeasonEnd, language === 'it' ? 'it-IT' : 'en-US')}`,
-            label: language === 'it' ? 'Season corrente' : 'Current season',
+            label: language === 'it' ? 'Stagione corrente' : 'Current season',
           } : undefined}
           labels={{
             invite: copy('invite'),

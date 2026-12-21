@@ -1,3 +1,4 @@
+import { nextIndependent } from '../../packages/domain/recovery-summary';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ArchivedLiveGameOperation } from '@/lib/live-game-offline';
 import { acknowledgeLiveGameOutboxItem, loadLiveGameOutbox } from '@/lib/live-game-offline';
@@ -20,8 +21,8 @@ export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUser
     let firstError: unknown;
     while (outbox.length > 0) {
       if (!isCurrent()) return;
-      // Preserve ordering within a playgroup, including matches sharing players.
-      const source = outbox.find(entry => !blocked.has(entry.serverRecord.group_id));
+      // Preserve transitive dependencies while allowing disjoint pods to finish.
+      const source = nextIndependent(outbox, blocked);
       if (!source) break;
       const item = { ...source };
       try {
@@ -71,7 +72,7 @@ export async function replayLiveGameOutbox(supabase: SupabaseClient, currentUser
       } catch (error) {
         if (!isCurrent()) return;
         if (!blocked.size) firstError = error;
-        blocked.add(source.serverRecord.group_id);
+        blocked.add(source.serverRecord.id);
       }
     }
     if (blocked.size && isCurrent()) throw firstError;

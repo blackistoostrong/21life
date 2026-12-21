@@ -76,8 +76,11 @@ import {
 } from '@/lib/live-game-table-layout';
 import { buildRouletteSequence } from '@/lib/live-game-roulette';
 import { WebJournalWarning } from '@/components/live-game/web-journal-warning';
+import { syncDetails } from '@/packages/domain/recovery-summary';
+import { WebTableTools } from './web-table-tools';
+import { WebEndGame } from './web-end-game';
 import { WebSyncBadge } from '@/components/live-game/web-sync-badge';
-import { getLiveGameSyncState } from '@/lib/live-game-sync-presentation';
+import { getLiveGameSyncCopy, getLiveGameSyncState } from '@/lib/live-game-sync-presentation';
 import type { ParticipantKey } from '@/lib/participant-keys';
 import { useScreenWakeLock } from '@/hooks/use-screen-wake-lock';
 
@@ -101,17 +104,7 @@ type DamageDraft = {
   drain: boolean;
 };
 
-const WIN_CONDITIONS: Array<{
-  value: WinCondition;
-  label: { it: string; en: string };
-  icon: typeof Sparkles;
-}> = [
-  { value: 'last_standing', label: { it: 'Ultimo in piedi', en: 'Last Standing' }, icon: Shield },
-  { value: 'combo', label: { it: 'Combo', en: 'Combo' }, icon: Sparkles },
-  { value: 'concession', label: { it: 'Resa avversari', en: 'Opponents conceded' }, icon: Flag },
-  { value: 'alternate_card', label: { it: 'Vittoria alternativa', en: 'Alternate card win' }, icon: Trophy },
-  { value: 'other', label: { it: 'Altro', en: 'Other' }, icon: MoreHorizontal },
-];
+
 
 function formatDuration(startedAt: string | null, endedAt?: string) {
   if (!startedAt) return '00:00';
@@ -151,10 +144,11 @@ export function WebLiveGame({
   const setup = useWebTrackerSetup(groupId, userId, catalogParticipants);
   const {restoreSetup}=setup;
   const router = useRouter();
-  const { copy } = useLanguage();
+  const { language, copy } = useLanguage();
   const { toast } = useToast();
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [syncOpen,setSyncOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [toolsOpen,setToolsOpen] = useState(false);
   const [duration, setDuration] = useState('00:00');
@@ -194,6 +188,7 @@ export function WebLiveGame({
 
   const readLiveDuration=useCallback(()=>durationRef.current,[]);
   const showRemoteCompletedGame=useCallback((remote:LiveGameRecord,currentDuration:string)=>{
+    setSyncOpen(false);
     setCardsOpen(false);
     setActionsOpen(false);
     setCompletedRecord(remote);setCompletedDuration(currentDuration);
@@ -420,7 +415,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
   );
   const panelPlayer = record.state.players.find((player) => player.participantKey === damagePanelKey);
   const activePlayers = record.state.players.filter((player) => !player.isEliminated);
-  const alternativeRequired = activePlayers.length !== 1;
+
   const endGameWarnings = getLiveGameResultWarnings(record.state, {
     winnerKey: isDraw ? null : winnerKey || null,
     isDraw,
@@ -450,7 +445,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
           return <WebPlayerSeat key={player.participantKey} player={player} layout={layout} rotation={rotation}
             selected={highlight === player.participantKey} damageTarget={drag?.targetKey === player.participantKey}
             isStarting={record.state.startingPlayerKey === player.participantKey} clockwise={record.state.startingDirection === 'clockwise'}
-            randomOpponentMode={randomOpponentMode} controlsDisabled={cardsOpen || actionsOpen} startingLife={record.starting_life}
+            randomOpponentMode={randomOpponentMode} controlsDisabled={syncOpen || cardsOpen || actionsOpen} startingLife={record.starting_life}
             onDamageDrag={beginDamageDrag} onRandomOpponent={selectRandomOpponent} onAction={enqueue}
             onDetails={setDamagePanelKey} onEliminate={setConfirmEliminate} />;
 
@@ -470,7 +465,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         >
         <div className={cn('flex h-full w-full items-center border border-border bg-background p-1.5 shadow-2xl backdrop-blur-xl', expandedToolbar ? 'justify-between overflow-hidden' : 'gap-2 overflow-auto', centerToolbarBand.axis === 'vertical' ? 'flex-col' : 'flex-row')}>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={() => setExitChoiceOpen(true)} title="Back"><ArrowLeft /></Button>
-          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', (expandedToolbar || centerToolbarBand.axis === 'vertical') && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onRetry={() => void flush()} /><span className="max-w-full break-all text-center">{duration}</span></div>
+          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', (expandedToolbar || centerToolbarBand.axis === 'vertical') && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onDetails={() => setSyncOpen(true)} /><span className="max-w-full break-all text-center">{duration}</span></div>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={undoLastMutation} disabled={!undoDepth} title="Undo"><RotateCcw /></Button>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={redoLastMutation} disabled={!redoDepth} title="Redo"><Redo2 /></Button>
           {expandedToolbar ? <>
@@ -511,6 +506,16 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
           </Button></div>
         </ModalCard>
       </ModalOverlay>}
+      {syncOpen && <ModalOverlay title={getLiveGameSyncCopy(syncPresentationStatus,language).label} onClose={() => setSyncOpen(false)}
+        container={document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}>
+        <ModalCard><div className="grid gap-4 overflow-auto p-5">
+          <h2 className="text-xl font-bold">{getLiveGameSyncCopy(syncPresentationStatus,language).label}</h2>
+          {syncDetails(journal.getSnapshot(),pendingSyncCount,online,language === 'it').map(line => <p key={line}>{line}</p>)}
+          <p className="text-amber-200">{getLiveGameSyncCopy(syncPresentationStatus,language).hint || syncError}</p>
+          <Button disabled={syncing} onClick={() => void flush()}>{copy({it:'Riprova sincronizzazione',en:'Retry sync'})}</Button>
+          <Button variant="outline" onClick={() => setSyncOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
+        </div></ModalCard>
+      </ModalOverlay>}
       {cardsOpen && <ModalOverlay title="CardVision" onClose={() => setCardsOpen(false)}
          container={typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}><ModalCard size="lg">
         <div className="sticky top-0 z-10 bg-background p-3">
@@ -518,15 +523,15 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         </div>
         <div className="overflow-y-auto p-4"><CardVision inGame match={record.id} /></div>
       </ModalCard></ModalOverlay>}
-      {toolsOpen && <ModalOverlay><ModalCard><LiveGameModalTitle icon={MoreHorizontal} title={copy({it:'Strumenti del tavolo',en:'Table tools'})} onClose={() => setToolsOpen(false)} /><div className="grid gap-3 p-5">
-        <Button variant="outline" onClick={() => {setToolsOpen(false); setCardsOpen(true);}}><Search /> CardVision</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false); setActionsOpen(true);}}><History />{copy({it:'Azioni recenti',en:'Recent actions'})}</Button>
-        <Button variant="outline" disabled={activePlayers.length < 2} onClick={() => {setToolsOpen(false);if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords className="mr-2 h-5 w-5"/>{copy({it:'Assegna danno',en:'Assign damage'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);runRoulette(activePlayers.map(player=>player.participantKey));}}><Dices className="mr-2 h-5 w-5" />{copy({it:'Giocatore casuale',en:'Random player'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>
-        <Button variant="outline" aria-pressed={randomOpponentMode} onClick={() => {setToolsOpen(false);setRandomOpponentMode(value=>!value);}}><UserRound className="mr-2 h-5 w-5" />{copy({it:'Avversario casuale',en:'Random opponent'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerPortrait();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista verticale',en:'Portrait view'})}{fullscreen ? ' ✓' : ''}</Button>
-      </div></ModalCard></ModalOverlay>}
+      {toolsOpen && <WebTableTools disableDamage={activePlayers.length<2} randomOpponentMode={randomOpponentMode}
+        fullscreen={fullscreen} close={()=>setToolsOpen(false)}
+        cards={()=>{ setCardsOpen(true);}}
+        history={()=>{ setActionsOpen(true);}}
+        damage={()=>{if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}
+        random={()=>{runRoulette(activePlayers.map(player=>player.participantKey));}}
+        dice={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}
+        opponent={()=>{setRandomOpponentMode(value=>!value);}}
+        portrait={()=>{enterTrackerPortrait();}} />}
       {damageDraft && (() => {
         const source = record.state.players.find((player) => player.participantKey === damageDraft.sourceKey);
         const target = record.state.players.find((player) => player.participantKey === damageDraft.targetKey);
@@ -687,7 +692,10 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         </ModalOverlay>
       )}
 
-      {endOpen && <ModalOverlay onClose={() => setEndOpen(false)}><ModalCard size="lg"><LiveGameModalTitle icon={Trophy} title={copy({ it: 'Concludi partita', en: 'End game' })} onClose={() => setEndOpen(false)} /><div className="space-y-5 overflow-y-auto p-5"><div className="flex items-center justify-between rounded-2xl border border-border bg-background/60 p-3"><span className="font-bold">{copy({ it: 'Pareggio', en: 'Draw' })}</span><button onClick={() => { setIsDraw((value) => !value); setWinnerKey(''); setWinCondition(null); }} className={cn('h-7 w-12 rounded-full p-1 transition', isDraw ? 'bg-emerald-600' : 'bg-zinc-700')}><span className={cn('block h-5 w-5 rounded-full bg-white transition', isDraw && 'translate-x-5')} /></button></div>{!isDraw && <><div className="grid gap-2 sm:grid-cols-2">{activePlayers.map((player) => <button data-testid="live-winner" key={player.participantKey} onClick={() => { setWinnerKey(player.participantKey); setWinCondition(activePlayers.length === 1 ? 'last_standing' : null); }} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-left transition', winnerKey === player.participantKey ? 'border-emerald-400 bg-emerald-500/20' : 'border-border bg-background/60')}><DeckImage priority src={player.commanderImage} alt={player.commander} className="h-12 w-10 rounded-lg object-cover" /><span className="min-w-0 flex-1"><b className="block truncate">{player.displayName}</b><small className="block truncate text-muted-foreground">{player.commander}</small></span>{winnerKey === player.participantKey && <Check className="text-emerald-300" />}</button>)}</div>{winnerKey && (alternativeRequired ? <div className="grid grid-cols-2 gap-2">{WIN_CONDITIONS.filter((condition) => condition.value !== 'last_standing' || featureFlags?.lastStanding !== false).map((condition) => { const Icon = condition.icon; return <button data-testid={`live-win-${condition.value}`} key={condition.value} onClick={() => setWinCondition(condition.value)} className={cn('rounded-2xl border p-4 text-left', winCondition === condition.value ? 'border-emerald-400 bg-emerald-500/20' : 'border-border bg-background/60')}><Icon className="mb-2 h-5 w-5 text-emerald-300" /><b className="text-sm">{copy(condition.label)}</b></button>; })}</div> : <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/25 p-4 font-bold text-emerald-200"><Shield /><span className="flex-1">{copy({ it: 'Ultimo giocatore rimasto', en: 'Last player standing' })}</span><Check /></div>)}</>}{endGameWarnings.length > 0 ? <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3 text-sm text-amber-200">{copy({ it: 'Verifica il risultato: il vincitore ha un valore letale/risulta eliminato oppure è rimasto un solo giocatore nel pareggio.', en: 'Verify the result: the winner has a lethal total/is eliminated, or only one player remains in a draw.' })}</div> : null}<div className="flex gap-3"><Button variant="outline" onClick={() => setEndOpen(false)} className="flex-1">{copy({ it: 'Annulla', en: 'Cancel' })}</Button><Button data-testid="live-save" onClick={finishGame} disabled={ending || (!isDraw && (!winnerKey || !winCondition))} className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 font-black">{ending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{copy({ it: 'Salva partita', en: 'Save game' })}</Button></div></div></ModalCard></ModalOverlay>}
+      {endOpen && <WebEndGame activePlayers={activePlayers} winnerKey={winnerKey} winCondition={winCondition}
+        isDraw={isDraw} ending={ending} hasWarning={endGameWarnings.length>0} allowLastStanding={featureFlags?.lastStanding !== false}
+        setWinnerKey={setWinnerKey} setWinCondition={setWinCondition} setIsDraw={setIsDraw}
+        close={()=>setEndOpen(false)} finishGame={finishGame} />}
 
       {confirmEliminate && <ModalOverlay><ModalCard><LiveGameModalTitle icon={Skull} title={copy({ it: 'Eliminare il giocatore?', en: 'Eliminate player?' })} onClose={() => setConfirmEliminate(null)} /><div className="space-y-4 p-5"><p className="text-muted-foreground">{record.state.players.find((player) => player.participantKey === confirmEliminate)?.displayName}</p><div className="flex gap-3"><Button variant="outline" onClick={() => setConfirmEliminate(null)} className="flex-1">{copy({ it: 'Annulla', en: 'Cancel' })}</Button><Button variant="destructive" onClick={() => { const player = record.state.players.find((entry) => entry.participantKey === confirmEliminate); enqueue({ type: 'eliminate', targetKey: confirmEliminate, eliminatedAt: new Date().toISOString() }, player ? { type: 'restore-player', player } : undefined); setConfirmEliminate(null); }} className="flex-1">{copy({ it: 'Elimina', en: 'Eliminate' })}</Button></div></div></ModalCard></ModalOverlay>}
 

@@ -1,40 +1,27 @@
 'use client';
 import { useLanguage } from '@/components/language-provider';
 import { feedbackLabels } from '@/packages/data/table-feedback';
-import { useState } from 'react';
+import { useTableVote, type Survey } from '@/packages/features/table-balance/use-table-vote';
+import { BalanceBar } from './balance-bar';
+import { loadComparison } from '@/lib/table-balance';
 import { feedback } from '@/lib/table-feedback';
 
-export function TableVote({account, group, live, match}: {account: string; group: string; live: string; match?: string}) {
+export function TableVote(props: Survey) {
   const { language } = useLanguage();
   const it = language === 'it';
   const labels = feedbackLabels[it ? 'it' : 'en'];
-  const [selected, select] = useState<number | null>(null);
-  const [phase, setPhase] = useState<'idle'|'saving'|'pending'|'saved'|'error'|'skip'>('idle');
-  const title = it ? 'Quanto è stata equilibrata questa partita?' : 'How balanced was this game?';
-  const action = selected ? (it ? 'Rimuovi voto' : 'Remove rating') : (it ? 'Salta' : 'Skip');
-  const status = phase === 'saving' ? (it ? 'Invio…' : 'Saving…') :
-    phase === 'saved' ? (it ? 'Salvato' : 'Saved') :
-    phase === 'pending' ? (it ? 'In attesa del risultato' : 'Waiting for result') :
-    phase === 'error' ? (it ? 'Invio non confermato. Riprova.' : 'Save unconfirmed. Retry.') : '';
-  async function submit(rating: number | null) {
-    if (phase === 'saving') return;
-    if (!rating && !selected && phase === 'idle') { setPhase('skip'); return; }
-    select(rating);
-    setPhase('saving');
-    try {
-      const scope = {account, group, live};
-      if (match) await feedback.link(scope, match);
-      const vote = await feedback.save(scope, rating);
-      setPhase(vote?.pending ? 'pending' : 'saved');
-    } catch { setPhase('error'); }
-  }
-  if (phase === 'skip') return null;
+  const {phase,selected,title,status,action,submit,bars,note} = useTableVote(props,it,feedback,loadComparison);
+  const comparison = <>
+    {bars.map(bar => <BalanceBar key={bar.label} {...bar} />)}
+    {!!note && <p className="text-sm text-muted-foreground">{note}</p>}
+  </>;
+  if (phase === 'skip') return comparison;
   return <fieldset className="space-y-2">
-    <legend className="font-semibold">{title}</legend>
+    <legend className="w-full text-center font-semibold">{title}</legend>
     <div className="grid gap-2 min-[400px]:grid-cols-5">
       {labels.map((label,i) => <button key={i} type="button" aria-label={String(i+1) + ', ' + label}
         aria-pressed={selected === i+1} disabled={phase === 'saving'} onClick={() => void submit(i+1)}
-        className="min-h-12 rounded-xl border border-border px-2 aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/15">
+        className="min-h-12 rounded-xl border border-border px-2 aria-pressed:border-emerald-400 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:font-bold">
         {i+1}<span className="min-[400px]:hidden"> · {label}</span>{selected === i+1 ? ' ✓' : ''}
       </button>)}
     </div>
@@ -44,5 +31,6 @@ export function TableVote({account, group, live, match}: {account: string; group
       <button type="button" className="min-h-12 px-2" disabled={phase === 'saving'}
         onClick={() => void submit(phase === 'error' ? selected : null)}>{phase === 'error' ? (it ? 'Riprova' : 'Retry') : action}</button>
     </div>
+    {comparison}
   </fieldset>;
 }

@@ -1,3 +1,4 @@
+import { syncDetails } from '../../../../packages/domain/recovery-summary';
 import { fetchBalance } from '@/lib/table-balance';
 import type { BalanceData } from '../../../../packages/domain/table-balance';
 import { LiveActionList } from '@/components/live-game/live-action-list';
@@ -111,6 +112,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [showExitChoice, setShowExitChoice] = useState(false);
   const [showRematch, setShowRematch] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [syncOpen,setSyncOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
@@ -122,6 +124,7 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const rouletteTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const previousActivePlayerCountRef = useRef<number | null>(null);
   const onRemoteCompleted=useCallback((remote:LiveGameRecord)=>{
+ setSyncOpen(false);
  setCardsOpen(false);
  setActionsOpen(false);
  setCompletedGame(remote);setCompletedDurationSeconds(getGameDurationSeconds(remote.started_at,remote.ended_at??new Date().toISOString()));
@@ -452,7 +455,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           syncLabel={presentationCopy.label}
           pendingSyncCount={presentationPendingCount}
           syncError={presentationCopy.hint || (!localPersistenceAvailable ? presentationCopy.label : visibleSyncError)}
-          onRetrySync={() => void syncJournal()}
+          onShowSync={() => setSyncOpen(true)}
           onEndGame={() => openEndGameModal(liveGame.state)}
           onAdjust={handleAdjust}
           onApplyDragDamage={handleApplyDragDamage}
@@ -479,6 +482,16 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           }}
         />
 
+        {syncOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']}
+          onClose={() => setSyncOpen(false)} footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setSyncOpen(false)} />}>
+          <View style={{gap:14}}>
+            <Text style={{fontWeight:'700',fontSize:20,color:colors.foreground}}>{presentationCopy.label}</Text>
+            {syncDetails(journal.getSnapshot(),presentationPendingCount,networkOnline,language === 'it').map(line =>
+              <Text key={line} style={{color:colors.foreground}}>{line}</Text>)}
+            {!!(presentationCopy.hint || visibleSyncError) && <Text style={{color:colors.amber}}>{presentationCopy.hint || visibleSyncError}</Text>}
+            <Button disabled={syncStatus === 'syncing'} label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} onPress={() => void syncJournal()} />
+          </View>
+        </Modal>}
         {actionsOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']} onClose={() => setActionsOpen(false)}
           footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setActionsOpen(false)} />}>
           <LiveActionList state={liveGame.state} />

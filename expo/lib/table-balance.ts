@@ -54,3 +54,16 @@ async function readPending(record: LiveGameRecord) {
 async function remove(record: LiveGameRecord) {
   return AsyncStorage.removeItem(storageId(record));
 }
+
+export async function loadComparison({account,group,live}:{account:string;group:string;live:string}, signal:AbortSignal) {
+  const {supabase} = await import('@/lib/supabase');
+  const [game,forecast] = await Promise.all([
+    supabase.from('live_games').select('match_id').eq('id',live).eq('group_id',group).eq('status','ended').abortSignal(signal).maybeSingle(),
+    supabase.from('table_predictions').select('prediction').eq('live_id',live).eq('group_id',group).abortSignal(signal).maybeSingle(),
+  ]);
+  if (!game.data?.match_id) return null;
+  const records = await fetchBalance(account,group,6000,signal).catch(() => null);
+  const score = records?.observations?.[game.data.match_id]?.score;
+  if (!records && !forecast.data) return null;
+  return {predicted:forecast.data?.prediction?.v4 ?? null,observed:score == null ? null : score*100};
+}

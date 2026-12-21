@@ -1,3 +1,4 @@
+import { colors } from '@/constants/theme';
 import { feedback } from '@/lib/table-feedback';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -11,10 +12,10 @@ import { loadLiveGameOfflineSession, loadLiveGameOutbox } from '@/lib/live-game-
 import { createLiveGameCommandClient } from '@/lib/live-game-command-client';
 import { replayLiveGameOutbox } from '@/lib/live-game-outbox-replay';
 import { apiPost } from '@/lib/api';
-import { recoverySummary } from '../../../packages/domain/recovery-summary';
+import { recoverySummary, lastServerUpdate } from '../../../packages/domain/recovery-summary';
 
 type Group = { id: string; name: string };
-type Row = { id: string; group: Group; detail: string; archived: boolean };
+type Row = { id: string; group: Group; detail: string; last: string; archived: boolean };
 
 export function HomeRecovery({ account, groups }: { account: string; groups: Group[] }) {
   const { session } = useAuth();
@@ -45,7 +46,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
         for (const item of await loadLiveGameOutbox(account)) {
           const record = item.serverRecord;
           const group = byId.get(record.group_id) ?? { id: record.group_id, name: record.group_id };
-          found.set(record.id, { id: record.id, group, archived: true,
+          found.set(record.id, { id: record.id, group, archived: true, last: lastServerUpdate(record, item.needsCreate, it),
             detail: recoverySummary(record, language, item.finalization ? 'finish' : item.cancel ? 'cancel' : item.needsCreate ? 'create' : 'update') });
         }
       } catch { unavailable = true; }
@@ -54,7 +55,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
         try {
           const saved = await loadLiveGameOfflineSession(group.id, account);
           if (!saved || found.has(saved.record.id)) continue;
-          found.set(saved.record.id, { id: saved.record.id, group, archived: false,
+          found.set(saved.record.id, { id: saved.record.id, group, archived: false, last: lastServerUpdate(saved.serverRecord, saved.needsCreate, it),
             detail: recoverySummary(saved.record, language, saved.pendingFinalization ? 'finish' :
               saved.pendingCancel ? 'cancel' : saved.needsCreate ? 'create' : saved.mutations.length ? 'update' : 'resume') });
         } catch { unavailable = true; }
@@ -67,7 +68,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
     // Capture the refresh generation so a previous read cannot publish after this focus pass.
     void read().catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [account, groups, language, reloadToken, hasFocus]);
+  }, [account, groups, language, it, reloadToken, hasFocus]);
 
   async function retry(groupId?: string) {
     if (running.current || !focused.current) return;
@@ -97,7 +98,7 @@ export function HomeRecovery({ account, groups }: { account: string; groups: Gro
       const matches = rows.filter(row => row.group.id === group.id);
       return <View key={group.id} style={{ gap: 8 }}>
         <Text style={{ fontWeight: '700' }}>{group.name}</Text>
-        {matches.map(row => <Text key={row.id}>{row.detail}</Text>)}
+        {matches.map(row => <View key={row.id} style={{gap: 4}}><Text>{row.detail}</Text><Text style={{color: colors.muted, fontSize: 13}}>{row.last}</Text></View>)}
         <Button variant="outline" disabled={busy} label={it ? 'Apri tavolo e dettagli' : 'Open table and details'}
           onPress={() => router.push({ pathname: '/table/[id]/play', params: { id: group.id } })} />
         {matches.some(row => row.archived) && <Button variant="ghost" disabled={busy}

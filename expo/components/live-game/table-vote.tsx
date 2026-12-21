@@ -3,38 +3,26 @@ import { Text } from '@/components/ui/text';
 import { useLanguage } from '@/contexts/language-context';
 import { colors } from '@/constants/theme';
 import { RatingPicker } from './rating-picker';
-import { useState } from 'react';
+import { useTableVote, type Survey } from '../../../packages/features/table-balance/use-table-vote';
+import { BalanceBar } from './balance-bar';
+import { loadComparison } from '@/lib/table-balance';
 import { feedback } from '@/lib/table-feedback';
 
-export function TableVote({account, group, live, match}: {account: string; group: string; live: string; match?: string}) {
+export function TableVote(props: Survey) {
   const { language } = useLanguage();
   const it = language === 'it';
-  const [selected, select] = useState<number | null>(null);
-  const [phase, setPhase] = useState<'idle'|'saving'|'pending'|'saved'|'error'|'skip'>('idle');
-  const title = it ? 'Quanto è stata equilibrata questa partita?' : 'How balanced was this game?';
-  const action = selected ? (it ? 'Rimuovi voto' : 'Remove rating') : (it ? 'Salta' : 'Skip');
-  const status = phase === 'saving' ? (it ? 'Invio…' : 'Saving…') :
-    phase === 'saved' ? (it ? 'Salvato' : 'Saved') :
-    phase === 'pending' ? (it ? 'In attesa del risultato' : 'Waiting for result') :
-    phase === 'error' ? (it ? 'Invio non confermato. Riprova.' : 'Save unconfirmed. Retry.') : '';
-  async function submit(rating: number | null) {
-    if (phase === 'saving') return;
-    if (!rating && !selected && phase === 'idle') { setPhase('skip'); return; }
-    select(rating);
-    setPhase('saving');
-    try {
-      const scope = {account, group, live};
-      if (match) await feedback.link(scope, match);
-      const vote = await feedback.save(scope, rating);
-      setPhase(vote?.pending ? 'pending' : 'saved');
-    } catch { setPhase('error'); }
-  }
-  if (phase === 'skip') return null;
-  return <View style={{gap: 8}}>
+  const {phase,selected,title,status,action,submit,bars,note} = useTableVote(props,it,feedback,loadComparison);
+  const comparison = <>
+    {bars.map(bar => <BalanceBar key={bar.label} {...bar} />)}
+    {!!note && <Text style={{color:colors.muted}}>{note}</Text>}
+  </>;
+  if (phase === 'skip') return comparison;
+  return <View style={{gap: 10, paddingVertical: 8}}>
     <Text style={{fontWeight: '700', textAlign: 'center', fontSize: 16}}>{title}</Text>
     <RatingPicker value={selected} disabled={phase === 'saving'} onSelect={submit} />
     {!!status && <Text accessibilityLiveRegion="polite" style={{textAlign: 'center', color: phase === 'error' ? colors.amber : colors.muted}}>{status}</Text>}
     <Pressable accessibilityRole="button" disabled={phase === 'saving'} onPress={() => void submit(phase === 'error' ? selected : null)}
       style={{minHeight: 48, alignItems: 'center', justifyContent: 'center'}}><Text>{phase === 'error' ? (it ? 'Riprova' : 'Retry') : action}</Text></Pressable>
+    {comparison}
   </View>;
 }
