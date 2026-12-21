@@ -1,4 +1,4 @@
-import { balance, alternative, summary, deckDetail, type BalanceData } from '../../../packages/domain/table-balance';
+import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -357,12 +357,25 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 3 && <View style={{gap: 8}}>
-        <Text accessibilityLiveRegion="polite" style={{fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
-        {figures && balance(seats, figures).decks.map((deck,i) => deck.deckId ?
+        <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
+
+        {figures && <Text style={{color: colors.muted, fontSize: 13}}>{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</Text>}
+        {figures && balance(seats, figures).decks.map((deck,i) => {
+          if (!deck.deckId) return null;
+          const {color, label} = deckIndicator(deck);
+          const key = seats[i].participantKey;
+          const player = key ? participantByKey.get(key) : null;
+          const name = player?.decks.find(entry => entry.id === deck.deckId)?.commander;
+          return (
           <Pressable key={i} accessibilityRole="button" onPress={() => openSeat(i)} disabled={creatingDeck}
-            style={{minHeight: 48, justifyContent: 'center'}}>
-            <Text>{i+1} · {deckDetail(deck, italian)}</Text>
-          </Pressable> : null)}
+            style={{minHeight: 48, paddingVertical: 8, gap: 4, borderTopColor: colors.border, borderTopWidth: 1}}>
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+              <View style={{width: 4, height: 22, borderRadius: 2, backgroundColor: color}} />
+              <Text style={{flex: 1, color: colors.foreground, fontWeight: '700'}}>{i+1} · {name ?? player?.name}</Text>
+              <Text style={{color, fontSize: 19, fontWeight: '700'}}>{label}</Text>
+            </View>
+            <Text style={{color: colors.muted, marginLeft: 14, fontSize: 13, lineHeight: 19}}>{deckDetail(deck, italian)}</Text>
+          </Pressable>); })}
       </View>}
       <View style={styles.wizardActions}>
         {step > 0 ? (

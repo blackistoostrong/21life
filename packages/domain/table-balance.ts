@@ -27,7 +27,7 @@ export function balance(seats: readonly Seat[], data: BalanceData | null) {
   }
   return { formula: 'balance-2026-12-v4', asOf: data?.asOf, coverage: scores.length, total: seats.length,
     limited: decks.filter(d => d.sample && d.sample.n < 5).length, v2: index('v2'), v4: index('v4'),
-    decks: decks.map(d => ({ ...d, deviation: d.v4 && Math.abs(d.v4.value - median) >= 15 ? Math.sign(d.v4.value - median) : 0 })) };
+    decks: decks.map(d => ({ ...d, delta: d.v4 && scores.length >= 2 ? d.v4.value - median : null, deviation: d.v4 && Math.abs(d.v4.value - median) >= 15 ? Math.sign(d.v4.value - median) : 0 })) };
 }
 export function summary(seats: readonly Seat[], data: BalanceData | null, it: boolean) {
   const result = balance(seats, data);
@@ -55,4 +55,12 @@ export function deckDetail(d: ReturnType<typeof balance>['decks'][number], it: b
     !n ? (it ? 'Stima basata sul bracket' : 'Bracket only') :
     'Bracket ' + d.v4.bracket.toFixed(1) + (it ? ' · Storico ' : ' · History ') + d.v4.history.toFixed(1)
   ].filter(Boolean).join(' · ');
+}
+
+export function deckIndicator(deck: ReturnType<typeof balance>['decks'][number]) {
+  if (deck.delta == null) return { color: '#abb8ae', label: '—' };
+  const points = Math.round(Math.abs(deck.delta));
+  const color = points >= 15 ? '#ff8585' : points >= 10 ? '#ffac66' : points >= 5 ? '#f5d252' : '#81e89c';
+  const sign = points === 0 ? '' : deck.delta > 0 ? '+' : '−';
+  return { color, label: sign + points };
 }
