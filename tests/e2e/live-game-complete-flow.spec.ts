@@ -41,7 +41,8 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
   });
 
   await fixtureLogin(page);
-  await page.getByRole('button', { name: /Open|Apri/ }).first().click();
+  const groupLink = process.env.E2E_GROUP_ID ? page.locator('a[href="/table/' + process.env.E2E_GROUP_ID + '"]') : page.getByRole('button', { name: /Open|Apri/ });
+  await groupLink.first().click();
   await page.getByRole('button', { name: /Play Game|Gioca/ }).click();
   const playerCount = Number(process.env.E2E_PLAYER_COUNT || 2);
   await page.getByRole('button', { name: String(playerCount), exact: true }).click();
