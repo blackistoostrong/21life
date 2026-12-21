@@ -42,9 +42,9 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const {width} = useWindowDimensions();
   const card = view.card;
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
-    ? requireOptionalNativeModule<{extractTextFromImage?: (uri: string) => Promise<{blocks: string[]}>}>('CardVisorOCR')
+    ? requireOptionalNativeModule<{capturePhoto?: () => Promise<string | null>; extractTextFromImage?: (uri: string) => Promise<{blocks: string[]}>}>('CardVisorOCR')
     : null;
-  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'review' | 'error'>('idle');
+  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'review' | 'error' | 'cameraError'>('idle');
 
   async function scan() {
     if (!nativeScanner?.extractTextFromImage || scanState === 'busy') return;
@@ -52,19 +52,23 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
     setScanState('busy');
     try {
       const picker = await import('expo-image-picker');
-      const permission = await picker.requestCameraPermissionsAsync();
+      const current = await picker.getCameraPermissionsAsync();
+      const permission = current.granted ? current : await picker.requestCameraPermissionsAsync();
       if (!permission.granted) { setScanState('denied'); return; }
-      const result = await picker.launchCameraAsync({mediaTypes: ['images'], quality: 0.8, exif: false});
-      if (result.canceled) { setScanState('idle'); return; }
-      photo = result.assets[0]?.uri;
-      if (!photo) throw new Error('Empty image');
+      if (nativeScanner.capturePhoto) {
+        photo = (await nativeScanner.capturePhoto()) ?? undefined;
+      } else {
+        const result = await picker.launchCameraAsync({mediaTypes: ['images'], quality: 0.8, exif: false});
+        if (!result.canceled) photo = result.assets[0]?.uri;
+      }
+      if (!photo) { setScanState('idle'); return; }
       const text = await nativeScanner.extractTextFromImage(photo);
       const suggestion = text.blocks.flatMap(block => block.split('\n')).map(line => line.trim())
         .find(line => line.length >= 3 && line.length <= 75 && /\p{L}{3}/u.test(line));
       if (!suggestion) { setScanState('error'); return; }
       view.setQuery(suggestion);
       setScanState('review');
-    } catch { setScanState('error'); }
+    } catch { setScanState(photo ? 'error' : 'cameraError'); }
     finally {
       if (photo) { try { new File(photo).delete(); } catch { /* The cache may already have been cleared. */ } }
     }
@@ -81,6 +85,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       label={scanState === 'busy' ? (it ? 'Lettura in corso…' : 'Reading card…') : (it ? 'Scansiona' : 'Scan')} onPress={() => void scan()} />}
     {scanState === 'review' && <Text accessibilityLiveRegion="polite">{it ? 'Controlla il nome suggerito e premi Cerca.' : 'Review the suggested name and tap Search.'}</Text>}
     {scanState === 'denied' && <Text accessibilityLiveRegion="polite">{it ? 'Permesso fotocamera assente. Puoi usare la ricerca manuale.' : 'Camera permission is unavailable. You can search by name.'}</Text>}
+    {scanState === 'cameraError' && <Text style={{color:colors.amber}}>{it ? 'Fotocamera non disponibile. Riprova o cerca per nome.' : 'Camera unavailable. Retry or search by name.'}</Text>}
     {scanState === 'error' && <Text accessibilityLiveRegion="polite">{it ? 'Carta non leggibile. Riprova o cerca per nome.' : 'Could not read the card. Retry or search by name.'}</Text>}
     </>}
     {!card && view.searchState !== 'loading' && !view.results.length && !!view.recent.length && <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
