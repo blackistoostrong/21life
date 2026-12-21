@@ -6,6 +6,7 @@ export type Face = {
   oracle_text?: string; printed_text?: string; image_uris?: {normal?: string};
 };
 export type Card = Face & {
+  set: string; set_name: string; collector_number: string; cardmarket_id?: number | null; finishes: string[];
   id: string; oracle_id?: string; rulings_uri: string; lang: string; card_faces?: Face[];
 };
 export type Ruling = {published_at: string; source: string; comment: string};

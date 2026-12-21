@@ -2,6 +2,8 @@
 import { useMemo } from 'react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
+import type { Card } from '@/packages/data/card-vision';
+import { useCardPrices } from '@/packages/features/card-vision/use-card-prices';
 import { useCardVision } from '@/packages/features/card-vision/use-card-vision';
 
 const recents = {
@@ -54,8 +56,9 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
     {card && <article className="space-y-4">
       <Button variant="ghost" onClick={view.back}>{t({it:'Torna ai risultati',en:'Back to results'})}</Button>
       <h2 className="text-xl font-semibold">{card.printed_name || card.name}</h2>
-      <div className="flex gap-2">{(['text','rulings'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'default' : 'outline'}
-        aria-pressed={view.tab === tab} onClick={() => view.changeTab(tab)}>{tab === 'text' ? t({it:'Testo',en:'Text'}) : 'Ruling'}</Button>)}</div>
+      <div className="flex flex-wrap gap-2">{(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'default' : 'outline'}
+        aria-pressed={view.tab === tab} onClick={() => view.changeTab(tab)}>{tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? t({it:'Testo',en:'Text'}) : 'Ruling'}</Button>)}</div>
+      {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
       {view.tab === 'text' && (card.card_faces ?? [card]).map(face => {
         const image = face.image_uris?.normal ?? (face === card ? card.image_uris?.normal : undefined);
         return <div key={face.name} className="grid gap-4 rounded-xl border border-border p-3 sm:grid-cols-[10rem_1fr]">
@@ -78,4 +81,26 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
       </div>}
     </article>}
   </section>;
+}
+
+function CardPrices({card, it}: {card: Card; it: boolean}) {
+  const prices = useCardPrices(card, '', it);
+  return <div className="space-y-4">
+    <p className="text-muted-foreground">{prices.printing}</p>
+    <div className="flex flex-wrap gap-2">
+      {prices.finishes.map(f => <Button key={f.id} aria-pressed={prices.finish === f.id}
+        variant={prices.finish === f.id ? 'default' : 'outline'} onClick={() => prices.choose(f.id)}>{f.label}</Button>)}
+    </div>
+    {prices.markets.map(market => <section key={market.name} className="space-y-2 border-t pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-lg font-bold">{market.name}</h3>
+        <span className="text-sm text-muted-foreground">{market.date}</span>
+      </div>
+      <p aria-live="polite" className="text-sm text-muted-foreground">{market.note}</p>
+      {market.rows.map(([label, amount], index) => <div key={label} className="flex justify-between gap-3 tabular-nums">
+        <span>{label}</span><strong className={index ? '' : 'text-xl text-primary'}>{amount}</strong>
+      </div>)}
+    </section>)}
+    {prices.failed && <Button variant="outline" onClick={prices.retry}>{it ? 'Riprova' : 'Retry'}</Button>}
+  </div>;
 }

@@ -4,12 +4,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { File } from 'expo-file-system';
-import { isFdroidBuild } from '@/lib/env';
+import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
 import { Platform, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { colors } from '@/constants/theme';
 import { useLanguage } from '@/contexts/language-context';
+import type { Card } from '../../packages/data/card-vision';
+import { useCardPrices } from '../../packages/features/card-vision/use-card-prices';
 import { useCardVision } from '../../packages/features/card-vision/use-card-vision';
 
 const recents = {
@@ -93,9 +95,10 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       <Button variant="ghost" label={it ? 'Torna ai risultati' : 'Back to results'} onPress={view.back} />
       <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
       <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
-        {(['text','rulings'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
-          label={tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}
+        {(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
+          label={tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}
       </View>
+      {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
       {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
         const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
@@ -119,5 +122,28 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
         </View>)}
       </>}
     </>}
+  </View>;
+}
+
+function CardPrices({card, it}: {card: Card; it: boolean}) {
+  const prices = useCardPrices(card, getApiBaseUrl(), it);
+  return <View style={{gap: 14}}>
+    <Text style={{color: colors.muted}}>{prices.printing}</Text>
+    <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
+      {prices.finishes.map(f => <Button key={f.id} label={f.label} variant={prices.finish === f.id ? 'primary' : 'outline'}
+        onPress={() => prices.choose(f.id)} />)}
+    </View>
+    {prices.markets.map(market => <View key={market.name} style={{gap: 9, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border}}>
+      <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 6}}>
+        <Text accessibilityRole="header" style={{fontWeight: '700', fontSize: 18}}>{market.name}</Text>
+        <Text style={{fontSize: 13, color: colors.muted}}>{market.date}</Text>
+      </View>
+      <Text accessibilityLiveRegion="polite" style={{color: colors.muted, fontSize: 13}}>{market.note}</Text>
+      {market.rows.map(([label, amount], index) => <View key={label} style={{flexDirection: 'row', alignItems: 'baseline', gap: 10}}>
+        <Text style={{flex: 1}}>{label}</Text>
+        <Text style={{fontVariant: ['tabular-nums'], fontWeight: '700', fontSize: index ? 16 : 20, color: index ? colors.foreground : colors.primary}}>{amount}</Text>
+      </View>)}
+    </View>)}
+    {prices.failed && <Button label={it ? 'Riprova' : 'Retry'} variant="outline" onPress={prices.retry} />}
   </View>;
 }

@@ -7,7 +7,7 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
   const [results, setResults] = useState<Card[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [card, setCard] = useState<Card | null>(null);
-  const [tab, setTab] = useState(firstTab);
+  const [tab, setTab] = useState<'text' | 'rulings' | 'prices'>(firstTab);
   const [rulings, setRulings] = useState<Ruling[]>([]);
   const [searchState, setSearchState] = useState<'idle'|'loading'|'done'|'error'>('idle');
   const [rulingState, setRulingState] = useState<'idle'|'loading'|'done'|'error'>('idle');
