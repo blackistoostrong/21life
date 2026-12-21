@@ -402,7 +402,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
       <button type="button" className="rounded-xl border border-border p-3" onClick={retryCatalog}>{copy({it:'Riprova',en:'Retry'})}</button>
     </main>;
     return <WebTrackerWizard setup={setup} figures={figures} groupId={groupId} arenaName={arenaName}
-      presetControls={<WebTablePresets groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
+      presetControls={<WebTablePresets brackets={figures?.decks} groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
       online={online} journalError={recoveryIssue || localSaveError} starting={starting}
       deckWizardSearch={featureFlags?.deckWizardSearch !== false}
       onExit={() => router.push(`/table/${groupId}`)} onStart={() => void startGame()} />;

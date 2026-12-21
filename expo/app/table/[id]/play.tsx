@@ -613,7 +613,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
             <Text style={styles.setupHint}>{copy('liveGameSetupHint')}</Text>
 
             <SetupRestoreGate ready={setupReadyKey === `${user?.id}:${groupId}`} error={setupRestoreError} language={language} onRetry={() => setSetupRetry(current => current + 1)}>
-            <NativeTablePresets groupId={groupId} userId={currentUserId ?? ''} setup={liveSetup}
+            <NativeTablePresets brackets={figures?.decks} groupId={groupId} userId={currentUserId ?? ''} setup={liveSetup}
               scope={{epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient}}
               online={networkOnline} disabled={starting} />
             <LiveGameConfigurator
