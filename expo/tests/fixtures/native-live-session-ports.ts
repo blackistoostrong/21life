@@ -10,6 +10,12 @@ export async function fetchActiveLiveGame(_client:unknown,group:string,participa
   reads++;return [...remote.values()].find(record=>record.group_id===group&&record.status==='active'
     &&(record.created_by===participant.slice(5)||record.state.players.some(player=>player.participantKey===participant)))??null;
 }
+export async function fetchLiveGameById(_client:unknown,group:string,id:string){
+  reads++;
+  const record=remote.get(id);
+  if(!record || record.group_id!==group) throw new Error('LIVE_GAME_NOT_READABLE');
+  return record;
+}
 export async function ensureLiveGameCreated(_client:unknown,record:LiveGameRecord){
   if(hold)await new Promise<void>(resolve=>{creations.push(resolve);});
   remote.set(record.id,record);return record;
