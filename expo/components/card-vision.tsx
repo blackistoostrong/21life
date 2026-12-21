@@ -1,9 +1,11 @@
+import { Image } from 'expo-image';
+import { getRemoteImageHeaders } from '@/lib/remote-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { File } from 'expo-file-system';
 import { isFdroidBuild } from '@/lib/env';
-import { Image, Platform, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { colors } from '@/constants/theme';
@@ -34,7 +36,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       }
     },
   } : recents, [match]);
-  const view = useCardVision(it, inGame ? 'rulings' : 'text', source);
+  const view = useCardVision(it, 'text', source);
   const {width} = useWindowDimensions();
   const card = view.card;
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
@@ -68,6 +70,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const label = it ? 'Cerca una carta' : 'Search for a card';
   return <View style={{gap: 16}}>
     <Text accessibilityRole="header" style={{fontWeight: '800', fontSize: 24}}>CardVision</Text>
+    {!card && <>
     <TextInput accessibilityLabel={label} placeholder={label} placeholderTextColor={colors.muted} returnKeyType="search"
       value={view.query} onChangeText={view.setQuery} onSubmitEditing={() => void view.search()}
       style={{minHeight: 48, borderWidth: 1, borderColor: colors.muted, borderRadius: 12, paddingHorizontal: 12, color: colors.foreground}} />
@@ -77,6 +80,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
     {scanState === 'review' && <Text accessibilityLiveRegion="polite">{it ? 'Controlla il nome suggerito e premi Cerca.' : 'Review the suggested name and tap Search.'}</Text>}
     {scanState === 'denied' && <Text accessibilityLiveRegion="polite">{it ? 'Permesso fotocamera assente. Puoi usare la ricerca manuale.' : 'Camera permission is unavailable. You can search by name.'}</Text>}
     {scanState === 'error' && <Text accessibilityLiveRegion="polite">{it ? 'Carta non leggibile. Riprova o cerca per nome.' : 'Could not read the card. Retry or search by name.'}</Text>}
+    </>}
     {!card && view.searchState !== 'loading' && !view.results.length && !!view.recent.length && <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
       {view.recent.map(item => <Button key={item} variant="outline" label={item} onPress={() => void view.search(item)} />)}
       <Button variant="ghost" label={it ? 'Cancella recenti' : 'Clear recent searches'} onPress={view.clearRecent} />
@@ -92,11 +96,11 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
         {(['text','rulings'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
           label={tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}
       </View>
-      {view.tab === 'text' && (card.card_faces ?? [card]).map(face => {
-        const image = face.image_uris?.normal;
+      {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
+        const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
-          {image && <Image source={{uri: image}} alt={face.printed_name || face.name}
-            style={{width: 110, height: 154, borderRadius: 8}} />}
+          {image && <Image source={{uri: image, headers: getRemoteImageHeaders(image)}} cachePolicy="memory-disk" contentFit="contain" alt={face.printed_name || face.name}
+            style={{width: 176, height: 246, alignSelf: "center", borderRadius: 8}} />}
           <View style={{gap: 6, flexShrink: 1}}>
             <Text style={{fontWeight: '700'}}>{face.printed_name || face.name}</Text>
             <Text style={{color: colors.muted}}>{face.printed_type_line || face.type_line}</Text>
@@ -111,7 +115,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
           label={it ? 'Ruling non disponibili · Riprova' : 'Rulings unavailable · Retry'} />}
         {view.rulingState === 'done' && !view.rulings.length && <Text>{it ? 'Nessun ruling per questa carta.' : 'No rulings for this card.'}</Text>}
         {view.rulings.map((item, index) => <View key={index} style={{gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.surfaceMuted}}>
-          <Text style={{color: colors.muted}}>{item.published_at} · {item.source}</Text><Text>{item.comment}</Text>
+          <Text style={{color: colors.muted}}>{item.published_at} · {item.source}</Text><Text style={{lineHeight: 22}}>{item.comment}</Text>
         </View>)}
       </>}
     </>}

@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MatchCard } from '@/components/table/match-card';
 import { MatchDayGroup } from '@/components/table/match-day-group';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -71,13 +71,9 @@ export function TableMatchesList({
   }
 
   return (
-    <FlatList
-      data={dayGroups}
-      keyExtractor={(item) => item.dayKey}
-      scrollEnabled={false}
-      contentContainerStyle={styles.list}
-      renderItem={({ item: dayGroup }) => (
-        <MatchDayGroup
+    <View style={styles.list}>
+      {dayGroups.map(dayGroup => (
+        <MatchDayGroup key={dayGroup.dayKey}
           label={dayGroup.label}
           matchCount={dayGroup.matchCount}
           matchCountLabel={matchCountLabel(dayGroup.matchCount)}
@@ -98,9 +94,8 @@ export function TableMatchesList({
             />
           ))}
         </MatchDayGroup>
-      )}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
-      ListFooterComponent={hasMore ? (
+      ))}
+      {hasMore ? (
         <Button
           label={loadingMore ? loadingMoreLabel : loadMoreLabel}
           icon={loadingMore ? 'hourglass-outline' : 'arrow-down-circle-outline'}
@@ -110,7 +105,7 @@ export function TableMatchesList({
           style={styles.loadMore}
         />
       ) : null}
-    />
+    </View>
   );
 }
 
@@ -118,9 +113,7 @@ const styles = StyleSheet.create({
   list: {
     gap: spacing.md,
   },
-  separator: {
-    height: spacing.md,
-  },
+
   loadMore: {
     marginTop: spacing.md,
   },

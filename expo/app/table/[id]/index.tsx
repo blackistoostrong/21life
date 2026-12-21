@@ -595,7 +595,7 @@ export default function TableScreen() {
         </Pressable>
 
         {arenaError?<View style={{gap:10}}><Text accessibilityRole="alert" style={{color:colors.destructive}}>{language==='it'?'Dati del playgroup non aggiornati. Riprova.':'Playgroup data is not current. Retry.'}</Text><Button label={language==='it'?'Riprova':'Retry'} onPress={()=>void refresh()}/></View>:null}
-        {user && <BalanceCalibration key={groupId} group={groupId} />}
+
         {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" initiallyOpen={guide === '1'} onInvite={canManage ? () => setShowPlayersManagement(true) : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => setShowRecordModal(true)} />}
 
         <ArenaCommandPanel
@@ -810,6 +810,7 @@ export default function TableScreen() {
               pentacolor: copy('pentacolor'),
             }}
           />
+          {user && <BalanceCalibration key={groupId} group={groupId} />}
           </ArenaAnalyticsStatus>
         ) : null}
 

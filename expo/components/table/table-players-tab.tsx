@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/text';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type DimensionValue } from 'react-native';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
 import { CalculationInfo } from '@/components/ui/calculation-info';
@@ -104,13 +104,16 @@ export function TablePlayersTab({
                       <Text style={styles.playerName}>{stats.displayName}</Text>
                       {stats.isGuest && <Text style={styles.guestBadge}>{labels.guestBadge}</Text>}
                     </View>
+                    {hasRate && <View style={{height: 5, borderRadius: 3, backgroundColor: colors.surfaceTrack, overflow: "hidden"}}>
+                      <View style={{height: 5, borderRadius: 3, width: (stats.winRate + "%") as DimensionValue, backgroundColor: rank === 1 ? colors.primary : colors.primaryMuted}} />
+                    </View>}
                     <View style={styles.playerDetails}>
                       <Text style={styles.playerMeta}>{number.format(stats.gamesPlayed)} {games}</Text>
                       <Text style={styles.playerMeta} accessibilityLabel={resultLabel}>{breakdown}</Text>
-                      {rate ? <Text style={styles.playerWinRate} accessibilityLabel={`${labels.winRate} ${rate}`}>{rate}</Text>
-                        : <Text style={styles.unrated}>{italian ? 'Nessun esito decisivo' : 'No decisive results'}</Text>}
                     </View>
+                    {!rate && <Text style={styles.unrated}>{italian ? "Nessun esito decisivo" : "No decisive results"}</Text>}
                   </View>
+                  {rate && <Text style={styles.playerWinRate} accessibilityLabel={labels.winRate + " " + rate}>{rate}</Text>}
                 </View>
               );
             })}
@@ -147,7 +150,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    paddingVertical: 12,
+    paddingVertical: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSoft,
   },
@@ -209,7 +212,7 @@ const styles = StyleSheet.create({
   playerWinRate: {
     color: colors.primaryMuted,
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 18, fontVariant: ['tabular-nums'],
   },
   unrated: {
     color: colors.muted,

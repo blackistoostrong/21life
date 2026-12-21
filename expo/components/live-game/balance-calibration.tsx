@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
+
 import { Text } from '@/components/ui/text';
 import { useLanguage } from '@/contexts/language-context';
 import { useEffect, useState } from 'react';
@@ -31,11 +32,11 @@ export function BalanceCalibration({group}: {group:string}) {
       ? (it ? ' · correlazione non disponibile' : ' · correlation unavailable')
       : ' · r V2 ' + segment.v2.toFixed(2) + ' · r V4 ' + segment.v4.toFixed(2));
   };
-  return <View style={{gap: 8, paddingVertical: 12}}>
+  return <PhyrexianPanel style={{gap: 10}}>
     <Text accessibilityRole="header" style={{fontWeight: '700'}}>{it ? 'Calibrazione equilibrio β' : 'Balance calibration β'}</Text>
     <Text>{coverage} · {manual}</Text>
     <Text>{report.distribution.map((count,i) => (i+1) + '/5: ' + count).join(' · ')}</Text>
     <Text>{paired}</Text>
     {report.segments.map((row,i) => <Text key={i}>{insight(row)}</Text>)}
-  </View>;
+  </PhyrexianPanel>;
 }

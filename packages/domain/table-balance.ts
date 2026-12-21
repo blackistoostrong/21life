@@ -31,8 +31,7 @@ export function balance(seats: readonly Seat[], data: BalanceData | null) {
 }
 export function summary(seats: readonly Seat[], data: BalanceData | null, it: boolean) {
   const result = balance(seats, data);
-  const score = result.v4 === null ? '' : Math.round(result.v4) + '/100 · ';
-  return (it ? 'Equilibrio β · ' : 'Balance β · ') + score + (data ?
+  return (it ? 'Equilibrio β · ' : 'Balance β · ') + (data ?
     result.coverage + '/' + result.total + (it ? ' mazzi valutabili · ' : ' decks rated · ') + result.limited +
     (it ? ' con meno di 5 partite decisive' : ' with fewer than 5 decisive games')
     : (it ? 'Dati non disponibili' : 'Data unavailable'));
@@ -40,9 +39,12 @@ export function summary(seats: readonly Seat[], data: BalanceData | null, it: bo
 export function alternative(seats: readonly Seat[], data: BalanceData | null, slot: number, deckId: string) {
   const before = balance(seats, data).v4;
   const after = balance(seats.map((s,i) => i === slot ? { deckId } : s), data).v4;
-  if (after === null) return 'β —';
-  const difference = before === null ? null : Math.round(after) - Math.round(before);
-  return 'β ' + Math.round(after) + (difference === null ? '' : ' (' + (difference > 0 ? '+' : '') + difference + ')');
+  if (after === null || before === null) return '—';
+  const delta = Math.round(after) - Math.round(before);
+  return 'Δ ' + (delta > 0 ? '+' : '') + delta;
+}
+export function balanceColor(value: number) {
+  return value >= 92 ? '#80e59f' : value >= 85 ? '#c1e86f' : value >= 78 ? '#f5d252' : value >= 70 ? '#ffac66' : '#ff8585';
 }
 export function deckDetail(d: ReturnType<typeof balance>['decks'][number], it: boolean) {
   if (!d.sample) return it ? 'Dati non disponibili' : 'Data unavailable';

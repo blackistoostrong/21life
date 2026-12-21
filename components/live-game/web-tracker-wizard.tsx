@@ -1,5 +1,6 @@
 'use client';
 
+import { BalanceBar } from './balance-bar';
 import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '@/packages/domain/table-balance';
 import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
@@ -357,6 +358,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
 
             {setupStep === 3 && <section className="space-y-2 py-3">
               <p aria-live="polite" className="font-semibold">{summary(seats, figures, italian)}</p>
+        <BalanceBar value={balance(seats, figures).v4} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
 
         {figures && <p className="text-sm text-muted-foreground">{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</p>}
         {figures && balance(seats, figures).decks.map((deck,i) => {

@@ -389,7 +389,8 @@ export default function ProfileScreen() {
         data={filteredDecks}
         keyExtractor={(deck) => deck.id}
         renderItem={renderDeckItem}
-        drawDistance={500}
+        drawDistance={1400}
+        maintainVisibleContentPosition={{disabled: true}}
         ListHeaderComponent={listHeader}
         ItemSeparatorComponent={() => <View style={styles.deckSeparator} />}
         contentContainerStyle={scrollContentStyle}

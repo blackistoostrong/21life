@@ -1,4 +1,5 @@
 'use client';
+import { BalanceBar } from './balance-bar';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/components/language-provider';
@@ -62,14 +63,14 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const voteLabel = it ? 'Voto del tavolo' : 'Table rating';
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <section className="space-y-2 rounded-xl border border-border p-3">
-    <h3 className="font-semibold">{voteLabel}{detail?.rating ? ' · ' + detail.rating + '/5' : ''}</h3>
-    {mine && <div className="flex flex-wrap gap-2">
+    <h3 className="text-center font-semibold">{voteLabel}{detail?.rating ? ' · ' + detail.rating + '/5' : ''}</h3>
+    {mine && <div className="flex justify-center gap-1">
       {[1,2,3,4,5].map(rating => <Button key={rating} variant={detail?.rating === rating ? 'default' : 'outline'}
         disabled={pending} aria-pressed={detail?.rating === rating} onClick={() => void update(rating)}>{rating}</Button>)}
-      {detail?.rating && <Button variant="ghost" onClick={() => void update(null)} disabled={pending}>{it ? 'Rimuovi' : 'Remove'}</Button>}
     </div>}
+    {mine && !!detail?.rating && <Button variant="ghost" onClick={() => void update(null)} disabled={pending}>{it ? 'Rimuovi' : 'Remove'}</Button>}
     {error && <p role="alert">{errorLabel}</p>}
-    {prediction?.v4 != null && <p>{it ? 'Previsione iniziale V4' : 'Opening prediction V4'} · {Math.round(prediction.v4)}/100</p>}
-    {score != null && <p>{scoreLabel} · {Math.round(score*100)}/100</p>}
+    <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
+    <BalanceBar value={score == null ? null : score * 100} label={scoreLabel} />
   </section>;
 }
