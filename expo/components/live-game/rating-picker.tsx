@@ -1,5 +1,4 @@
 import { Pressable, View, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/text';
 import { useLanguage } from '@/contexts/language-context';
 import { colors } from '@/constants/theme';
@@ -26,7 +25,6 @@ export function RatingPicker({ value, disabled, onSelect }: Props) {
           })}>
           <Text style={{fontWeight: '700', fontSize: 19, color: checked ? colors.primaryForeground : colors.foreground}}>{rating}</Text>
           {stacked && <Text style={{flex: 1, fontWeight: '600', color: checked ? colors.primaryForeground : colors.foreground}}>{label}</Text>}
-          {checked && <Ionicons name="checkmark" size={17} color={colors.primaryForeground} />}
         </Pressable>;
       })}
     </View>

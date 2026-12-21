@@ -21,8 +21,8 @@ export function TableVote(props: Survey) {
     <div className="grid gap-2 min-[400px]:grid-cols-5">
       {labels.map((label,i) => <button key={i} type="button" aria-label={String(i+1) + ', ' + label}
         aria-pressed={selected === i+1} disabled={phase === 'saving'} onClick={() => void submit(i+1)}
-        className="min-h-12 rounded-xl border border-border px-2 aria-pressed:border-emerald-400 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:font-bold">
-        {i+1}<span className="min-[400px]:hidden"> · {label}</span>{selected === i+1 ? ' ✓' : ''}
+        className="min-h-12 rounded-xl border border-border px-2 text-center font-bold tabular-nums aria-pressed:border-emerald-400 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+        {i+1}<span className="min-[400px]:hidden"> · {label}</span>
       </button>)}
     </div>
     <div className="hidden justify-between gap-2 text-sm text-muted-foreground min-[400px]:flex"><span>{labels[0]}</span><span>{labels[4]}</span></div>
