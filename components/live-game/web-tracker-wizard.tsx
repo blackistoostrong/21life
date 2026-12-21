@@ -369,7 +369,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   className="block min-h-12 w-full border-t border-border py-2 text-left text-sm"
                   onClick={() => {setSetupSeatIndex(i); setSetupDeckSearch('');}}>
                   <span className="flex items-center gap-3 border-l-4 pl-2 font-semibold" style={{borderColor: color}}>
-                    <span className="flex-1">{i+1} · {name ?? player?.name}</span>
+                    <span className="flex-1">{i+1} · {name ?? player?.displayName}</span>
                     <strong className="text-lg" style={{color}}>{label}</strong>
                   </span>
                   <span className="block pl-3 text-muted-foreground">{deckDetail(deck, italian)}</span>
