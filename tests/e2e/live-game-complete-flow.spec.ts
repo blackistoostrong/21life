@@ -85,15 +85,22 @@ test('wizard → damage → Last Standing → recap', async ({ page, browser }) 
     await page.getByRole('button',{name:'Tools',exact:true}).click();
   }else{
     await expect(page.getByRole('button',{name:'Tools',exact:true})).toHaveCount(0);
-    for(const name of ['Assign damage','Random player','Dice or coin','Random opponent','Portrait view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+    for(const name of ['CardVision','Recent actions','Assign damage','Random player','Dice or coin','Random opponent','Portrait view'])await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
     const boxes=await page.getByTestId('live-center-toolbar').locator(':scope > div > *').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return{x:box.x,y:box.y,width:box.width,height:box.height};}));
-    expect(boxes).toHaveLength(10);
+    expect(boxes).toHaveLength(12);
     const vertical=toolbarBox!.height>toolbarBox!.width;
     const centers=boxes.map(box=>vertical?box.y+box.height/2:box.x+box.width/2);
     const gaps=centers.slice(1).map((center,index)=>center-centers[index]);
     expect(Math.max(...gaps)-Math.min(...gaps)).toBeLessThan(1);
     for(const box of boxes){expect(box.width).toBeGreaterThanOrEqual(48);expect(box.height).toBeGreaterThanOrEqual(48);}
   }
+  await page.getByRole('button', {name:'CardVision', exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'CardVision'})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Search for a card'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog',{name:'CardVision'})).toHaveCount(0);
+  await expect(page.getByTestId('live-center-toolbar')).toBeVisible();
+  if (compactWindow) await page.getByRole('button',{name:'Tools',exact:true}).click();
   await page.getByRole('button',{name:'Assign damage',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Damage source',exact:true})).toBeVisible();
   await expect(page.getByRole('combobox',{name:'Damage target',exact:true})).toBeVisible();
