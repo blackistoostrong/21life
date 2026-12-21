@@ -686,18 +686,29 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
         presentation="dialog"
         maxWidth={500}
         footer={(
-          <Button
-            label={copy('liveGameDone')}
-            variant="ghost"
-            onPress={() => router.replace(`/table/${groupId}`)}
-          />
+          <View style={styles.rematchActions}>
+            <Button
+              label={copy(starting?'liveGameStarting':'liveGameSameDecks')}
+              disabled={starting}
+              icon="layers-outline"
+              onPress={handleRematchSameDecks}
+            />
+            <Button
+              label={copy('liveGameReselectDecks')}
+              disabled={starting}
+              icon="albums-outline"
+              variant="outline"
+              onPress={handleRematchReselect}
+            />
+            <Button label={copy('liveGameDone')} variant="ghost" disabled={starting}
+              onPress={() => router.replace(`/table/${groupId}`)} />
+          </View>
         )}
       >
         <ModalHeader
           title={copy('liveGameAgainTitle')}
           subtitle={`${copy('liveGameAgainHint')}\n${copy('liveGameDuration')}: ${formatGameDuration(completedDurationSeconds)}`}
           icon="refresh-outline"
-          onClose={() => setShowRematch(false)}
         />
         <View style={{gap:10,paddingHorizontal:16,paddingBottom:16}}>
           <Text style={{color:colors.foreground,fontSize:22,fontWeight:'600'}}>{endIsDraw ? (language === 'it' ? 'Pareggio' : 'Draw') : (language === 'it' ? 'Vince ' : 'Winner: ') + (completedGame?.state.players.find(player=>player.participantKey === endWinnerKey)?.displayName ?? '—')}</Text>
@@ -705,7 +716,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           {archivedPendingCount > 0 && <><Text accessibilityLiveRegion="polite" style={{color:colors.amber}}>{archivedPendingCount} {language === 'it' ? 'operazioni in attesa di sincronizzazione' : 'operations waiting to sync'}</Text><Button label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} variant="outline" onPress={() => void liveSession.flushArchivedOutbox()} /></>}
         </View>
         {completedGame && recordedHere === completedGame.id && currentUserId && (
-          <View style={{paddingHorizontal:16}}><TableVote key={completedGame.id} account={currentUserId}
+          <View style={{paddingBottom:12}}><TableVote key={completedGame.id} account={currentUserId}
             group={completedGame.group_id} live={completedGame.id} /></View>
         )}
         {completedGame ? (
@@ -718,21 +729,6 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
             }}
           />
         ) : null}
-        <View style={styles.rematchActions}>
-          <Button
-            label={copy(starting?'liveGameStarting':'liveGameSameDecks')}
-            disabled={starting}
-            icon="layers-outline"
-            onPress={handleRematchSameDecks}
-          />
-          <Button
-            label={copy('liveGameReselectDecks')}
-            disabled={starting}
-            icon="albums-outline"
-            variant="outline"
-            onPress={handleRematchReselect}
-          />
-        </View>
       </Modal>
     </Screen>
   );

@@ -375,7 +375,7 @@ const EN: Translations = {
   liveGameDuration: 'Duration',
   liveGameSameDecks: 'Rematch · same decks',
   liveGameReselectDecks: 'Rematch · change decks',
-  liveGameDone: 'Back to Playgroup',
+  liveGameDone: 'Return to Playgroup',
   liveGameStartingPlayer: 'Starts',
   liveGameClockwise: 'Clockwise',
   liveGameCounterclockwise: 'Counterclockwise',

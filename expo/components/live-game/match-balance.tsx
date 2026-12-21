@@ -1,3 +1,4 @@
+import { RatingPicker } from './rating-picker';
 import { BalanceBar } from './balance-bar';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -64,11 +65,8 @@ export function MatchBalance({match, group, author}: {match:string; group:string
   const voteLabel = it ? 'Voto del tavolo' : 'Table rating';
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <View style={{gap: 8}}>
-    <Text accessibilityRole="header" style={{fontWeight: '700', textAlign: 'center'}}>{voteLabel}{detail?.rating ? ' · ' + detail.rating + '/5' : ''}</Text>
-    {mine && <View style={{flexDirection: 'row', justifyContent: 'center', gap: 4}}>
-      {[1,2,3,4,5].map(rating => <Button key={rating} variant={detail?.rating === rating ? 'primary' : 'outline'}
-        style={{flex: 1, maxWidth: 52, paddingHorizontal: 0}} label={String(rating)} disabled={pending} onPress={() => void update(rating)} />)}
-    </View>}
+    <Text accessibilityRole="header" style={{fontWeight: '700', textAlign: 'center'}}>{voteLabel}{!mine && detail?.rating ? ' · ' + detail.rating + '/5' : ''}</Text>
+    {mine && <RatingPicker value={detail?.rating ?? null} disabled={pending} onSelect={update} />}
     {mine && !!detail?.rating && <Button variant="ghost" label={it ? 'Rimuovi' : 'Remove'} onPress={() => void update(null)} disabled={pending} />}
     {error && <Text accessibilityRole="alert">{errorLabel}</Text>}
     <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
