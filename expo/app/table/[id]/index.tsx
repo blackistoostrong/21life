@@ -688,6 +688,7 @@ export default function TableScreen() {
         {activeTab === 'players' ? (
           <ArenaAnalyticsStatus loading={season.loading || report.loading} error={season.error || report.error} language={language} onRetry={season.error?season.reload:report.reload}>
           <TablePlayersTab
+            language={language}
             filteredMatchCount={reportedMatchCount}
             members={members}
             playerStats={playerStats}

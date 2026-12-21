@@ -1,16 +1,16 @@
 import { Text } from '@/components/ui/text';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { StatCard } from '@/components/ui/stat-card';
 import { CalculationInfo } from '@/components/ui/calculation-info';
 import { cardRowGap, colors, radii, spacing } from '@/constants/theme';
 import { getPlayerRank } from '@/lib/arena-stats';
 import type { ArenaProfile, PlayerStats } from '@/lib/types/arena';
-import { formatMatchRecord, formatWinRate } from '@/lib/win-rate';
+
 
 type TablePlayersTabProps = {
+  language: 'it' | 'en';
   filteredMatchCount: number;
   members: ArenaProfile[];
   playerStats: PlayerStats[];
@@ -40,36 +40,8 @@ type TablePlayersTabProps = {
   onMessage: (message: string, error?: boolean) => void;
 };
 
-function getRankPresentation(rank: number) {
-  if (rank === 1) {
-    return {
-      row: styles.rankRowFirst,
-      badge: styles.rankBadgeFirst,
-      badgeText: styles.rankBadgeTextDark,
-    };
-  }
-  if (rank === 2) {
-    return {
-      row: styles.rankRowSecond,
-      badge: styles.rankBadgeSecond,
-      badgeText: styles.rankBadgeTextDark,
-    };
-  }
-  if (rank === 3) {
-    return {
-      row: styles.rankRowThird,
-      badge: styles.rankBadgeThird,
-      badgeText: styles.rankBadgeTextDark,
-    };
-  }
-  return {
-    row: styles.playerRow,
-    badge: styles.rank,
-    badgeText: styles.rankText,
-  };
-}
-
 export function TablePlayersTab({
+  language,
   filteredMatchCount,
   members,
   playerStats,
@@ -78,6 +50,9 @@ export function TablePlayersTab({
   onKickMember,
   onMessage,
 }: TablePlayersTabProps) {
+  const italian = language === 'it';
+  const number = useMemo(() => new Intl.NumberFormat(language), [language]);
+  const percent = useMemo(() => new Intl.NumberFormat(language, { style: 'percent' }), [language]);
   const playerRanks = useMemo(
     () => playerStats.map((_, index) => getPlayerRank(playerStats, index)),
     [playerStats],
@@ -91,12 +66,9 @@ export function TablePlayersTab({
       </View>
 
       <PhyrexianPanel style={styles.leaderboardCard}>
-        <View style={styles.leaderboardHeader}>
-          <Ionicons name="trophy-outline" size={18} color={colors.primaryMuted} />
-          <View style={styles.leaderboardHeaderText}>
-            <CalculationInfo title={labels.playerLeaderboard} paragraphs={[labels.statisticsMethodHint]} />
-            <Text style={styles.leaderboardHint}>{labels.playerLeaderboardHint}</Text>
-          </View>
+        <View>
+          <CalculationInfo title={labels.playerLeaderboard} paragraphs={[labels.statisticsMethodHint]} />
+          <Text style={styles.leaderboardHint}>{labels.playerLeaderboardHint}</Text>
         </View>
 
         {playerStats.length === 0 ? (
@@ -105,31 +77,40 @@ export function TablePlayersTab({
           <View style={styles.leaderboardList}>
             {playerStats.map((stats, index) => {
               const rank = playerRanks[index] ?? index + 1;
-              const presentation = getRankPresentation(rank);
+              const hasRate = stats.decisiveGames > 0;
+              const rate = hasRate ? percent.format(stats.winRate / 100) : null;
+              const games = italian
+                ? (stats.gamesPlayed === 1 ? 'partita' : 'partite')
+                : (stats.gamesPlayed === 1 ? 'game' : 'games');
+              const breakdown = [
+                [stats.wins, italian ? 'V' : 'W'],
+                [stats.losses, italian ? 'S' : 'L'],
+                [stats.draws, italian ? 'P' : 'D'],
+              ].map(([count, initial]) => number.format(Number(count)) + initial).join(' · ');
+              const resultLabel = italian
+                ? `${stats.wins} vittorie, ${stats.losses} sconfitte, ${stats.draws} pareggi`
+                : `${stats.wins} wins, ${stats.losses} losses, ${stats.draws} draws`;
 
               return (
-                <View key={stats.key} style={[styles.playerRowBase, presentation.row]}>
-                  <View style={[styles.rank, presentation.badge]}>
-                    <Text style={[styles.rankText, presentation.badgeText]}>{rank}</Text>
+                <View key={stats.key} style={styles.playerRow}>
+                  <View style={[styles.rank, rank === 1 && hasRate && styles.rankFirst]}>
+                    <Text accessibilityLabel={italian ? `Posizione ${rank}` : `Rank ${rank}`}
+                      style={[styles.rankText, rank === 1 && hasRate && styles.rankTextFirst]}>
+                      {number.format(rank)}
+                    </Text>
                   </View>
                   <View style={styles.playerInfo}>
                     <View style={styles.playerTitleRow}>
-                      <Text style={styles.playerName} numberOfLines={1}>{stats.displayName}</Text>
-                      {stats.isGuest ? (
-                        <Text style={styles.guestBadge}>{labels.guestBadge}</Text>
-                      ) : null}
+                      <Text style={styles.playerName}>{stats.displayName}</Text>
+                      {stats.isGuest && <Text style={styles.guestBadge}>{labels.guestBadge}</Text>}
                     </View>
-                    <Text style={styles.playerMeta}>
-                      {stats.gamesPlayed} {labels.games} · {formatMatchRecord(stats)}
-                    </Text>
+                    <View style={styles.playerDetails}>
+                      <Text style={styles.playerMeta}>{number.format(stats.gamesPlayed)} {games}</Text>
+                      <Text style={styles.playerMeta} accessibilityLabel={resultLabel}>{breakdown}</Text>
+                      {rate ? <Text style={styles.playerWinRate} accessibilityLabel={`${labels.winRate} ${rate}`}>{rate}</Text>
+                        : <Text style={styles.unrated}>{italian ? 'Nessun esito decisivo' : 'No decisive results'}</Text>}
+                    </View>
                   </View>
-                  <View style={styles.winRateBlock}>
-                    <Text style={styles.playerWinRate}>{formatWinRate(stats)}</Text>
-                    <Text style={styles.winRateLabel}>{labels.winRate}</Text>
-                  </View>
-                  {rank === 1 ? (
-                    <Ionicons name="trophy" size={16} color={colors.primaryMuted} style={styles.trophyIcon} />
-                  ) : null}
                 </View>
               );
             })}
@@ -153,151 +134,87 @@ const styles = StyleSheet.create({
   leaderboardCard: {
     gap: spacing.md,
   },
-  leaderboardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  leaderboardHeaderText: {
-    flex: 1,
-    gap: 2,
-  },
-  leaderboardTitle: {
-    color: colors.foreground,
-    fontSize: 16,
-    fontWeight: '700',
-  },
   leaderboardHint: {
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
   },
   leaderboardList: {
-    gap: spacing.sm,
-  },
-  playerRowBase: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    padding: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderSoft,
   },
   playerRow: {
-    backgroundColor: colors.cardInset,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSoft,
   },
-  rankRowFirst: {
-    backgroundColor: colors.selectionTint,
-    borderColor: colors.selectionBorder,
-  },
-  rankRowSecond: {
-    backgroundColor: 'rgba(148, 163, 184, 0.08)',
-    borderColor: 'rgba(148, 163, 184, 0.22)',
-  },
-  rankRowThird: {
-    backgroundColor: 'rgba(217, 119, 6, 0.1)',
-    borderColor: 'rgba(245, 158, 11, 0.28)',
-  },
   rank: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    minWidth: 32,
+    minHeight: 32,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    borderRadius: radii.md,
     backgroundColor: colors.primarySurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rankBadgeFirst: {
+  rankFirst: {
     backgroundColor: colors.primary,
-  },
-  rankBadgeSecond: {
-    backgroundColor: '#cbd5e1',
-  },
-  rankBadgeThird: {
-    backgroundColor: '#d97706',
   },
   rankText: {
     color: colors.primaryMuted,
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 14,
   },
-  rankBadgeTextDark: {
+  rankTextFirst: {
     color: colors.primaryForeground,
   },
   playerInfo: {
     flex: 1,
-    gap: 2,
     minWidth: 0,
+    gap: 5,
   },
   playerTitleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    alignItems: 'baseline',
+    gap: 8,
     flexWrap: 'wrap',
   },
   playerName: {
     color: colors.foreground,
-    fontWeight: '600',
-    fontSize: 14,
+    fontWeight: '700',
+    fontSize: 15,
     flexShrink: 1,
   },
   guestBadge: {
     color: colors.amber,
     fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    fontWeight: '600',
+  },
+  playerDetails: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: 10,
+    rowGap: 3,
   },
   playerMeta: {
     color: colors.muted,
-    fontSize: 12,
-  },
-  winRateBlock: {
-    alignItems: 'flex-end',
-    minWidth: 52,
+    fontSize: 13,
+    flexShrink: 1,
   },
   playerWinRate: {
     color: colors.primaryMuted,
     fontWeight: '700',
-    fontSize: 18,
+    fontSize: 15,
   },
-  winRateLabel: {
+  unrated: {
     color: colors.muted,
     fontSize: 12,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  trophyIcon: {
-    marginLeft: -2,
-  },
-  memberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.card,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 10,
-  },
-  memberInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  memberName: {
-    color: colors.foreground,
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  badge: {
-    color: colors.primaryMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    flexShrink: 1,
   },
   emptyBody: {
     color: colors.muted,
