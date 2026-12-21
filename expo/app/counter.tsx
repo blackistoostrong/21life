@@ -42,11 +42,12 @@ export default function CounterScreen() {
   useKeepAwake();
   const router = useRouter();
   const { copy, language } = useLanguage();
+  const playerLabel = language === 'it' ? 'Giocatore' : 'Player';
   const [cardsOpen, setCardsOpen] = useState(false);
   const [format, setFormat] = useState<Format>('commander');
   const [playerCount, setPlayerCount] = useState(4);
   const [setup, setSetup] = useState<SetupPlayer[]>(() => Array.from({ length: 6 }, (_, index) => ({
-    name: `Player ${index + 1}`,
+    name: `${playerLabel} ${index + 1}`,
     commander: '',
     commanderImage: null,
     color: CARD_COLORS[index],
@@ -110,7 +111,7 @@ export default function CounterScreen() {
       slot: index,
       participantKey,
       deckId: `local-${index + 1}`,
-      displayName: setup[index].name.trim() || `Player ${index + 1}`,
+      displayName: setup[index].name.trim() || `${playerLabel} ${index + 1}`,
       commander: format === 'commander' ? setup[index].commander.trim() || 'Commander' : 'Magic',
       commanderImage: format === 'commander' ? setup[index].commanderImage : null,
       backgroundColor: setup[index].color,
@@ -183,9 +184,9 @@ export default function CounterScreen() {
         <View style={styles.formatRow}>
           {(['commander', 'classic'] as Format[]).map((value) => <Pressable key={value} onPress={() => setFormat(value)} style={[styles.formatCard, format === value && styles.formatCardActive]}><Text style={styles.formatTitle}>{value === 'commander' ? 'Commander · 40' : `${copy('classicMagic')} · 20`}</Text></Pressable>)}
         </View>
-        <View style={styles.countRow}><Text style={styles.sectionTitle}>{copy('players')}</Text><Button label="−" variant="outline" onPress={() => setPlayerCount(Math.max(2, playerCount - 1))} /><Text style={styles.count}>{playerCount}</Text><Button label="+" variant="outline" onPress={() => setPlayerCount(Math.min(6, playerCount + 1))} /></View>
+        <View style={styles.countRow}><Text style={styles.sectionTitle}>{language === 'it' ? 'Giocatori' : 'Players'}</Text><Button label="−" variant="outline" onPress={() => setPlayerCount(Math.max(2, playerCount - 1))} /><Text style={styles.count}>{playerCount}</Text><Button label="+" variant="outline" onPress={() => setPlayerCount(Math.min(6, playerCount + 1))} /></View>
         {setup.slice(0, playerCount).map((player, index) => <View key={index} style={styles.playerCard}>
-          <Input label={`Player ${index + 1}`} value={player.name} onChangeText={(name) => setSetup((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name } : item))} />
+          <Input label={`${playerLabel} ${index + 1}`} value={player.name} onChangeText={(name) => setSetup((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name } : item))} />
           {format === 'commander' ? <><Input label={copy('searchCommander')} value={player.commander} onChangeText={(value) => void searchCommander(index, value)} />{searchIndex === index && searchResults.length ? <View style={styles.searchResults}>{searchResults.slice(0, 8).map((result) => <Pressable key={result.id} style={styles.searchResult} onPress={() => { setSetup((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, commander: result.name, commanderImage: result.imageUrl } : item)); setSearchResults([]); }}><DeckImage uri={result.imageUrl} alt={result.name} style={styles.searchImage} containerStyle={styles.searchImageWrap} /><Text style={styles.searchName} numberOfLines={2}>{result.name}</Text></Pressable>)}</View> : null}</> : null}
           <View style={styles.colorRow}>{CARD_COLORS.map((color) => <Pressable key={color} onPress={() => setSetup((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, color } : item))} style={[styles.color, { backgroundColor: color }, player.color === color && styles.colorActive]} />)}</View>
         </View>)}
@@ -321,13 +322,13 @@ const styles = StyleSheet.create({
   setupContent: { padding: spacing.lg, gap: spacing.md },
   title: { color: colors.foreground, fontSize: 34, fontWeight: '900' },
   subtitle: { color: colors.muted, marginTop: -8 },
-  formatRow: { flexDirection: 'row', gap: spacing.sm },
-  formatCard: { flex: 1, minHeight: 70, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardInset, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
+  formatRow: { flexDirection: 'row', flexWrap:'wrap', gap: spacing.sm },
+  formatCard: { flexGrow:1, flexBasis:145, minHeight: 70, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardInset, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
   formatCardActive: { borderColor: colors.primary, backgroundColor: colors.selectionTintStrong },
   formatTitle: { color: colors.foreground, fontWeight: '800', textAlign: 'center' },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sectionTitle: { flex: 1, color: colors.foreground, fontSize: 16, fontWeight: '800' },
-  count: { width: 32, color: colors.foreground, fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  countRow: { flexDirection: 'row', flexWrap:'wrap', justifyContent:'center', alignItems: 'center', gap: spacing.sm },
+  sectionTitle: { flexGrow:1, flexBasis:124, color: colors.foreground, fontSize: 16, fontWeight: '800' },
+  count: { minWidth: 32, color: colors.foreground, fontSize: 24, fontWeight: '900', textAlign: 'center' },
   playerCard: { gap: spacing.sm, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardInset, padding: spacing.md },
   searchResults: { maxHeight: 260, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   searchResult: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   searchImageWrap: { width: 38, height: 52, borderRadius: 5 },
   searchName: { flex: 1, color: colors.foreground, fontWeight: '700' },
   colorRow: { flexDirection: 'row', gap: spacing.xs },
-  color: { flex: 1, height: 28, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  color: { flex: 1, height: 44, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   colorActive: { borderWidth: 3, borderColor: colors.primaryMuted },
   game: { flex: 1, backgroundColor: colors.background },
   recapPlayer: { minHeight: 78, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', borderRadius: radii.lg, backgroundColor: colors.cardInset },

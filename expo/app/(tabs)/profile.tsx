@@ -326,7 +326,7 @@ export default function ProfileScreen() {
                   <Input
                     value={searchQuery}
                     onChangeText={setSearchQuery}
-                    placeholder={copy('searchDecksPlaceholder')}
+                    placeholder={wideText ? (language === 'it' ? 'Cerca…' : 'Search…') : copy('searchDecksPlaceholder')}
                   />
                 ),
               },

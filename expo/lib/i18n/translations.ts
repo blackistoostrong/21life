@@ -795,7 +795,7 @@ const IT: Translations = {
   leaveArenaFailed: 'Uscita dal playgroup non riuscita',
   updateArenaFailed: 'Aggiornamento playgroup non riuscito',
   arenaUpdated: 'Playgroup aggiornato',
-  currentSeason: 'Season corrente',
+  currentSeason: 'Stagione corrente',
   seasonsEnabled: 'Abilita le season',
   seasonsEnabledHint: 'Classifiche e statistiche ripartono ogni anno. Disabilitando, l’Playgroup usa tutto lo storico.',
   seasonStartMonth: 'Mese di inizio season',

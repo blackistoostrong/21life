@@ -79,7 +79,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
           </div>
           <div className="flex flex-col gap-7 p-4 sm:p-7">
             {presetControls}
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
               {[0, 1, 2, 3].map((step) => (
                 <button
                   key={step}
@@ -88,11 +88,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   aria-label={`${copy({ it: 'Passaggio', en: 'Step' })} ${step + 1}`}
                   disabled={occasionalCreationBusy}
                   onClick={() => { if (!occasionalCreationBusy) setSetupStep(step); }}
-                  className={cn('min-h-12 flex-1 border-b-2 px-1 text-xs transition', step === setupStep ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
+                  className={cn('min-h-12 min-w-0 break-words border-b-2 px-1 text-sm transition', step === setupStep ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
                 >{step + 1} · {[copy({it:'Giocatori',en:'Players'}),copy({it:'Vita',en:'Life'}),copy({it:'Disposizione',en:'Layout'}),copy({it:'Mazzi',en:'Decks'})][step]}</button>
               ))}
               <Button
                 size="sm"
+                className="col-span-2 min-h-11 sm:col-span-1"
                 variant="ghost"
                 disabled={occasionalCreationBusy}
                 onClick={() => {
