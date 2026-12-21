@@ -215,6 +215,10 @@ env:
 - tapOn: "Draw|Patta"
 - tapOn: "Confirm & save|Conferma e salva"
 - extendedWaitUntil:
-    visible: "Share recap|Condividi riepilogo"
+    visible: "How balanced was this game.*|Quanto è stata equilibrata questa partita.*"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Share recap|Condividi riepilogo"
+    direction: DOWN
 - assertVisible: "Share recap|Condividi riepilogo"
