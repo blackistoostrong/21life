@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InboxVotes } from '@/components/live-game/inbox-votes';
 import { Bell, CheckCheck, Crown, Swords, Settings2, UserPlus, Users, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
@@ -14,7 +15,7 @@ type NotificationItem = {
   type: 'arena_invite' | 'arena_member_joined' | 'match_completed' | 'season_completed';
   title: string;
   body: string;
-  data: { groupId?: string };
+  data: { groupId?: string; matchId?: string };
   read_at: string | null;
   created_at: string;
 };
@@ -157,6 +158,7 @@ export function NotificationCenter() {
           )}
 
           <div className="max-h-[min(65vh,32rem)] overflow-y-auto">
+            <InboxVotes key={user.id} />
             {loading && !items.length && <p className="p-5 text-center text-sm text-muted-foreground">{copy({ it: 'Caricamento…', en: 'Loading…' })}</p>}
             {!loading && !items.length && <p className="p-5 text-center text-sm text-muted-foreground">{copy({ it: 'Nessuna notifica', en: 'No notifications' })}</p>}
             {items.map((item) => {
@@ -164,9 +166,15 @@ export function NotificationCenter() {
               const style = notificationStyle(item.type);
               const Icon = style.icon;
               return (
-                <button key={item.id} type="button" onClick={() => void openItem(item)} className={`block w-full border-b border-border/60 p-3 text-left last:border-0 hover:bg-muted/40 ${item.read_at ? 'opacity-70' : 'bg-emerald-950/20'}`}>
+                <div key={item.id}>
+                <button type="button" onClick={() => void openItem(item)} className={`block w-full border-b border-border/60 p-3 text-left last:border-0 hover:bg-muted/40 ${item.read_at ? 'opacity-70' : 'bg-emerald-950/20'}`}>
                   <div className="flex gap-3"><span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${style.className}`}><Icon className="h-4 w-4" /></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{localized.title}</span><span className="mt-1 block text-sm text-muted-foreground">{localized.body}</span><time className="mt-2 block text-xs text-muted-foreground" dateTime={item.created_at}>{new Date(item.created_at).toLocaleString(language === 'it' ? 'it-IT' : 'en-US')}</time></span>{!item.read_at && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-400" />}</div>
                 </button>
+                {item.type === 'match_completed' && item.data?.matchId &&
+                  <InboxVotes key={user.id} match={item.data.matchId} onSaved={() => {
+                    if (!item.read_at) void patch({action:'read',id:item.id}).catch(() => undefined);
+                  }} />}
+                </div>
               );
             })}
           </div>
