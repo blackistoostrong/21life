@@ -7,6 +7,7 @@ import { colors, radii, spacing } from '@/constants/theme';
 import { getDeckMastery } from '@/lib/deck-mastery';
 
 type CompactDeckCardProps = {
+  backdrop?: ReactNode;
   artUri?: string | null;
   title: string;
   commander?: string | null;
@@ -23,6 +24,7 @@ type CompactDeckCardProps = {
 };
 
 export function CompactDeckCard({
+  backdrop,
   artUri,
   title,
   commander,
@@ -43,14 +45,14 @@ export function CompactDeckCard({
 
   const content = (
     <>
-      <DeckImage
+      {backdrop ?? <DeckImage
         uri={artUri}
         alt={commander || title}
         style={styles.art}
         containerStyle={styles.art}
         contentFit="cover"
         contentPosition="top"
-      />
+      />}
       <View pointerEvents="none" style={styles.scrim} />
 
       <View style={styles.content}>
@@ -99,7 +101,7 @@ export function CompactDeckCard({
     );
   }
 
-  return <View style={cardStyle}>{content}</View>;
+  return <View accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} style={cardStyle}>{content}</View>;
 }
 
 const styles = StyleSheet.create({

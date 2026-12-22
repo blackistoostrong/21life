@@ -692,6 +692,7 @@ export default function TableScreen() {
             filteredMatchCount={reportedMatchCount}
             members={members}
             playerStats={playerStats}
+            matches={periodMatches}
             labels={{
               totalGames: copy('totalGames'),
               players: copy('players'),
