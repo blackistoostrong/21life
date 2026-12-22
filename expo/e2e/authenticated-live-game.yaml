@@ -86,9 +86,10 @@ env:
 - tapOn: '(Number of players|Numero di giocatori), [2-6]'
 - scrollUntilVisible:
     element:
-      text: '${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+      id: 'player-count-option-${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
     direction: DOWN
-- tapOn: '${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+- tapOn:
+    id: 'player-count-option-${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
 - assertVisible: '(Number of players|Numero di giocatori), ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
 - scrollUntilVisible:
     element:

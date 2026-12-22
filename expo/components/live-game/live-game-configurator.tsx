@@ -253,7 +253,7 @@ export function LiveGameConfigurator({
       {step === 0 ? <View style={styles.choiceStage}>
         <View style={styles.choiceHero}><LayoutPreview count={playerCount} variant={playerCount === 2 ? 'classic' : layoutVariant} orientation="portrait" /></View>
         <ChoiceMenu label={labels.playerCount} value={playerCount} disabled={creatingDeck}
-          options={[2, 3, 4, 5, 6].map(value => ({ value, label: String(value) }))}
+          options={[2, 3, 4, 5, 6].map(value => ({ value, label: String(value), testID: `player-count-option-${value}` }))}
           onChange={onPlayerCountChange} />
       </View> : null}
 
