@@ -18,7 +18,8 @@
       "@expo/cli": {
         "zod": "4.6.7"
       }
-    }
+    },
+    "plist": "5.0.1"
   },
   "main": "expo-router/entry",
   "scripts": {
