@@ -58,6 +58,7 @@ object CardVisionScanner {
     var provider: ProcessCameraProvider? = null
     var closed = false
     var previous: String? = null
+    var previousPrint: String? = null
     var repeats = 0
     var misses = 0
     val instructions = if (it) "Inquadra la carta intera, in verticale" else "Fit the entire upright card in the frame"
@@ -126,10 +127,23 @@ object CardVisionScanner {
       misses = 0
       worker.execute {
         var title: Bitmap? = null
+        var footer: Bitmap? = null
         try {
           val detection = Vision.detect(frame)
           title = detection?.get("title") as? Bitmap
           val visual = detection?.get("name") as? String
+          footer = detection?.get("footer") as? Bitmap
+          val tokens = footer?.let { bitmap ->
+            runCatching { Tasks.await(reader.process(InputImage.fromBitmap(bitmap,0))).text }
+              .getOrNull()?.lowercase()?.split(Regex("[^a-z0-9]+"))?.filter { it.isNotEmpty() }
+              ?.map { it.trimStart('0') }?.toSet()
+          }.orEmpty()
+          val prints = (detection?.get("prints") as? List<*>)?.filterIsInstance<Map<*,*>>().orEmpty()
+          val verified = prints.filter { candidate ->
+            val set = candidate["set"].toString().lowercase()
+            val number = candidate["number"].toString().lowercase().trimStart('0')
+            set.length >= 3 && set in tokens && number.isNotEmpty() && number in tokens
+          }.map { it["id"].toString() }.distinct().singleOrNull()
           val name = visual ?: title?.let { bitmap ->
             Tasks.await(reader.process(InputImage.fromBitmap(bitmap,0))).text.lineSequence()
               .map { line -> line.trim().trimEnd { !it.isLetter() } }
@@ -138,9 +152,12 @@ object CardVisionScanner {
           main.execute {
             if (!closed) {
               repeats = if (name != null && name == previous) repeats+1 else 1
+              val consistent = verified != null && verified == previousPrint && previous == name
+              previousPrint = verified
               previous = name
-              if (name != null && repeats >= (if (visual != null) 2 else 3)) {
-                finish(name)
+              if (name != null && repeats >= (if (consistent) 2 else 3)) {
+                finish(mapOf("name" to name, "confirmed" to (if (consistent) verified else null),
+                  "candidates" to prints.map { it["id"].toString() }))
               } else {
                 status.text = name ?: if (detection == null) instructions
                   else if (it) "Tieni ferma la carta ed evita i riflessi" else "Hold steady and avoid glare"
@@ -149,13 +166,13 @@ object CardVisionScanner {
             }
           }
         } catch(e:Exception) { main.execute { finish(error=e) } }
-        finally { title?.recycle(); frame.recycle() }
+        finally { title?.recycle(); footer?.recycle(); frame.recycle() }
       }
     }
 
     override fun onStop(owner:LifecycleOwner) = finish()
     override fun onDestroy(owner:LifecycleOwner) = finish()
-    fun finish(name:String?=null,error:Exception?=null) {
+    fun finish(name:Map<String,Any?>?=null,error:Exception?=null) {
       if (closed) return
       closed = true
       current = null

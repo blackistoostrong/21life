@@ -84,7 +84,15 @@ internal object Vision {
       if (first != null) {
         val cost = first["cost"] as Int
         val rival = hits.firstOrNull { it["name"] != first["name"] }?.get("cost") as? Int ?: 57
-        if (cost <= 36 && rival-cost >= 6) return mapOf("name" to first.getValue("name"))
+        if (cost <= 36 && rival-cost >= 6) {
+          val footer = own(dst.submat(height-110,height-6,10,366))
+          val enlarged = own(Mat())
+          Imgproc.resize(footer,enlarged,Size(),2.0,2.0,Imgproc.INTER_CUBIC)
+          val out = Bitmap.createBitmap(enlarged.cols(),enlarged.rows(),Bitmap.Config.ARGB_8888)
+          Utils.matToBitmap(enlarged,out)
+          return mapOf("name" to first.getValue("name"), "footer" to out,
+            "prints" to hits.filter { it["name"] == first["name"] })
+        }
       }
       val out = Bitmap.createBitmap(title.cols(), title.rows(), Bitmap.Config.ARGB_8888)
       Utils.matToBitmap(title,out)

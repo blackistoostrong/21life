@@ -46,3 +46,41 @@ export async function getRulings(card: Card, signal: AbortSignal) {
   }
   return result;
 }
+
+export type CardScan = {name:string; confirmed?:string|null; candidates:string[]};
+
+export async function scanPrints(scan:CardScan, italian:boolean, signal:AbortSignal) {
+  const name = scan.name.replace(/["\\]/g,' ').trim();
+  const search = async (lang:string) => {
+    const query = encodeURIComponent('!"' + name + '" game:paper lang:' + lang);
+    let path: string | undefined = '/cards/search?unique=prints&order=released&include_multilingual=true&q=' + query;
+    const seen = new Set<string>();
+    const cards:Card[] = [];
+    while (path && !seen.has(path)) {
+      seen.add(path);
+      const page: Page<Card> | null = await request<Page<Card>>(path,signal);
+      if (!page) break;
+      cards.push(...page.data);
+      path = page.next_page;
+    }
+    return cards;
+  };
+  const cards = await search('en');
+  const rank = new Map(scan.candidates.map((id,index) => [id,index]));
+  if (italian) {
+    const localized = await search('it');
+    for (const card of localized) {
+      const index = cards.findIndex(c => c.set === card.set && c.collector_number === card.collector_number);
+      if (index < 0) cards.push(card);
+      else {
+        const original = cards[index].id;
+        if (rank.has(original)) rank.set(card.id,rank.get(original)!);
+        if (original !== scan.confirmed) cards[index] = card;
+      }
+    }
+  }
+  const priority = (card:Card) => {
+    return rank.get(card.id) ?? Infinity;
+  };
+  return cards.sort((a,b) => priority(a)-priority(b));
+}

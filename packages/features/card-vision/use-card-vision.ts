@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { getRulings, searchCards, type Card, type Ruling } from '../../data/card-vision';
+import { getRulings, searchCards, scanPrints, type CardScan, type Card, type Ruling } from '../../data/card-vision';
 
 type Recents = {read: () => Promise<string[]>; write: (values: string[]) => Promise<void>};
 export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', recents: Recents) {
   const [query, setQuery] = useState('');
+  const [printSearch, setPrintSearch] = useState(false);
   const [results, setResults] = useState<Card[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [card, setCard] = useState<Card | null>(null);
@@ -29,24 +30,30 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
   const detail = useRef<AbortController | null>(null);
   useEffect(() => () => { request.current?.abort(); detail.current?.abort(); }, []);
 
-  async function search(text = query, scanned = false) {
+  async function search(text = query, scan?:CardScan) {
     const value = text.trim();
     if (value.length < 2) return;
     request.current?.abort();
     detail.current?.abort();
     const pending = new AbortController();
     request.current = pending;
+    setPrintSearch(false);
     setQuery(value);
     setCard(null);
     setResults([]);
     setSearchState('loading');
     saveRecent([value, ...recent.filter(item => item !== value)].slice(0, 6));
     try {
-      const cards = await searchCards(value, italian, pending.signal);
+      const prints = scan && firstTab === 'text' ? await scanPrints(scan,italian,pending.signal) : [];
+      const cards = prints.length ? prints : await searchCards(value, italian, pending.signal);
       if (!pending.signal.aborted) {
+        setPrintSearch(prints.length > 0);
         setResults(cards);
         setSearchState('done');
-        if (scanned) {
+        if (scan && prints.length) {
+          const confirmed = prints.find(item => item.id === scan.confirmed);
+          if (confirmed) select(confirmed);
+        } else if (scan && firstTab === 'rulings') {
           const exact = cards.filter(item => [item.name, item.printed_name].some(
             name => name?.toLowerCase() === value.toLowerCase()));
           if (exact.length === 1) select(exact[0]);
@@ -77,6 +84,6 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
     setTab(next);
     if (next === 'rulings' && card && (rulingState === 'idle' || rulingState === 'error')) void loadRulings(card);
   }
-  return {query, setQuery, search, searchState, results, recent, clearRecent: () => saveRecent([]), back: () => {detail.current?.abort(); setCard(null);},
+  return {printSearch, query, setQuery, search, searchState, results, recent, clearRecent: () => saveRecent([]), back: () => {detail.current?.abort(); setCard(null);},
     card, select, tab, changeTab, rulings, rulingState, loadRulings};
 }
