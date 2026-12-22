@@ -34,6 +34,9 @@ function nodes(value: unknown): Node[] {
   const node = value as Node;
   return [node, ...nodes(node.props.children), ...nodes(node.props.footer)];
 }
+function replacement(tree: Node[]) {
+  return tree.find(n => n.props.label === 'Select player' && n.props.options)?.props;
+}
 function fixture() {
   const members = ['a', 'b', 'c'].map(id => ({ id, username: id, display_name: id.toUpperCase() }));
   const match = {
@@ -61,13 +64,13 @@ describe('match editor replacement layout', () => {
     const triggers = tree.filter(n => n.props.testID?.startsWith('replace-player-'));
     expect(triggers).toHaveLength(2);
     triggers[0].props.onPress();
-    expect(render().filter(n => n.type === 'Text' && n.props.children === 'C')).toHaveLength(1);
+    expect(replacement(render())?.options).toContainEqual(expect.objectContaining({ label: 'C', value: 'user:c' }));
   });
   it('uses the replacement decks and winner when replacing the winning player', async () => {
     const { props, render } = fixture();
     render().find(n => n.props.testID === 'replace-player-row-a')!.props.onPress();
-    const option = render().find(n => n.props.testID === 'replacement-row-a-user:c')!;
-    option.props.onPress();
+    const menu = replacement(render())!;
+    menu.onChange(menu.options.find((item: { value: string }) => item.value === 'user:c').value);
     const tree = render();
     const row = tree.find(n => n.type === 'ParticipantRow' && n.props.participantKey === 'user:c');
     expect(row?.props.displayName).toBe('C');
@@ -79,10 +82,10 @@ describe('match editor replacement layout', () => {
   it('excludes original participants and replacements already used by another row', () => {
     const { render } = fixture();
     render().find(n => n.props.testID === 'replace-player-row-a')!.props.onPress();
-    render().find(n => n.props.testID === 'replacement-row-a-user:c')!.props.onPress();
+    replacement(render())!.onChange('user:c');
     render().find(n => n.props.testID === 'replace-player-row-b')!.props.onPress();
-    const choices = render().filter(n => n.props.testID?.startsWith('replacement-row-b-'));
-    expect(choices.map(n => n.props.testID)).toEqual(['replacement-row-b-user:b']);
+    const choices = replacement(render())!.options;
+    expect(choices.map((n: { testID: string }) => n.testID)).toEqual(['replacement-row-b-user:b']);
   });
 });
 
@@ -111,7 +114,7 @@ describe('historical deck ownership after replacement', () => {
   props.match!.match_participants[0].decks = { id: 'historical-a', name: 'Historical A', commander: 'Commander', commander_image: null, bracket: null };
   props.match!.match_participants[0].deck_id = 'historical-a';
   render().find(n => n.props.testID === 'replace-player-row-a')!.props.onPress();
-  render().find(n => n.props.testID === 'replacement-row-a-user:c')!.props.onPress();
+  replacement(render())!.onChange('user:c');
   const row = render().find(n => n.type === 'ParticipantRow' && n.props.participantKey === 'user:c')!;
   expect(row.props.filteredDecks.map((deck: { id: string }) => deck.id)).toEqual(['deck-c']);
  });

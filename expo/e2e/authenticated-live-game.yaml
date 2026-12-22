@@ -80,13 +80,16 @@ env:
 - tapOn: "Play Game|Gioca"
 - scrollUntilVisible:
     element:
-      text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+      text: '(Number of players|Numero di giocatori), [2-6]'
     direction: DOWN
     centerElement: true
-- tapOn: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
-- assertVisible:
-    text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
-    selected: true
+- tapOn: '(Number of players|Numero di giocatori), [2-6]'
+- scrollUntilVisible:
+    element:
+      text: '${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+    direction: DOWN
+- tapOn: '${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+- assertVisible: '(Number of players|Numero di giocatori), ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
 - scrollUntilVisible:
     element:
       text: "Next|Avanti"
