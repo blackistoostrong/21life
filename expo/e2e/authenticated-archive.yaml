@@ -63,11 +63,14 @@ env:
 - runFlow:
     when:
       visible:
-        text: ".*Open debugger to view warnings\\."
+        text: "!, Open debugger to view warnings\\."
     commands:
       - tapOn:
-          text: ".*Open debugger to view warnings\\."
+          text: "!, Open debugger to view warnings\\."
           point: "93%,50%"
+      - extendedWaitUntil:
+          notVisible: "!, Open debugger to view warnings\\."
+          timeout: 5000
 - extendedWaitUntil:
     visible:
       id: tab-profile
