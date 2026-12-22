@@ -103,6 +103,9 @@ export function createWebLiveSessionJournal(groupId: string, userId: string, cha
         applyRemote(remote: LiveGameRecord) {
             if (!active || snapshot.record?.id !== remote.id)
                 return false;
+            if (remote.status !== 'active' || snapshot.record.group_id !== remote.group_id ||
+                (snapshot.serverRecord?.id === remote.id && remote.state.version <= snapshot.serverRecord.state.version))
+                return false;
             update({ serverRecord: remote, record: replay(remote, snapshot.mutations) });
             persist();
             return true;
@@ -115,6 +118,8 @@ export function createWebLiveSessionJournal(groupId: string, userId: string, cha
                 update({ error: 'pending_game' });
                 return false;
             }
+            if (same && !snapshot.needsCreate && snapshot.serverRecord?.id === remote.id &&
+                remote.state.version < snapshot.serverRecord.state.version) return true;
             const mutations = same ? snapshot.mutations : [];
             update({ serverRecord: remote, record: replay(remote, mutations), mutations, needsCreate: false,
                 history: same ? snapshot.history : createLiveGameHistory(),

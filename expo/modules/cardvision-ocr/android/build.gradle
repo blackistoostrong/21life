@@ -1,0 +1,28 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'win.cardvisor.ocr'
+version = '0.1.0'
+
+def fdroid = System.getenv('APP_VARIANT') == 'fdroid' ||
+  System.getenv('EXPO_PUBLIC_FDROID_BUILD') == 'true' ||
+  (findProperty('fdroidBuild') ?: '').toString() == 'true'
+
+android {
+  namespace 'win.cardvisor.ocr'
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+  sourceSets.main.java.srcDir(fdroid ? 'src/fdroid/java' : 'src/scanner/java')
+}
+
+dependencies {
+  if (!fdroid) {
+    implementation 'androidx.activity:activity-ktx:1.11.0'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+  }
+}

@@ -36,7 +36,7 @@ module.exports = ({ config: input } = {}) => {
   const iosAssociatedDomains = [...legacyIosAssociatedDomains, `applinks:${newHost}`];
   const basePlugins = (base.plugins ?? []).filter((plugin) => {
     const name = Array.isArray(plugin) ? plugin[0] : plugin;
-    return name !== 'expo-notifications' && name !== 'expo-splash-screen' && name !== './plugins/with-release-signing';
+    return name !== 'expo-image-picker' && name !== 'expo-notifications' && name !== 'expo-splash-screen' && name !== './plugins/with-release-signing';
   });
 
   return {
@@ -45,6 +45,10 @@ module.exports = ({ config: input } = {}) => {
     scheme: isDevVariant ? devScheme : base.scheme,
     plugins: [
       ...basePlugins,
+      ...(!isFdroidVariant ? [['expo-image-picker', {
+        photosPermission: false, cameraPermission: 'Allow 21Life to scan cards.',
+        microphonePermission: false,
+      }]] : []),
       'expo-font',
       'expo-image',
       'expo-sharing',

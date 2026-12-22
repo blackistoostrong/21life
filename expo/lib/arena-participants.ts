@@ -108,7 +108,7 @@ export function getParticipantDeckSnapshot(participant: MatchParticipantRecord):
       name: participant.decks.name,
       commander: participant.decks.commander,
       commander_image: participant.decks.commander_image,
-      bracket: participant.decks.bracket,
+      bracket: participant.deck_bracket_snapshot ?? null,
       color_identity: participant.decks.color_identity,
       source_type: participant.decks.source_type,
     };
@@ -120,7 +120,7 @@ export function getParticipantDeckSnapshot(participant: MatchParticipantRecord):
       name: participant.arena_guest_decks.name,
       commander: participant.arena_guest_decks.commander,
       commander_image: participant.arena_guest_decks.commander_image,
-      bracket: participant.arena_guest_decks.bracket,
+      bracket: participant.deck_bracket_snapshot ?? null,
       color_identity: participant.arena_guest_decks.color_identity,
       source_type: 'guest',
     };

@@ -24,14 +24,15 @@ const TAB_ICONS: Record<ArenaTab, BrandIconName> = {
 
 export function ArenaTabBar({ activeTab, labels, onChange }: ArenaTabBarProps) {
   const { width, fontScale } = useWindowDimensions();
-  const wrap = width < 360 || fontScale > 1.1;
+  const wrap = width < 400 || fontScale > 1.1;
+  const twoColumns = width / fontScale < 280;
   return (
     <PhyrexianPanel variant="inset" padded={false} style={styles.panel}>
       <View style={[styles.row, wrap && styles.wrappedRow]}>
         {TABS.map((tab) => (
           <Pressable
             key={tab}
-            style={[styles.tab, wrap && styles.wrappedTab, activeTab === tab && styles.tabActive]}
+            style={[styles.tab, wrap && styles.wrappedTab, twoColumns && styles.wideTab, activeTab === tab && styles.tabActive]}
             onPress={() => onChange(tab)}
             accessibilityRole="tab"
             accessibilityLabel={labels[tab]}
@@ -78,6 +79,7 @@ const styles = StyleSheet.create({
   },
   wrappedRow: { flexWrap: 'wrap' },
   wrappedTab: { flexBasis: '30%', flexGrow: 1 },
+  wideTab: {flexBasis: '46%'},
   tabActive: {
     borderColor: colors.primaryLight,
     backgroundColor: colors.primarySurface,

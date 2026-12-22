@@ -1,5 +1,5 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
-import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { ModalHeader } from '@/components/ui/modal-header';
@@ -98,37 +98,15 @@ export function NativeLiveRoundResultDialog({copy,language,view,actions}:Props){
               color={endIsDraw ? colors.primaryLight : colors.muted}
             />
           </Pressable>
-          {!endIsDraw ? activePlayers.map((player: LiveGamePlayer) => (
-            <Pressable
-              key={player.participantKey}
-              accessibilityRole="radio"
-              accessibilityState={{checked: !endIsDraw && endWinnerKey === player.participantKey}}
-              style={[styles.winnerOption, endWinnerKey === player.participantKey && styles.winnerOptionActive]}
-              onPress={() => {
-                setEndIsDraw(false);
-                setEndWinnerKey(player.participantKey);
-                setEndWinCondition(activePlayers.length === 1 ? 'last_standing' : null);
-                void hapticLight();
-              }}
-            >
-              <DeckImage
-                uri={player.commanderImage}
-                alt={player.commander}
-                style={styles.winnerImage}
-                containerStyle={styles.winnerImageWrap}
-                contentPosition="top"
-              />
-              <View style={styles.winnerCopy}>
-                <Text style={styles.winnerOptionText} numberOfLines={1}>{player.displayName}</Text>
-                <Text style={styles.winnerOptionMeta} numberOfLines={1}>{player.commander}</Text>
-              </View>
-              <Ionicons
-                name={endWinnerKey === player.participantKey ? 'checkmark-circle' : 'ellipse-outline'}
-                size={24}
-                color={endWinnerKey === player.participantKey ? colors.primaryLight : colors.muted}
-              />
-            </Pressable>
-          )) : null}
+          {!endIsDraw ? <ChoiceMenu label={copy('liveGameWhoWon')} value={endWinnerKey}
+            options={activePlayers.map(player => ({
+              value: player.participantKey, label: player.displayName, hint: player.commander,
+            }))}
+            onChange={key => {
+              setEndWinnerKey(key);
+              setEndWinCondition(activePlayers.length === 1 ? 'last_standing' : null);
+              void hapticLight();
+            }} /> : null}
           {!endIsDraw && endWinnerKey ? (
             <View style={styles.winConditionSection}>
               <View style={styles.winConditionHeading}>
@@ -145,45 +123,16 @@ export function NativeLiveRoundResultDialog({copy,language,view,actions}:Props){
                 </View>
               </View>
               {requiresAlternativeWinCondition ? (
-                <View style={styles.winConditionGrid}>
-                  {WIN_CONDITIONS.filter((condition) => (
+                <ChoiceMenu label={copy('liveGameWinCondition')} value={endWinCondition}
+                  options={WIN_CONDITIONS.filter(condition =>
                     condition.value !== 'last_standing' || featureFlags?.lastStanding !== false
-                  )).map((condition) => {
-                    const selected = endWinCondition === condition.value;
-                    return (
-                      <Pressable
-                        key={condition.value}
-                        onPress={() => {
-                          setEndWinCondition(condition.value);
-                          void hapticLight();
-                        }}
-                        style={({ pressed }) => [
-                          styles.winConditionOption,
-                          selected && styles.winConditionOptionActive,
-                          pressed && styles.choicePressed,
-                        ]}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                      >
-                        <View style={[styles.winConditionIcon, selected && styles.winConditionIconActive]}>
-                          <Ionicons
-                            name={condition.icon}
-                            size={20}
-                            color={selected ? colors.primaryLight : colors.muted}
-                          />
-                        </View>
-                        <Text style={styles.winConditionOptionTitle}>{copy(condition.labelKey)}</Text>
-                        <Text style={styles.winConditionOptionHint} numberOfLines={2}>{copy(condition.hintKey)}</Text>
-                        <Ionicons
-                          name={selected ? 'checkmark-circle' : 'ellipse-outline'}
-                          size={19}
-                          color={selected ? colors.primaryLight : colors.border}
-                          style={styles.winConditionCheck}
-                        />
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                  ).map(condition => ({
+                    value: condition.value, label: copy(condition.labelKey), hint: copy(condition.hintKey),
+                  }))}
+                  onChange={value => {
+                    setEndWinCondition(value);
+                    void hapticLight();
+                  }} />
               ) : (
                 <View style={styles.lastStandingCard}>
                   <Ionicons name="shield-checkmark-outline" size={21} color="#86efac" />

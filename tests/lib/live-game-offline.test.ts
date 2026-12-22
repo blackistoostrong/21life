@@ -23,6 +23,16 @@ describe('web account-scoped crash journal', () => {
     vi.stubGlobal('window', { localStorage: storage });
   });
   afterEach(() => vi.unstubAllGlobals());
+  it('does not discard a save changed or removed after opening its details', () => {
+    expect(saveWebLiveGameJournal('group',fixture(),'alice').ok).toBe(true);
+    const selected = loadWebLiveGameJournal('group','alice').journal!;
+    const changed = {...selected,mutations:[]};
+    expect(saveWebLiveGameJournal('group',changed,'alice').ok).toBe(true);
+    expect(clearWebLiveGameJournal('group','alice','game',selected).ok).toBe(false);
+    expect(values.has(key)).toBe(true);
+    values.delete(key);
+    expect(clearWebLiveGameJournal('group','alice','game',selected).ok).toBe(false);
+  });
   it('roundtrips operation IDs and isolates accounts and groups', () => {
     expect(saveWebLiveGameJournal('group', fixture(), 'alice').ok).toBe(true);
     expect(loadWebLiveGameJournal('group','alice').journal?.mutations).toEqual(fixture().mutations);

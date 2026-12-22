@@ -1,5 +1,8 @@
 'use client';
 
+import { BalanceBar } from './balance-bar';
+import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '@/packages/domain/table-balance';
+import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
@@ -17,7 +20,7 @@ import type { WebTrackerSetupController } from '@/hooks/use-web-tracker-setup';
 
 /** Presentation delegates occasional creation to its existing form container. */
 export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, online, journalError, starting,
-  deckWizardSearch, onExit, onStart }: {
+  figures = null, deckWizardSearch, onExit, onStart }: {
   setup: WebTrackerSetupController;
   groupId: string;
   presetControls: ReactNode;
@@ -25,10 +28,13 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
   online: boolean;
   journalError: WebJournalError | null;
   starting: boolean;
+  figures?: BalanceData | null;
   deckWizardSearch: boolean;
   onExit: () => void;
   onStart: () => void;
 }) {
+  const {language} = useLanguage();
+  const italian = language === 'it';
   const { copy } = useLanguage();
   const { participants, occasionalCreationBusy, playerCount, layoutVariant, setLayoutVariant,
     startingLife, setStartingLife, seats, setSeats, setupStep, setSetupStep,
@@ -44,6 +50,9 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
       ? true
       : matchesLiveGameDeckSearch(deck, setupDeckSearch)
   )) ?? [];
+  const deckScope = JSON.stringify([activeSetupSeat?.participantKey, setupDeckSearch]);
+  const [page, setPage] = useState({ scope: '', size: 24 });
+  const visibleCount = page.scope === deckScope ? page.size : 24;
   const setupComplete = seats.length === playerCount
     && seats.every((seat) => Boolean(seat.participantKey && seat.deckId));
   return (
@@ -70,7 +79,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
           </div>
           <div className="flex flex-col gap-7 p-4 sm:p-7">
             {presetControls}
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
               {[0, 1, 2, 3].map((step) => (
                 <button
                   key={step}
@@ -79,11 +88,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                   aria-label={`${copy({ it: 'Passaggio', en: 'Step' })} ${step + 1}`}
                   disabled={occasionalCreationBusy}
                   onClick={() => { if (!occasionalCreationBusy) setSetupStep(step); }}
-                  className={cn('min-h-12 flex-1 border-b-2 px-1 text-xs transition', step === setupStep ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
+                  className={cn('min-h-12 min-w-0 break-words border-b-2 px-1 text-sm transition', step === setupStep ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
                 >{step + 1} · {[copy({it:'Giocatori',en:'Players'}),copy({it:'Vita',en:'Life'}),copy({it:'Disposizione',en:'Layout'}),copy({it:'Mazzi',en:'Decks'})][step]}</button>
               ))}
               <Button
                 size="sm"
+                className="col-span-2 min-h-11 sm:col-span-1"
                 variant="ghost"
                 disabled={occasionalCreationBusy}
                 onClick={() => {
@@ -312,7 +322,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                           </label>
                         ) : null}
                         <div data-testid="live-deck-list" className="flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2">
-                        {activeSetupDecks.map((deck) => {
+                        {activeSetupDecks.slice(0, visibleCount).map((deck) => {
                           const selected = activeSetupSeat?.deckId === deck.id;
                           return (
                             <button
@@ -325,10 +335,17 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
                               className={cn('w-24 shrink-0 overflow-hidden rounded-xl border bg-card text-left transition active:scale-[.98]', selected ? 'border-emerald-300 ring-2 ring-emerald-500/25' : 'border-white/10')}
                             >
                               <DeckImage src={deck.commanderImage} alt={deck.commander} className="h-24 w-full rounded-none object-cover object-top" fallbackClassName="h-24 w-full rounded-none" />
-                              <b className="line-clamp-2 p-2 text-[10px] leading-tight">{deck.commander}</b>
+                              <b className="line-clamp-2 p-2 text-xs leading-tight">{deck.commander}</b>
+                              <DeckPreview preview={alternative(seats, figures, setupSeatIndex, deck.id)} italian={italian} />
                             </button>
                           );
                         })}
+                        {activeSetupDecks.length > visibleCount && (
+                          <Button type="button" variant="outline" className="shrink-0 self-center"
+                            onClick={() => setPage({ scope: deckScope, size: visibleCount + 24 })}>
+                            {copy({ it: 'Altri mazzi', en: 'More decks' })}
+                          </Button>
+                        )}
                         {activeSetupDecks.length === 0 ? (
                           <p className="py-5 text-sm text-muted-foreground">{copy({ it: 'Nessun mazzo corrispondente.', en: 'No matching decks.' })}</p>
                         ) : null}
@@ -340,6 +357,27 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
               ) : null}
             </section>
 
+            {setupStep === 3 && <section className="space-y-2 py-3">
+              <p aria-live="polite" className="font-semibold">{summary(seats, figures, italian)}</p>
+        <BalanceBar value={balance(seats, figures).v4} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
+
+        {figures && <p className="text-sm text-muted-foreground">{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</p>}
+        {figures && balance(seats, figures).decks.map((deck,i) => {
+          if (!deck.deckId) return null;
+          const {color, label} = deckIndicator(deck);
+          const player = participants.find(entry => entry.key === seats[i].participantKey);
+          const name = player?.decks.find(entry => entry.id === deck.deckId)?.commander;
+          return (
+                <button key={i} type="button" disabled={occasionalCreationBusy}
+                  className="block min-h-12 w-full border-t border-border py-2 text-left text-sm"
+                  onClick={() => {setSetupSeatIndex(i); setSetupDeckSearch('');}}>
+                  <span className="flex items-center gap-3 border-l-4 pl-2 font-semibold" style={{borderColor: color}}>
+                    <span className="flex-1">{i+1} · {name ?? player?.displayName}</span>
+                    <strong className="text-lg" style={{color}}>{label}</strong>
+                  </span>
+                  <span className="block pl-3 text-muted-foreground">{deckDetail(deck, italian)}</span>
+                </button>); })}
+            </section>}
             <div className="sticky bottom-0 z-20 -mx-4 -mb-4 flex flex-col-reverse gap-3 rounded-b-3xl border-t border-border bg-card/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur sm:-mx-7 sm:-mb-7 sm:flex-row sm:px-7 sm:pb-[max(1.75rem,env(safe-area-inset-bottom))]">
               {setupStep > 0 ? <Button disabled={occasionalCreationBusy} variant="outline" onClick={() => setSetupStep((step) => step - 1)} className="w-full sm:w-auto"><ArrowLeft className="mr-2 h-4 w-4" />{copy({ it: 'Indietro', en: 'Back' })}</Button> : <span className="hidden flex-1 sm:block" />}
               {setupStep < 3 ? (
@@ -358,4 +396,12 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
       </div>
     </div>
   );
+}
+
+function DeckPreview({preview,italian}:{preview:ReturnType<typeof alternative>;italian:boolean}) {
+  if (preview.value === null) return null;
+  return <div className="flex items-center gap-2 px-2 pb-2 text-xs">
+    <div className="flex-1"><BalanceBar compact value={preview.value} label={italian ? 'Equilibrio previsto' : 'Predicted balance'} /></div>
+    {preview.label}
+  </div>;
 }

@@ -14,10 +14,11 @@ type Props = Omit<ComponentProps<typeof Button>, 'onClick' | 'children'> & {
 export function HoldActionButton({ children, onShort, onLong, holdMs = 500, stopPropagation = false, ...props }: Props) {
   const timer = useRef<number | null>(null);
   const longTriggered = useRef(false);
+  const blocked = props.disabled;
 
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
-  }, []);
+  }, [blocked]);
 
   const cancel = () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -28,7 +29,7 @@ export function HoldActionButton({ children, onShort, onLong, holdMs = 500, stop
     <Button
       {...props}
       onPointerDown={(event) => {
-        if (event.button !== 0 || !event.isPrimary) return;
+        if (blocked || event.button !== 0 || !event.isPrimary) return;
         if (stopPropagation) event.stopPropagation();
         cancel();
         longTriggered.current = false;
@@ -43,6 +44,7 @@ export function HoldActionButton({ children, onShort, onLong, holdMs = 500, stop
       onPointerLeave={cancel}
       onClick={(event) => {
         if (stopPropagation) event.stopPropagation();
+        if (blocked) return;
         if (longTriggered.current) {
           longTriggered.current = false;
           return;

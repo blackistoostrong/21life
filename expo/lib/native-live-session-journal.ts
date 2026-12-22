@@ -124,12 +124,16 @@ export function createNativeLiveSessionJournal(groupId: string | undefined, acto
             const value = store.getState();
             if (!owned(remote) || value.record?.id !== remote.id || value.closed)
                 return false;
+            if (remote.status !== 'active' || (value.serverRecord?.id === remote.id &&
+                remote.state.version <= value.serverRecord.state.version)) return false;
             return update({ serverRecord: remote, record: replay(remote, value.mutations) });
         },
         async replaceRemote(remote: LiveGameRecord) {
             if (!active() || store.getState().closed || !owned(remote))
                 return false;
             const previous = payload();
+            if (previous && !previous.needsCreate && previous.serverRecord.id === remote.id &&
+                remote.state.version < previous.serverRecord.state.version) return true;
             if (previous?.needsCreate && previous.record.id !== remote.id)
                 return false;
             if (previous && previous.record.id !== remote.id) {

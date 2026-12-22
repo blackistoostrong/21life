@@ -13,7 +13,7 @@ test.beforeAll(async()=>{
   '@/components/ui/screen':'import React from "react";import {View} from "react-native";export const Screen=({children})=>React.createElement(View,{style:{padding:20,backgroundColor:"#101714",minHeight:"100%"}},children);',
   '@expo/vector-icons':'export const Ionicons=()=>null;',
   '@/lib/api':'export const apiGet=async()=>({status:200,data:{preferences:{arena_invite:true,arena_member_joined:false,match_completed:true,season_completed:false,push_enabled:true}}});export const apiPatch=async()=>({status:200});',
-  '@/lib/push-device':'let state="registering";const listeners=new Set();export const getPushState=()=>state;export const subscribePushState=fn=>{listeners.add(fn);return()=>listeners.delete(fn)};export const retryPushRegistration=()=>{state="registered";listeners.forEach(fn=>fn())};window.expirePush=()=>{state="timed_out";listeners.forEach(fn=>fn())};',
+  '@/lib/push-device':'let state="registering";const listeners=new Set();export const getPushState=()=>state;export const getNotificationsModule=async()=>({getPermissionsAsync:async()=>({granted:true})});export const subscribePushState=fn=>{listeners.add(fn);return()=>listeners.delete(fn)};export const retryPushRegistration=()=>{state="registered";listeners.forEach(fn=>fn())};window.expirePush=()=>{state="timed_out";listeners.forEach(fn=>fn())};',
  };
  const result=await build({configFile:false,root:resolve('expo'),logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},
   resolve:{alias:[...Object.keys(modules).map(key=>({find:key,replacement:'\0screen:'+key})),{find:/^react-native$/,replacement:runtime.resolve('react-native-web')},

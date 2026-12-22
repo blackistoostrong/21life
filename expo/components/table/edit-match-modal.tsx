@@ -1,14 +1,13 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Pressable,
   StyleSheet,
   Switch,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { KeyboardFormScrollView, type KeyboardFormScrollViewRef } from '@/components/ui/keyboard-form-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
@@ -180,7 +179,7 @@ export function EditMatchModal({
     setIsDraw(Boolean(match.is_draw));
     setWinnerKey(match.is_draw ? '' : (resolveWinnerParticipantKey(match) || ''));
     setMatchNotes(match.notes || '');
-    setWinCondition(match.is_draw ? null : (match.win_condition || 'other'));
+    setWinCondition(match.is_draw ? null : (match.win_condition ?? null));
     setMatchPlayedAt(isoToMatchDateValue(match.played_at));
     setDeckSearch({});
     setHiddenDeckLists(Object.fromEntries(
@@ -242,7 +241,7 @@ export function EditMatchModal({
       participantDecks,
       matchPlayedAtIso: playedAtIso,
       matchNotes,
-      winCondition: isDraw ? null : (winCondition || 'other'),
+      winCondition: isDraw ? null : (winCondition ?? null),
       isArenaManager: canManage,
       participants: match.match_participants.map((participant) => ({
         id: participant.id,
@@ -356,18 +355,16 @@ export function EditMatchModal({
                     {replacementRowId === participant.id ? (
                       <View style={styles.replacementControl}>
                         <Text style={styles.replacementLabel}>{labels.selectPlayer}</Text>
-                        {[{ key: originalKey, name: getParticipantDisplayName(participant) },
+                        <ChoiceMenu label={labels.selectPlayer} value={participantKey}
+                          onChange={key => replaceParticipant(participant.id, originalKey, key)}
+                          options={[{ key: originalKey, name: getParticipantDisplayName(participant) },
                           ...members.map(member => ({ key: `user:${member.id}`, name: getProfileDisplayName(member) })),
                           ...guests.map(guest => ({ key: `guest:${guest.id}`, name: guest.display_name })),
                         ].filter((option, index, options) => options.findIndex(item => item.key === option.key) === index
                           && (option.key === originalKey || !participantKeys.includes(option.key as ParticipantKey))
-                          && (option.key === participantKey || !effectiveParticipantKeys.includes(option.key))).map(option => (
-                          <Pressable key={option.key} testID={`replacement-${participant.id}-${option.key}`}
-                            accessibilityRole="button" accessibilityState={{ selected: option.key === participantKey }}
-                            style={styles.replacementOption} onPress={() => replaceParticipant(participant.id, originalKey, option.key)}>
-                            <Text style={[styles.replacementText, option.key === participantKey && styles.replacementSelected]}>{option.name}</Text>
-                          </Pressable>
-                        ))}
+                          && (option.key === participantKey || !effectiveParticipantKeys.includes(option.key))).map(option => ({
+                            value: option.key, label: option.name, testID: `replacement-${participant.id}-${option.key}`,
+                          }))} />
                       </View>
                     ) : null}
                   </>
@@ -395,52 +392,22 @@ export function EditMatchModal({
           {!isDraw ? (
           <>
           <Text style={styles.sectionLabel}>{labels.selectWinner}</Text>
-          <View style={styles.chipRow}>
-            {effectiveParticipantKeys.map((key) => {
-              const selected = winnerKey === key;
-              const label = key.startsWith('guest:')
-                ? guests.find((guest) => guest.id === key.slice(6))?.display_name || key
-                : (() => {
-                    const member = members.find((item) => item.id === key.slice(5));
-                    return member ? getProfileDisplayName(member) : key;
-                  })();
-
-              return (
-                <Pressable
-                  key={key}
-                  style={[styles.chip, selected && styles.winnerChip]}
-                  onPress={() => setWinnerKey(key)}
-                >
-                  <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>
-                    {label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Text style={styles.sectionLabel}>{labels.winCondition}</Text>
-          <View style={styles.winConditionGrid}>
-            {([
-              ['last_standing', 'shield-checkmark-outline'],
-              ['combo', 'git-merge-outline'],
-              ['concession', 'flag-outline'],
-              ['alternate_card', 'sparkles-outline'],
-              ['other', 'ellipsis-horizontal-circle-outline'],
-            ] as const).map(([value, icon]) => {
-              const selected = winCondition === value;
-              return (
-                <Pressable
-                  key={value}
-                  style={[styles.winConditionChip, selected && styles.winConditionChipSelected]}
-                  onPress={() => setWinCondition(value)}
-                >
-                  <Ionicons name={icon} size={17} color={selected ? colors.foreground : colors.muted} />
-                  <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>{labels.winConditions[value]}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          </>
+          <ChoiceMenu label={labels.selectWinner} value={winnerKey} onChange={setWinnerKey}
+              options={effectiveParticipantKeys.map(key => {
+                const member = members.find(item => 'user:' + item.id === key);
+                const guest = guests.find(item => 'guest:' + item.id === key);
+                return { value: key, label: member ? getProfileDisplayName(member) : guest?.display_name || key };
+              })} />
+            <Text style={styles.sectionLabel}>{labels.winCondition}</Text>
+            <ChoiceMenu label={labels.winCondition} value={winCondition ?? null} onChange={setWinCondition}
+              options={[
+                { value: 'last_standing', label: labels.winConditions.last_standing },
+                { value: 'combo', label: labels.winConditions.combo },
+                { value: 'concession', label: labels.winConditions.concession },
+                { value: 'alternate_card', label: labels.winConditions.alternate_card },
+                { value: 'other', label: labels.winConditions.other },
+              ] as const} />
+            </>
           ) : null}
 
           <RichTextInput
@@ -512,53 +479,6 @@ const styles = StyleSheet.create({
     color: colors.foreground,
     fontSize: 14,
     fontWeight: '600',
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  chip: {
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.inputBg,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  winnerChip: {
-    borderColor: colors.amber,
-    backgroundColor: colors.warningSurface,
-  },
-  winConditionGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  winConditionChip: {
-    minWidth: '46%',
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.inputBg,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  winConditionChipSelected: {
-    borderColor: colors.selectionBorder,
-    backgroundColor: colors.selectionTint,
-  },
-  chipLabel: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  chipLabelSelected: {
-    color: colors.foreground,
   },
   actions: {
     flexDirection: 'row',

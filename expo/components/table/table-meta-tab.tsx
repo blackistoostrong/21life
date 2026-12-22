@@ -58,7 +58,10 @@ export function TableMetaTab({
       ) : null}
 
       <PhyrexianPanel style={styles.metaCard}>
-        <Text style={styles.sectionTitle}>{labels.colorMeta}</Text>
+        <View style={styles.heading}>
+          <Ionicons name="color-palette-outline" size={22} color={colors.primary} />
+          <Text style={styles.sectionTitle}>{labels.colorMeta}</Text>
+        </View>
         <Text style={styles.metaHint}>{labels.colorMetaHint}</Text>
         <ManaColorReport
           played={colorAnalytics.played}
@@ -82,7 +85,10 @@ export function TableMetaTab({
       </PhyrexianPanel>
 
       <PhyrexianPanel style={styles.metaCard}>
-        <Text style={styles.sectionTitle}>{labels.multicolorIdentities}</Text>
+        <View style={styles.heading}>
+          <Ionicons name="layers-outline" size={22} color={colors.primary} />
+          <Text style={styles.sectionTitle}>{labels.multicolorIdentities}</Text>
+        </View>
         <Text style={styles.metaHint}>{labels.multicolorIdentitiesHint}</Text>
         <ManaColorPairs
           pairs={colorAnalytics.pairs}
@@ -102,9 +108,11 @@ const styles = StyleSheet.create({
   section: {
     gap: 16,
   },
+  heading: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.borderSoft},
   sectionTitle: {
+    flex: 1,
     color: colors.foreground,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     marginTop: 4,
   },
@@ -113,7 +121,7 @@ const styles = StyleSheet.create({
   },
   metaHint: {
     color: colors.muted,
-    fontSize: 12,
+    fontSize: 13,
     lineHeight: 17,
   },
   warningText: {

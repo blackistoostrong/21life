@@ -1,0 +1,157 @@
+import { Image } from 'expo-image';
+import { getRemoteImageHeaders } from '@/lib/remote-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useMemo, useState } from 'react';
+import { requireOptionalNativeModule } from 'expo';
+import { File } from 'expo-file-system';
+import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
+import { Platform, TextInput, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
+import { colors } from '@/constants/theme';
+import { useLanguage } from '@/contexts/language-context';
+import type { Card } from '../../packages/data/card-vision';
+import { useCardPrices } from '../../packages/features/card-vision/use-card-prices';
+import { useCardVision } from '../../packages/features/card-vision/use-card-vision';
+
+const recents = {
+  async read() {
+    const raw = await AsyncStorage.getItem('21life:cardvision:recent');
+    const data: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data.filter((item): item is string => typeof item === 'string').slice(0, 6) : [];
+  },
+  async write(values: string[]) { await AsyncStorage.setItem('21life:cardvision:recent', JSON.stringify(values)); },
+};
+
+const matchRecents = new Map<string, string[]>();
+
+export function CardVision({inGame = false, match}: {inGame?: boolean; match?: string}) {
+  const {language} = useLanguage();
+  const it = language === 'it';
+  const source = useMemo(() => match ? {
+    async read() { return matchRecents.get(match) ?? []; },
+    async write(values: string[]) {
+      matchRecents.set(match, values);
+      if (matchRecents.size > 12) {
+        const oldest = matchRecents.keys().next().value;
+        if (oldest) matchRecents.delete(oldest);
+      }
+    },
+  } : recents, [match]);
+  const view = useCardVision(it, inGame ? 'rulings' : 'text', source);
+  const {width} = useWindowDimensions();
+  const card = view.card;
+  const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
+    ? requireOptionalNativeModule<{capturePhoto?: () => Promise<string | null>; extractTextFromImage?: (uri: string) => Promise<{blocks: string[]}>}>('CardVisorOCR')
+    : null;
+  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'review' | 'error' | 'cameraError'>('idle');
+
+  async function scan() {
+    if (!nativeScanner?.extractTextFromImage || scanState === 'busy') return;
+    let photo: string | undefined;
+    setScanState('busy');
+    try {
+      const picker = await import('expo-image-picker');
+      const current = await picker.getCameraPermissionsAsync();
+      const permission = current.granted ? current : await picker.requestCameraPermissionsAsync();
+      if (!permission.granted) { setScanState('denied'); return; }
+      if (nativeScanner.capturePhoto) {
+        photo = (await nativeScanner.capturePhoto()) ?? undefined;
+      } else {
+        const result = await picker.launchCameraAsync({mediaTypes: ['images'], quality: 0.8, exif: false});
+        if (!result.canceled) photo = result.assets[0]?.uri;
+      }
+      if (!photo) { setScanState('idle'); return; }
+      const text = await nativeScanner.extractTextFromImage(photo);
+      const suggestion = text.blocks.flatMap(block => block.split('\n')).map(line => line.trim())
+        .find(line => line.length >= 3 && line.length <= 75 && /\p{L}{3}/u.test(line));
+      if (!suggestion) { setScanState('error'); return; }
+      view.setQuery(suggestion);
+      setScanState('review');
+    } catch { setScanState(photo ? 'error' : 'cameraError'); }
+    finally {
+      if (photo) { try { new File(photo).delete(); } catch { /* The cache may already have been cleared. */ } }
+    }
+  }
+  const label = it ? 'Cerca una carta' : 'Search for a card';
+  return <View style={{gap: 16}}>
+    <Text accessibilityRole="header" style={{fontWeight: '800', fontSize: 24}}>CardVision</Text>
+    {!card && <>
+    <TextInput accessibilityLabel={label} placeholder={label} placeholderTextColor={colors.muted} returnKeyType="search"
+      value={view.query} onChangeText={view.setQuery} onSubmitEditing={() => void view.search()}
+      style={{minHeight: 48, borderWidth: 1, borderColor: colors.muted, borderRadius: 12, paddingHorizontal: 12, color: colors.foreground}} />
+    <Button label={it ? 'Cerca' : 'Search'} onPress={() => void view.search()} disabled={view.query.trim().length < 2} />
+    {nativeScanner?.extractTextFromImage && <Button variant="outline" icon="camera-outline" disabled={scanState === 'busy'}
+      label={scanState === 'busy' ? (it ? 'Lettura in corso…' : 'Reading card…') : (it ? 'Scansiona' : 'Scan')} onPress={() => void scan()} />}
+    {scanState === 'review' && <Text accessibilityLiveRegion="polite">{it ? 'Controlla il nome suggerito e premi Cerca.' : 'Review the suggested name and tap Search.'}</Text>}
+    {scanState === 'denied' && <Text accessibilityLiveRegion="polite">{it ? 'Permesso fotocamera assente. Puoi usare la ricerca manuale.' : 'Camera permission is unavailable. You can search by name.'}</Text>}
+    {scanState === 'cameraError' && <Text style={{color:colors.amber}}>{it ? 'Fotocamera non disponibile. Riprova o cerca per nome.' : 'Camera unavailable. Retry or search by name.'}</Text>}
+    {scanState === 'error' && <Text accessibilityLiveRegion="polite">{it ? 'Carta non leggibile. Riprova o cerca per nome.' : 'Could not read the card. Retry or search by name.'}</Text>}
+    </>}
+    {!card && view.searchState !== 'loading' && !view.results.length && !!view.recent.length && <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+      {view.recent.map(item => <Button key={item} variant="outline" label={item} onPress={() => void view.search(item)} />)}
+      <Button variant="ghost" label={it ? 'Cancella recenti' : 'Clear recent searches'} onPress={view.clearRecent} />
+    </View>}
+    {!card && view.searchState === 'loading' && <Text accessibilityLiveRegion="polite">{it ? 'Ricerca in corso…' : 'Searching…'}</Text>}
+    {!card && view.searchState === 'error' && <Button variant="outline" label={it ? 'Ricerca non disponibile · Riprova' : 'Search unavailable · Retry'} onPress={() => void view.search()} />}
+    {!card && view.searchState === 'done' && !view.results.length && <Text>{it ? 'Nessuna carta trovata.' : 'No cards found.'}</Text>}
+    {!card && view.results.map(item => <Button key={item.id} variant="outline" label={item.printed_name || item.name} onPress={() => view.select(item)} />)}
+    {card && <>
+      <Button variant="ghost" label={it ? 'Torna ai risultati' : 'Back to results'} onPress={view.back} />
+      <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
+      {inGame && view.tab === 'rulings' && (card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal) && <Image
+        source={{uri: card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal, headers: getRemoteImageHeaders(card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal || '')}}
+        contentFit="contain" alt={card.name} style={{width: 100, height: 140, alignSelf: 'center'}} />}
+      <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
+        {(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
+          label={tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}
+      </View>
+      {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
+      {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
+        const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
+        return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
+          {image && <Image source={{uri: image, headers: getRemoteImageHeaders(image)}} cachePolicy="memory-disk" contentFit="contain" alt={face.printed_name || face.name}
+            style={{width: 176, height: 246, alignSelf: "center", borderRadius: 8}} />}
+          <View style={{gap: 6, flexShrink: 1}}>
+            <Text style={{fontWeight: '700'}}>{face.printed_name || face.name}</Text>
+            <Text style={{color: colors.muted}}>{face.printed_type_line || face.type_line}</Text>
+            {card.lang === 'it' && face.printed_text && <><Text style={{fontWeight:'700'}}>{it ? 'Testo stampato italiano' : 'Italian printed text'}</Text><Text>{face.printed_text}</Text></>}
+            {!!face.oracle_text && <><Text style={{fontWeight:'700'}}>{it ? 'Oracle inglese' : 'English Oracle text'}</Text><Text>{face.oracle_text}</Text></>}
+          </View>
+        </View>;
+      })}
+      {view.tab === 'rulings' && <>
+        {view.rulingState === 'loading' && <Text>{it ? 'Caricamento ruling…' : 'Loading rulings…'}</Text>}
+        {view.rulingState === 'error' && <Button variant="outline" onPress={() => void view.loadRulings(card)}
+          label={it ? 'Ruling non disponibili · Riprova' : 'Rulings unavailable · Retry'} />}
+        {view.rulingState === 'done' && !view.rulings.length && <Text>{it ? 'Nessun ruling per questa carta.' : 'No rulings for this card.'}</Text>}
+        {view.rulings.map((item, index) => <View key={index} style={{gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.surfaceMuted}}>
+          <Text style={{color: colors.muted}}>{item.published_at} · {item.source}</Text><Text style={{lineHeight: 22}}>{item.comment}</Text>
+        </View>)}
+      </>}
+    </>}
+  </View>;
+}
+
+function CardPrices({card, it}: {card: Card; it: boolean}) {
+  const prices = useCardPrices(card, getApiBaseUrl(), it);
+  return <View style={{gap: 14}}>
+    <Text style={{color: colors.muted}}>{prices.printing}</Text>
+    <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
+      {prices.finishes.map(f => <Button key={f.id} label={f.label} variant={prices.finish === f.id ? 'primary' : 'outline'}
+        onPress={() => prices.choose(f.id)} />)}
+    </View>
+    {prices.markets.map(market => <View key={market.name} style={{gap: 9, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border}}>
+      <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 6}}>
+        <Text accessibilityRole="header" style={{fontWeight: '700', fontSize: 18}}>{market.name}</Text>
+        <Text style={{fontSize: 13, color: colors.muted}}>{market.date}</Text>
+      </View>
+      <Text accessibilityLiveRegion="polite" style={{color: colors.muted, fontSize: 13}}>{market.note}</Text>
+      {market.rows.map(([label, amount], index) => <View key={label} style={{flexDirection: 'row', alignItems: 'baseline', gap: 10}}>
+        <Text style={{flex: 1}}>{label}</Text>
+        <Text style={{fontVariant: ['tabular-nums'], fontWeight: '700', fontSize: index ? 16 : 20, color: index ? colors.foreground : colors.primary}}>{amount}</Text>
+      </View>)}
+    </View>)}
+    {prices.failed && <Button label={it ? 'Riprova' : 'Retry'} variant="outline" onPress={prices.retry} />}
+  </View>;
+}

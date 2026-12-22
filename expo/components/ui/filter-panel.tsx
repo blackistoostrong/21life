@@ -40,7 +40,7 @@ export function FilterPanel({ groups, actions, collapsible = false, disclosureLa
 
 const styles = StyleSheet.create({
   actions: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,

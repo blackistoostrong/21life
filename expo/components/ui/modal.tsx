@@ -1,6 +1,7 @@
 import { PropsWithChildren, type ReactNode } from 'react';
 import {
   Modal as RNModal,
+  type ModalProps as NativeModalProps,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -22,6 +23,7 @@ type ModalProps = PropsWithChildren<{
   /** Dialogs are centered and width-constrained; sheets stay anchored to the bottom. */
   presentation?: 'sheet' | 'dialog';
   maxWidth?: number;
+  supportedOrientations?: NativeModalProps['supportedOrientations'];
 }>;
 
 export function Modal({
@@ -32,6 +34,7 @@ export function Modal({
   footer,
   presentation = 'sheet',
   maxWidth = 560,
+  supportedOrientations,
 }: ModalProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -71,6 +74,7 @@ export function Modal({
       transparent
       animationType={reducedMotion ? 'none' : (isDialog ? 'fade' : 'slide')}
       onRequestClose={onClose}
+      supportedOrientations={supportedOrientations}
       statusBarTranslucent
     >
       <KeyboardAvoidingView behavior="padding" style={styles.keyboardAvoid}>

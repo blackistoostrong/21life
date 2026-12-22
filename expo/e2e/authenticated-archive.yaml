@@ -60,20 +60,36 @@ env:
     commands:
       - tapOn:
           id: ".*:id/permission_deny_button"
-- extendedWaitUntil:
-    visible: "Profile|Profilo"
-    timeout: 20000
 - runFlow:
     when:
       visible:
-        text: "Open debugger to view warnings\\."
+        text: "!, Open debugger to view warnings\\."
     commands:
-      - tapOn:
-          text: "!, Open debugger to view warnings\\."
-          point: "93%,50%"
-- tapOn: "Profile|Profilo"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "98%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET !== "string" || MAESTRO_TABLET !== "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "93%,50%"
+      - extendedWaitUntil:
+          notVisible: "!, Open debugger to view warnings\\."
+          timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: tab-profile
+    timeout: 20000
+- tapOn:
+    id: tab-profile
 - assertVisible:
-    text: "Profile|Profilo"
+    id: tab-profile
     selected: true
 - scrollUntilVisible:
     element:
@@ -97,6 +113,11 @@ env:
     notVisible: "IMP synthetic deck 1"
     timeout: 15000
 - tapOn: "Profile|Profilo"
+- extendedWaitUntil:
+    visible:
+      id: tab-profile
+      selected: true
+    timeout: 15000
 - scrollUntilVisible:
     element:
       text: "IMP synthetic deck 1"

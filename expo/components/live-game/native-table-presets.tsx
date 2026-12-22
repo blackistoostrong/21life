@@ -11,7 +11,7 @@ import {useNativeTablePresets} from '@/hooks/use-native-table-presets';
 import {tablePresetLabels} from '@/lib/table-preset-labels';
 import {TABLE_PRESET_LIMIT, TABLE_PRESET_NAME_LIMIT} from '../../../packages/domain/table-presets';
 
-type Props = {
+type Props = { brackets?: Record<string, {bracket: number | null}>;
   groupId: string; userId: string;
   setup: Parameters<typeof useNativeTablePresets>[2];
   scope: Parameters<typeof useNativeTablePresets>[3];
@@ -22,7 +22,7 @@ export function NativeTablePresets(props: Props) {
   return <ScopedNativeTablePresets key={`${props.userId}:${props.groupId}`} {...props} />;
 }
 
-function ScopedNativeTablePresets({groupId, userId, setup, scope, online, disabled}: Props) {
+function ScopedNativeTablePresets({groupId, userId, setup, scope, online, disabled, brackets}: Props) {
   const {language} = useLanguage();
   const labels = tablePresetLabels(language);
   const {controller, snapshot} = useNativeTablePresets(groupId, userId, setup, scope, online);
@@ -54,9 +54,10 @@ function ScopedNativeTablePresets({groupId, userId, setup, scope, online, disabl
           {preview.seats.map((seat, index) => {
             const participant = setup.setupParticipants.find(item => item.key === seat.participantKey);
             const deck = participant?.decks.find(item => item.id === seat.deckId);
+            const bracket = deck ? brackets?.[deck.id]?.bracket : null;
             return <Text key={index} style={styles.row}>
               {labels.seat} {index + 1}: {seat.participantKey ? participant?.name || labels.selectedPlayer : labels.emptySeat}
-              {' · '}{seat.deckId ? deck?.name || labels.selectedDeck : labels.missingDeck}
+              {' · '}{seat.deckId ? deck?.name || labels.selectedDeck : labels.missingDeck}{bracket ? ' (B' + bracket + ')' : ''}
             </Text>;
           })}
           <Text style={styles.muted}>{labels.previewHint}</Text>

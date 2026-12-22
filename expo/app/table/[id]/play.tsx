@@ -1,3 +1,9 @@
+import { syncDetails } from '../../../../packages/domain/recovery-summary';
+import { fetchBalance } from '@/lib/table-balance';
+import type { BalanceData } from '../../../../packages/domain/table-balance';
+import { LiveActionList } from '@/components/live-game/live-action-list';
+import { CardVision } from '@/components/card-vision';
+import { TableVote } from '@/components/live-game/table-vote';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Text } from '@/components/ui/text';
 import { NativeLiveRoundResultDialog } from '@/components/live-game/native-live-round-result-dialog';
@@ -7,7 +13,7 @@ import { NativeTablePresets } from '@/components/live-game/native-table-presets'
 import { useLiveGameCommandScope } from '@/hooks/use-live-game-command-scope';
 import { useLiveSetupMemberSync } from '@/hooks/use-live-setup-member-sync';
 import { useNativeLiveRoundCommands,type NativeRoundPresentationEvent } from '@/hooks/use-native-live-round-commands';
-import { useNativeLiveSession } from '@/hooks/use-native-live-session';
+import { useNativeLiveSession, type NativeRecoveryItem } from '@/hooks/use-native-live-session';
 import { useNativeLiveSetup } from '@/hooks/use-native-live-setup';
 import { useFocusEffect,useLocalSearchParams,useRouter } from 'expo-router';
 
@@ -69,6 +75,16 @@ export default function LiveGameScreen() {
   const router = useRouter();
   const { user, session } = useAuth();
   const currentUserId = user?.id;
+  const [history, setHistory] = useState<{account:string; data: BalanceData} | null>(null);
+  useEffect(() => {
+    if (!currentUserId || !groupId) return;
+    let active = true;
+    void fetchBalance(currentUserId, groupId).then(data => {
+      if (active) setHistory(data ? {account: currentUserId, data} : null);
+    }).catch(() => { if (active) setHistory(null); });
+    return () => {active = false;};
+  }, [currentUserId, groupId]);
+  const figures = history !== null && history.account === currentUserId && history.data.group === groupId ? history.data : null;
   const { epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient, beginCommand: beginLiveCommand } =
     useLiveGameCommandScope(currentUserId, groupId, session);
   const { copy, language } = useLanguage();
@@ -95,18 +111,28 @@ const {playerCount, layoutVariant, setLayoutVariant, seatSetups, setupReadyKey, 
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [showExitChoice, setShowExitChoice] = useState(false);
   const [showRematch, setShowRematch] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [syncOpen,setSyncOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedGame, setCompletedGame] = useState<LiveGameRecord | null>(null);
   const [completedDurationSeconds, setCompletedDurationSeconds] = useState(0);
-  const [showClearRecoveryConfirm, setShowClearRecoveryConfirm] = useState(false);
+  const [selectedRecovery, selectRecovery] = useState<NativeRecoveryItem | null>(null);
+  const recoveryDate = selectedRecovery ? new Date(selectedRecovery.serverRecord.started_at || selectedRecovery.serverRecord.created_at).toLocaleString(language) : '';
+  const recoveryServerDate = selectedRecovery && !selectedRecovery.needsCreate
+    ? new Date(selectedRecovery.serverRecord.updated_at).toLocaleString(language) : null;
   const rouletteTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const previousActivePlayerCountRef = useRef<number | null>(null);
   const onRemoteCompleted=useCallback((remote:LiveGameRecord)=>{
+ setSyncOpen(false);
+ setCardsOpen(false);
+ setActionsOpen(false);
  setCompletedGame(remote);setCompletedDurationSeconds(getGameDurationSeconds(remote.started_at,remote.ended_at??new Date().toISOString()));
  setShowEndGame(false);setShowRematch(true);
 },[setCompletedGame,setCompletedDurationSeconds,setShowEndGame,setShowRematch]);
 const liveSession=useNativeLiveSession({groupId,currentUserId,hasCompletedGame:Boolean(completedGame),setSetupRetry,onRemoteCompleted,
  scope:{epoch:liveScopeEpoch,isCurrent:isLiveScopeCurrent,bindClient:bindLiveClient}});
-const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
+const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersistenceAvailable, booting, syncStatus, syncError, authenticationRequired, networkOnline, recoveryItems, recoveryCount, archivedPendingCount, syncJournal, enqueueMutation, handleUndo, handleRedo, discardRecovery, discardingRecovery}=liveSession;
 
 
   const openEndGameModal = useCallback((state: LiveGameState) => {
@@ -144,7 +170,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
   useLayoutEffect(() => {
     setShowEndGame(false); setShowRematch(false); setCompletedGame(null);
-    setShowDiscardConfirm(false); setShowExitChoice(false); setShowClearRecoveryConfirm(false);
+    setShowDiscardConfirm(false); setShowExitChoice(false); selectRecovery(null);
     setEndWinnerKey(''); setEndIsDraw(false); setEndWinCondition(null);
 
     setPendingEliminate(null); setDamagePulse({}); setRandomHighlight(null); setStartingHighlight(null);
@@ -235,7 +261,7 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
     runRoulette(pool, key, 'starting');
   }, [runRoulette]);
  const onRoundEvent=useCallback((event:NativeRoundPresentationEvent)=>{
-  if(event.type==='finalizing'){setCompletedGame(event.record);setCompletedDurationSeconds(event.durationSeconds);}
+  if(event.type==='finalizing'){setRecordedHere(event.record.id);setCompletedGame(event.record);setCompletedDurationSeconds(event.durationSeconds);}
   else if(event.type==='completed')setShowRematch(true);
   else if(event.type==='rematch-prepared')setShowRematch(false);
   else{setShowEndGame(false);if(event.type==='discard-finished')setShowDiscardConfirm(false);}
@@ -421,13 +447,15 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           onBack={() => setShowExitChoice(true)}
           canUndo={undoDepth > 0}
           onUndo={handleUndo}
+          onOpenCards={() => setCardsOpen(true)}
+          onOpenActions={() => setActionsOpen(true)}
           canRedo={redoDepth > 0}
           onRedo={handleRedo}
           syncStatus={getLiveGameSyncIndicator(presentationState)}
           syncLabel={presentationCopy.label}
           pendingSyncCount={presentationPendingCount}
           syncError={presentationCopy.hint || (!localPersistenceAvailable ? presentationCopy.label : visibleSyncError)}
-          onRetrySync={() => void syncJournal()}
+          onShowSync={() => setSyncOpen(true)}
           onEndGame={() => openEndGameModal(liveGame.state)}
           onAdjust={handleAdjust}
           onApplyDragDamage={handleApplyDragDamage}
@@ -454,7 +482,25 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           }}
         />
 
-        <Modal
+        {syncOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']}
+          onClose={() => setSyncOpen(false)} footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setSyncOpen(false)} />}>
+          <View style={{gap:14}}>
+            <Text style={{fontWeight:'700',fontSize:20,color:colors.foreground}}>{presentationCopy.label}</Text>
+            {syncDetails(journal.getSnapshot(),presentationPendingCount,networkOnline,language === 'it').map(line =>
+              <Text key={line} style={{color:colors.foreground}}>{line}</Text>)}
+            {!!(presentationCopy.hint || visibleSyncError) && <Text style={{color:colors.amber}}>{presentationCopy.hint || visibleSyncError}</Text>}
+            <Button disabled={syncStatus === 'syncing'} label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} onPress={() => void syncJournal()} />
+          </View>
+        </Modal>}
+        {actionsOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']} onClose={() => setActionsOpen(false)}
+          footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setActionsOpen(false)} />}>
+          <LiveActionList state={liveGame.state} />
+        </Modal>}
+        {cardsOpen && liveGame && <Modal visible supportedOrientations={['portrait','portrait-upside-down','landscape-left','landscape-right']} onClose={() => setCardsOpen(false)}
+        footer={<Button variant="outline" label={language === 'it' ? 'Torna al tavolo' : 'Back to table'} onPress={() => setCardsOpen(false)} />}>
+        <CardVision inGame match={liveGame.id} />
+      </Modal>}
+      <Modal
           visible={showExitChoice}
           onClose={() => setShowExitChoice(false)}
           presentation="dialog"
@@ -572,18 +618,19 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
 
       <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled" contentContainerStyle={[scrollContentStyle, styles.content]}>
           {recoveryCount > 0 ? (
-            <LiveGameRecoveryPanel count={recoveryCount} language={language} syncing={syncStatus === 'syncing'}
-              error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={() => setShowClearRecoveryConfirm(true)} />
+            <LiveGameRecoveryPanel items={recoveryItems} language={language} syncing={syncStatus === 'syncing'}
+              error={visibleSyncError} onSync={() => void syncJournal()} onDiscard={selectRecovery} />
           ) : null}
           <PhyrexianPanel style={styles.setupPanel}>
             <Text style={styles.setupTitle}>{copy('liveGameSetupTitle')}</Text>
             <Text style={styles.setupHint}>{copy('liveGameSetupHint')}</Text>
 
             <SetupRestoreGate ready={setupReadyKey === `${user?.id}:${groupId}`} error={setupRestoreError} language={language} onRetry={() => setSetupRetry(current => current + 1)}>
-            <NativeTablePresets groupId={groupId} userId={currentUserId ?? ''} setup={liveSetup}
+            <NativeTablePresets brackets={figures?.decks} groupId={groupId} userId={currentUserId ?? ''} setup={liveSetup}
               scope={{epoch: liveScopeEpoch, isCurrent: isLiveScopeCurrent, bindClient: bindLiveClient}}
               online={networkOnline} disabled={starting} />
             <LiveGameConfigurator
+              figures={figures} language={language}
               reviewRevision={liveSetup.presetReviewRevision}
               groupId={groupId}
               onOccasionalDeckCreated={deck => setOccasionalDecks(current => [...current.filter(item => item.id !== deck.id), deck])}
@@ -638,13 +685,13 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
           </PhyrexianPanel>
       </KeyboardAwareScrollView>
       <ConfirmModal
-        visible={showClearRecoveryConfirm}
-        title={language === 'it' ? 'Scartare i recuperi?' : 'Discard recovery data?'}
-        message={language === 'it' ? 'I salvataggi non ancora sincronizzati verranno rimossi definitivamente.' : 'Unsynced saves will be permanently removed.'}
+        visible={!!selectedRecovery}
+        title={language === 'it' ? 'Dettagli recupero' : 'Recovery details'}
+        message={`${group?.name || copy('table')} · ${recoveryDate}${recoveryServerDate ? '\n' + (language === 'it' ? 'Ultimo aggiornamento server · ' : 'Last server update · ') + recoveryServerDate : ''}\n${language === 'it' ? 'Scarta elimina definitivamente il salvataggio locale di questa partita.' : 'Discard permanently deletes the local save for this game.'}`}
         icon="warning-outline"
         tone="danger"
-        onClose={() => { if (!discardingRecovery) setShowClearRecoveryConfirm(false); }}
-        actions={[{ label: copy('cancel'), variant: 'ghost', disabled: discardingRecovery, onPress: () => setShowClearRecoveryConfirm(false) }, { label: language === 'it' ? 'Scarta' : 'Discard', variant: 'destructive', disabled: discardingRecovery || syncStatus === 'syncing', onPress: () => { void discardRecovery().then(cleared => { if (cleared && isLiveScopeCurrent()) setShowClearRecoveryConfirm(false); }); } }]}
+        onClose={() => { if (!discardingRecovery) selectRecovery(null); }}
+        actions={[{ label: copy('cancel'), variant: 'ghost', disabled: discardingRecovery, onPress: () => selectRecovery(null) }, { label: language === 'it' ? 'Scarta' : 'Discard', variant: 'destructive', disabled: discardingRecovery || syncStatus === 'syncing', onPress: () => { if (selectedRecovery) void discardRecovery(selectedRecovery).then(() => { if (isLiveScopeCurrent()) selectRecovery(null); }); } }]}
       />
       <Modal
         visible={showRematch}
@@ -652,24 +699,39 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
         presentation="dialog"
         maxWidth={500}
         footer={(
-          <Button
-            label={copy('liveGameDone')}
-            variant="ghost"
-            onPress={() => router.replace(`/table/${groupId}`)}
-          />
+          <View style={styles.rematchActions}>
+            <Button
+              label={copy(starting?'liveGameStarting':'liveGameSameDecks')}
+              disabled={starting}
+              icon="layers-outline"
+              onPress={handleRematchSameDecks}
+            />
+            <Button
+              label={copy('liveGameReselectDecks')}
+              disabled={starting}
+              icon="albums-outline"
+              variant="outline"
+              onPress={handleRematchReselect}
+            />
+            <Button label={copy('liveGameDone')} variant="ghost" disabled={starting}
+              onPress={() => router.replace(`/table/${groupId}`)} />
+          </View>
         )}
       >
         <ModalHeader
           title={copy('liveGameAgainTitle')}
           subtitle={`${copy('liveGameAgainHint')}\n${copy('liveGameDuration')}: ${formatGameDuration(completedDurationSeconds)}`}
           icon="refresh-outline"
-          onClose={() => setShowRematch(false)}
         />
         <View style={{gap:10,paddingHorizontal:16,paddingBottom:16}}>
           <Text style={{color:colors.foreground,fontSize:22,fontWeight:'600'}}>{endIsDraw ? (language === 'it' ? 'Pareggio' : 'Draw') : (language === 'it' ? 'Vince ' : 'Winner: ') + (completedGame?.state.players.find(player=>player.participantKey === endWinnerKey)?.displayName ?? '—')}</Text>
           <Text style={{color:colors.muted}}>{language === 'it' ? 'Risultato conservato sul dispositivo. Controlla lo storico del Playgroup per la conferma finale.' : 'Result kept on this device. Check Playgroup history for final confirmation.'}</Text>
           {archivedPendingCount > 0 && <><Text accessibilityLiveRegion="polite" style={{color:colors.amber}}>{archivedPendingCount} {language === 'it' ? 'operazioni in attesa di sincronizzazione' : 'operations waiting to sync'}</Text><Button label={language === 'it' ? 'Riprova sincronizzazione' : 'Retry sync'} variant="outline" onPress={() => void liveSession.flushArchivedOutbox()} /></>}
         </View>
+        {completedGame && recordedHere === completedGame.id && currentUserId && (
+          <View style={{paddingBottom:12}}><TableVote key={completedGame.id} account={currentUserId}
+            group={completedGame.group_id} live={completedGame.id} /></View>
+        )}
         {completedGame ? (
           <LiveGameRecapView
             record={completedGame}
@@ -680,21 +742,6 @@ const {journal, liveGame, undoDepth, redoDepth, pendingSyncCount, localPersisten
             }}
           />
         ) : null}
-        <View style={styles.rematchActions}>
-          <Button
-            label={copy(starting?'liveGameStarting':'liveGameSameDecks')}
-            disabled={starting}
-            icon="layers-outline"
-            onPress={handleRematchSameDecks}
-          />
-          <Button
-            label={copy('liveGameReselectDecks')}
-            disabled={starting}
-            icon="albums-outline"
-            variant="outline"
-            onPress={handleRematchReselect}
-          />
-        </View>
       </Modal>
     </Screen>
   );

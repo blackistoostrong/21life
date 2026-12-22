@@ -1,3 +1,6 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
+import { BalanceBar } from './balance-bar';
+import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -65,6 +68,8 @@ type Labels = {
 type Props = {
   reviewRevision?: number;
   groupId: string;
+  figures?: BalanceData | null;
+  language?: string;
   onOccasionalDeckCreated: (deck: MemberDeck) => void;
   playerCount: number;
   layoutVariant: TableLayoutVariant;
@@ -90,6 +95,7 @@ function LayoutPreview({ count, variant, orientation }: {
   count: number; variant: TableLayoutVariant; orientation: TableOrientation;
 }) {
   const width = 260;
+  const scale = Math.min(1, Math.max(0.65, (useWindowDimensions().width - 100) / width));
   const height = 220;
   const table = { left: 43, top: 39, width: 174, height: 142 };
   const seats = getSquareTableLayouts(count, 400, 500, variant, orientation).map((seat, index) => ({
@@ -98,7 +104,7 @@ function LayoutPreview({ count, variant, orientation }: {
       ? getLandscapeSeatRotation(seat, 400)
       : getSeatRotation(seat.role, count, variant),
   }));
-  return <View style={{ width, height, alignSelf: 'center' }} accessible={false}>
+  return <View style={{ width, height, alignSelf: 'center', transform: [{scale}] }} accessible={false}>
     <View style={[styles.previewTable, table]}>
       <View style={styles.previewTableInset} />
       <Ionicons name="sparkles-outline" size={18} color="#46685c" />
@@ -121,7 +127,7 @@ function LayoutPreview({ count, variant, orientation }: {
         </View>
         <View style={[styles.previewCard, { left: cardX - 15, top: cardY - 18, borderColor: color, transform: [{ rotate: `${seat.rotation}deg` }] }]}>
           <View style={[styles.previewCardArt, { backgroundColor: color }]} />
-          <Text style={[styles.previewCardNumber, { color }]}>{seat.index + 1}</Text>
+          <Text maxFontSizeMultiplier={1.2} style={[styles.previewCardNumber, { color }]}>{seat.index + 1}</Text>
           <View style={[styles.previewCardLine, { backgroundColor: color }]} />
         </View>
       </View>;
@@ -132,6 +138,8 @@ function LayoutPreview({ count, variant, orientation }: {
 export function LiveGameConfigurator({
   reviewRevision = 0,
   groupId,
+  figures = null,
+  language = 'en',
   onOccasionalDeckCreated,
   playerCount,
   layoutVariant,
@@ -150,10 +158,11 @@ export function LiveGameConfigurator({
   onStart,
   starting,
 }: Props) {
+  const italian = language === 'it';
   const { featureFlags } = useRuntimeConfig();
   const deckSearchEnabled = featureFlags?.deckWizardSearch !== false;
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const compact = isCompactViewport(windowWidth);
+  const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
+  const compact = isCompactViewport(windowWidth) || windowWidth < 400 || fontScale > 1.15;
   const tablet = isTabletViewport(windowWidth);
   const previewOrientation = getViewportTableOrientation(windowWidth, windowHeight);
   const [editingSeat, setEditingSeat] = useState<number | null>(null);
@@ -223,75 +232,41 @@ export function LiveGameConfigurator({
   return (
     <View style={styles.root}>
       <View style={styles.wizardHeader}>
-        <View style={styles.progressRow}>
-          {[0, 1, 2, 3].map((index) => (
-            <View key={index} accessibilityLabel={`${index + 1}: ${[labels.playerCount, labels.startingLife, labels.layout, labels.seats][index]}`} style={[styles.progressStep, index <= step && styles.progressStepActive]}><Text style={[styles.progressNumber, index <= step && styles.progressNumberActive]}>{index + 1} · {[labels.playerCount, labels.startingLife, labels.layout, labels.seats][index]}</Text></View>
-          ))}
-        </View>
-        <Pressable
-          style={({ pressed }) => [styles.resetButton, pressed && styles.interactivePressed]}
-          disabled={creatingDeck} onPress={() => { if (!creatingDeck) onReset(); }}
-        >
-          <Ionicons name="refresh-outline" size={15} color={colors.muted} />
+        <Text style={styles.stepText} accessibilityLabel={(italian ? 'Passaggio ' : 'Step ') + (step + 1) + (italian ? ' di 4' : ' of 4')}>
+          {step + 1} / 4
+        </Text>
+        <Pressable accessibilityRole="button" style={({pressed}) => [styles.resetButton, pressed && styles.interactivePressed]}
+          disabled={creatingDeck} onPress={() => { if (!creatingDeck) onReset(); }}>
+          <Ionicons name="refresh-outline" size={17} color={colors.muted} />
           <Text style={styles.resetText}>{labels.reset}</Text>
         </Pressable>
       </View>
-
+      <View style={styles.progressRow}>
+        {[0,1,2,3].map(index => <View key={index} style={[styles.progressStep, index <= step && styles.progressStepActive]} />)}
+      </View>
       <View style={styles.sectionHeader}>
-        <View style={styles.stepBadge}><Text style={styles.stepText}>{step + 1}</Text></View>
-        <Text style={styles.sectionTitle}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
           {[labels.playerCount, labels.startingLife, labels.layout, labels.seats][step]}
         </Text>
       </View>
 
       {step === 0 ? <View style={styles.choiceStage}>
         <View style={styles.choiceHero}><LayoutPreview count={playerCount} variant={playerCount === 2 ? 'classic' : layoutVariant} orientation="portrait" /></View>
-        <View style={styles.countRow}>
-        {[2, 3, 4, 5, 6].map((count) => (
-          <Pressable
-            key={count}
-            accessibilityRole="button"
-            accessibilityLabel={`${labels.playerCount}: ${count}`}
-            accessibilityState={{ selected: count === playerCount, disabled: creatingDeck }}
-            disabled={creatingDeck} onPress={() => { if (!creatingDeck) onPlayerCountChange(count); }}
-            style={({ pressed }) => [
-              styles.countButton,
-              count === playerCount && styles.countButtonActive,
-              pressed && styles.interactivePressed,
-            ]}
-          >
-            <Ionicons name="person" size={16} color={count === playerCount ? colors.primaryLight : colors.muted} />
-            <Text style={[styles.countText, count === playerCount && styles.countTextActive]}>{count}</Text>
-          </Pressable>
-        ))}
-      </View></View> : null}
+        <ChoiceMenu label={labels.playerCount} value={playerCount} disabled={creatingDeck}
+          options={[2, 3, 4, 5, 6].map(value => ({ value, label: String(value), testID: `player-count-option-${value}` }))}
+          onChange={onPlayerCountChange} />
+      </View> : null}
 
       {step === 1 ? <View style={styles.lifeStep}>
         <View style={styles.lifeHero}>
           <View style={styles.lifeEmblem}><Ionicons name="heart" size={36} color="#fda4af" /></View>
-          <Text style={styles.lifeHeroValue}>{startingLife}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.lifeHeroValue}>{startingLife}</Text>
           <Text style={styles.choiceCaption}>{labels.startingLife}</Text>
           <View style={styles.miniPlayers}>{Array.from({ length: playerCount }, (_, index) => <Ionicons key={index} name="person" size={18} color={SEAT_COLORS[index]} />)}</View>
         </View>
-        <View style={styles.lifeRow}>
-          {lifePresets.map((life) => (
-            <Pressable
-              key={life}
-              accessibilityRole="radio"
-              accessibilityState={{checked: startingLife === life, disabled: creatingDeck}}
-              accessibilityLabel={`${labels.startingLife}: ${life}`}
-              disabled={creatingDeck} onPress={() => { if (!creatingDeck) onStartingLifeChange(life); }}
-              style={({ pressed }) => [
-                styles.lifeButton,
-                startingLife === life && styles.lifeButtonActive,
-                pressed && styles.interactivePressed,
-              ]}
-            >
-                <Ionicons name="heart" size={14} color={startingLife === life ? '#fb7185' : colors.muted} />
-                <Text style={[styles.countText, startingLife === life && styles.countTextActive]}>{life}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <ChoiceMenu label={labels.startingLife} value={startingLife} disabled={creatingDeck}
+          options={(isCustomLife ? [...lifePresets, startingLife] : lifePresets).map(value => ({ value, label: String(value) }))}
+          onChange={onStartingLifeChange} />
         <TextInput
           value={isCustomLife ? customLife : ''}
           onChangeText={(value) => {
@@ -307,31 +282,10 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 2 ? <View style={styles.layoutOptions}>
-        {(playerCount === 2 ? ['classic'] as const : ['classic', 'opposed'] as const).map((variant) => (
-          <Pressable
-            key={variant}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: layoutVariant === variant }}
-            disabled={creatingDeck} onPress={() => { if (!creatingDeck) onLayoutChange(variant); }}
-            style={({ pressed }) => [
-              styles.layoutOption,
-              layoutVariant === variant && styles.layoutOptionActive,
-              pressed && styles.interactivePressed,
-            ]}
-          >
-            <View style={styles.layoutLabelRow}>
-              <Text style={[styles.layoutLabel, layoutVariant === variant && styles.layoutLabelActive]}>
-                {variant === 'classic' ? labels.classic : labels.opposed}
-              </Text>
-              <Ionicons
-                name={layoutVariant === variant ? 'checkmark-circle' : 'ellipse-outline'}
-                size={23}
-                color={layoutVariant === variant ? colors.primaryLight : colors.muted}
-              />
-            </View>
-            <LayoutPreview count={playerCount} variant={variant} orientation={playerCount === 2 ? 'portrait' : previewOrientation} />
-          </Pressable>
-        ))}
+        <LayoutPreview count={playerCount} variant={layoutVariant} orientation={playerCount === 2 ? 'portrait' : previewOrientation} />
+        {playerCount !== 2 && <ChoiceMenu label={labels.layout} value={layoutVariant} disabled={creatingDeck}
+          options={[{ value: 'classic', label: labels.classic }, { value: 'opposed', label: labels.opposed }] as const}
+          onChange={onLayoutChange} />}
       </View> : null}
 
       {step === 3 ? <View style={styles.seatStage}>
@@ -350,19 +304,41 @@ export function LiveGameConfigurator({
         })}
       </View> : null}
 
-      <View style={styles.wizardActions}>
+      {step === 3 && <View style={{gap: 8}}>
+        <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
+        <BalanceBar value={balance(seats, figures).v4} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
+
+        {figures && <Text style={{color: colors.muted, fontSize: 13}}>{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</Text>}
+        {figures && balance(seats, figures).decks.map((deck,i) => {
+          if (!deck.deckId) return null;
+          const {color, label} = deckIndicator(deck);
+          const key = seats[i].participantKey;
+          const player = key ? participantByKey.get(key) : null;
+          const name = player?.decks.find(entry => entry.id === deck.deckId)?.commander;
+          return (
+          <Pressable key={i} accessibilityRole="button" onPress={() => openSeat(i)} disabled={creatingDeck}
+            style={{minHeight: 48, paddingVertical: 8, gap: 4, borderTopColor: colors.border, borderTopWidth: 1}}>
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+              <View style={{width: 4, height: 22, borderRadius: 2, backgroundColor: color}} />
+              <Text style={{flex: 1, color: colors.foreground, fontWeight: '700'}}>{i+1} · {name ?? player?.name}</Text>
+              <Text style={{color, fontSize: 19, fontWeight: '700'}}>{label}</Text>
+            </View>
+            <Text style={{color: colors.muted, marginLeft: 14, fontSize: 13, lineHeight: 19}}>{deckDetail(deck, italian)}</Text>
+          </Pressable>); })}
+      </View>}
+      <View style={[styles.wizardActions, compact && styles.modalActionsStacked]}>
         {step > 0 ? (
-          <Button label={labels.back} variant="outline" icon="arrow-back" disabled={creatingDeck} onPress={() => { if (!creatingDeck) setStep((value) => value - 1); }} style={styles.actionButton} />
-        ) : <View style={styles.actionButton} />}
+          <Button label={labels.back} variant="outline" icon="arrow-back" disabled={creatingDeck} onPress={() => { if (!creatingDeck) setStep((value) => value - 1); }} style={compact ? undefined : styles.actionButton} />
+        ) : null}
         {step < 3 ? (
-          <Button label={labels.next} icon="arrow-forward" disabled={creatingDeck} onPress={() => { if (!creatingDeck) setStep((value) => value + 1); }} style={styles.actionButton} />
+          <Button label={labels.next} icon="arrow-forward" disabled={creatingDeck} onPress={() => { if (!creatingDeck) setStep((value) => value + 1); }} style={compact ? undefined : styles.actionButton} />
         ) : (
           <Button
             label={starting ? labels.starting : labels.start}
             icon="play"
             disabled={starting || creatingDeck || !setupComplete}
             onPress={onStart}
-            style={styles.actionButton}
+            style={compact ? undefined : styles.actionButton}
           />
         )}
       </View>
@@ -456,22 +432,30 @@ export function LiveGameConfigurator({
                   onOccasionalDeckCreated(deck);
                   if (draftPlayerRef.current === `user:${deck.user_id}`) { setDraftDeck(deck.id); setDeckSearch(''); }
                 }} /> : null}
-                {filteredDecks.map((deck) => (
+                {filteredDecks.map((deck) => {
+                  const preview = alternative(seats, figures, editingSeat ?? -1, deck.id);
+                  return (
                   <CompactDeckCard
                     key={deck.id}
                     artUri={deck.commander_image}
                     title={deck.name}
                     commander={deck.commander}
                     onPress={() => { if (!creatingDeck) setDraftDeck(deck.id); }}
-                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}`}
+                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}${preview.label ? " " + preview.label : ""}`}
                     style={draftDeck === deck.id ? styles.deckOptionActive : undefined}
-                    trailing={<Ionicons
+                    trailing={<View style={{alignItems:"center",width:56}}>
+                    <Ionicons
                       name={draftDeck === deck.id ? 'checkmark-circle' : 'ellipse-outline'}
                       size={23}
                       color={draftDeck === deck.id ? colors.primaryLight : colors.muted}
-                    />}
+                    />
+                    {preview.value !== null && <View style={{width:54}}>
+                      <BalanceBar compact label={italian ? "Equilibrio previsto" : "Predicted balance"} value={preview.value} />
+                      {preview.label && <Text style={{fontSize:12,textAlign:"center",color:colors.foreground}}>{preview.label}</Text>}
+                    </View>}
+                    </View>}
                   />
-                ))}
+                );})}
                 {filteredDecks.length === 0 ? (
                   <Text style={styles.emptyDeckSearch}>{labels.noDecksMatchSearch}</Text>
                 ) : null}
@@ -491,7 +475,7 @@ export function LiveGameConfigurator({
                 if (editingSeat !== null) onAssignSeat(editingSeat, null, null);
                 setEditingSeat(null);
               }}
-              style={styles.actionButton}
+              style={compact ? undefined : styles.actionButton}
             />
           ) : null}
           <Button
@@ -503,7 +487,7 @@ export function LiveGameConfigurator({
               onAssignSeat(editingSeat, draftPlayer, draftDeck);
               setEditingSeat(null);
             }}
-            style={styles.actionButton}
+            style={compact ? undefined : styles.actionButton}
           />
         </View>
       </Modal>
@@ -517,23 +501,20 @@ const styles = StyleSheet.create({
   choiceHero: { borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardElevated, paddingVertical: 12 },
   lifeHero: { alignItems: 'center', gap: 10, borderRadius: 22, borderWidth: 1, borderColor: colors.lifeBorder, backgroundColor: colors.lifeSurface, padding: 24 },
   lifeEmblem: { width: 66, height: 66, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lifeEmblem },
-  lifeHeroValue: { color: '#fff1f2', fontSize: 52, fontWeight: '900', lineHeight: 60 },
+  lifeHeroValue: { textAlign:"center", color: '#fff1f2', fontSize: 52, fontWeight: '900', lineHeight: 60 },
   choiceCaption: { color: colors.muted, fontSize: 13, fontWeight: '700' },
-  miniPlayers: { flexDirection: 'row', gap: 14, paddingTop: 8 },
-  wizardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  progressRow: { flex: 1, flexDirection: 'row', gap: 5 },
-  progressStep: { flex: 1, minHeight: 54, padding: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border },
+  miniPlayers: { flexWrap:"wrap", justifyContent:"center", flexDirection: 'row', gap: 14, paddingTop: 8 },
+  wizardHeader: { flexDirection: 'row', flexWrap:'wrap', alignItems: 'center', justifyContent:'space-between', gap: spacing.sm },
+  progressRow: { flexDirection: 'row', gap: 5 },
+  progressStep: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.border },
   progressStepActive: { backgroundColor: colors.primary },
-  progressNumber: { color: colors.muted, fontSize: 11, fontWeight: '600', textAlign: 'center' },
-  progressNumberActive: { color: colors.primaryForeground },
   interactivePressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
-  stepBadge: { width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primaryLight, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 7, elevation: 4 },
-  stepText: { color: colors.primaryForeground, fontSize: 12, fontWeight: '900' },
+  stepText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
   sectionTitle: { flex: 1, color: colors.foreground, fontSize: 20, fontWeight: '800' },
-  resetButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.surfaceMuted },
-  resetText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
-  countRow: { flexDirection: 'row', gap: spacing.sm },
+  resetButton: { minHeight:44, flexShrink:1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.surfaceMuted },
+  resetText: { flexShrink:1, color: colors.muted, fontSize: 14, fontWeight: '700' },
+  countRow: { flexDirection: 'row', gap: 4 },
   lifeStep: { gap: spacing.md },
   lifeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   lifeButton: { minWidth: 58, minHeight: 62, gap: 3, paddingHorizontal: spacing.md, borderRadius: 18, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardInset },
@@ -556,7 +537,7 @@ const styles = StyleSheet.create({
   previewCardNumber: { fontSize: 11, fontWeight: '900', lineHeight: 12 },
   previewCardLine: { width: 12, height: 2, opacity: 0.6, borderRadius: 1 },
   layoutLabelRow: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  layoutLabel: { color: colors.muted, fontSize: 12, fontWeight: '800' },
+  layoutLabel: { flex:1, color: colors.muted, fontSize: 15, fontWeight: '800' },
   layoutLabelActive: { color: colors.foreground },
   seatStage: { gap: spacing.sm, padding: spacing.sm, borderRadius: radii.lg, backgroundColor: colors.cardInset, borderWidth: 1, borderColor: colors.border },
   seatStageHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

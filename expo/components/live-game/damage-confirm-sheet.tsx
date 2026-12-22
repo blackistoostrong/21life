@@ -1,6 +1,7 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
 import { useEffect, useState } from 'react';
-import { Modal as RNModal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal as RNModal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DeckImage } from '@/components/deck/deck-image';
 import { Button } from '@/components/ui/button';
@@ -59,7 +60,6 @@ export function DamageConfirmSheet({
     Math.min(quarterTurn ? 340 : 560, (quarterTurn ? width : height) - 64),
   );
   const widePhone = !isIPad && phoneCardWidth >= 440;
-  const straightPhone = !isIPad && !quarterTurn;
   const compactPhone = !isIPad && phoneCardHeight < 310;
   const ipadCardDim = Math.min(
     Math.max(340, Math.min(width, height) - 80),
@@ -164,81 +164,28 @@ export function DamageConfirmSheet({
           </View>
           </View>
 
-          <View style={[styles.optionsColumn, widePhone && styles.optionsColumnWide]}>
-          <View style={[
-            styles.typeSegment,
-            compactPhone && styles.typeSegmentCompact,
-            widePhone && styles.typeSegmentWide,
-            straightPhone && styles.typeSegmentStraight,
-            isIPad && styles.typeSegmentIPad,
-          ]}>
-            {([
-              { value: 'life' as const, label: labels.lifeDamage, icon: 'heart-dislike-outline' as const },
-              { value: 'commander' as const, label: labels.commanderDamage, icon: 'shield-outline' as const },
-              { value: 'infect' as const, label: labels.infectDamage, icon: 'skull-outline' as const },
-            ].filter((option) => commanderMode || option.value !== 'commander')).map((option) => {
-              const active = mode === option.value;
-              return (
-                <Pressable
-                  key={option.value}
-                  style={[
-                    styles.typePill,
-                    compactPhone && styles.typePillCompact,
-                    widePhone && styles.typePillWide,
-                    straightPhone && styles.typePillStraight,
-                    isIPad && styles.typePillIPad,
-                    active && styles.typePillActive,
-                  ]}
-                  onPress={() => {
-                    setMode(option.value);
-                    if (option.value === 'commander') setScope('single');
-                  }}
-                >
-                  <Ionicons name={option.icon} size={isIPad ? 19 : (widePhone || straightPhone) ? 20 : 14} color={active ? colors.primaryForeground : colors.muted} />
-                  <Text
-                    style={[
-                      styles.typePillText,
-                      widePhone && styles.typePillTextWide,
-                      straightPhone && styles.typePillTextStraight,
-                      isIPad && styles.typePillTextIPad,
-                      active && styles.typePillTextActive,
-                    ]}
-                    numberOfLines={2}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.78}
-                  >
-                    {option.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {mode !== 'commander' ? (
-            <View style={[styles.typeSegment, compactPhone && styles.typeSegmentCompact, isIPad && styles.typeSegmentIPad]}>
-              {([
-                { value: 'single' as const, label: labels.thisPlayer },
-                { value: 'opponents' as const, label: labels.eachOpponent },
-                { value: 'all_players' as const, label: labels.everyone },
-              ]).map((option) => {
-                const active = scope === option.value;
-                return (
-                  <Pressable
-                    key={option.value}
-                    style={[styles.scopePill, compactPhone && styles.scopePillCompact, isIPad && styles.scopePillIPad, active && styles.scopePillActive]}
-                    onPress={() => {
-                      setScope(option.value);
-                      if (option.value === 'all_players') setDrain(false);
-                    }}
-                  >
-                    <Text style={[styles.scopeText, isIPad && styles.scopeTextIPad, active && styles.scopeTextActive]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
+          <ScrollView style={{ flexShrink: 1, flexGrow: widePhone ? 1 : 0 }}
+            contentContainerStyle={[styles.optionsColumn, widePhone && styles.optionsColumnWide]}>
+            <ChoiceMenu label={labels.title} value={mode}
+              options={[
+                { value: 'life' as const, label: labels.lifeDamage },
+                { value: 'commander' as const, label: labels.commanderDamage },
+                { value: 'infect' as const, label: labels.infectDamage },
+              ].filter(option => commanderMode || option.value !== 'commander')}
+              onChange={value => {
+                setMode(value);
+                if (value === 'commander') setScope('single');
+              }} />
+            {mode !== 'commander' && <ChoiceMenu label={target.displayName} value={scope}
+              options={[
+                { value: 'single', label: labels.thisPlayer },
+                { value: 'opponents', label: labels.eachOpponent },
+                { value: 'all_players', label: labels.everyone },
+              ] as const}
+              onChange={value => {
+                setScope(value);
+                if (value === 'all_players') setDrain(false);
+              }} />}
 
           <Pressable
               style={[styles.drainToggle, compactPhone && styles.drainToggleCompact, drain && styles.drainToggleActive]}
@@ -260,7 +207,7 @@ export function DamageConfirmSheet({
               </View>
               <Ionicons name={drain ? 'flash' : 'flash-outline'} size={19} color={drain ? '#f5d0fe' : colors.muted} />
             </Pressable>
-          </View>
+          </ScrollView>
           </View>
 
           <View style={[styles.footerRow, compactPhone && styles.footerRowCompact, isIPad && styles.footerRowIPad]}>
@@ -480,129 +427,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 17,
   },
-  typeSegment: {
-    flexDirection: 'row',
-    gap: 4,
-    backgroundColor: colors.cardInset,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 4,
-    overflow: 'hidden',
-  },
-  typeSegmentIPad: {
-    gap: 6,
-    padding: 6,
-  },
-  typeSegmentCompact: {
-    gap: 2,
-    padding: 2,
-  },
-  typeSegmentWide: {
-    minHeight: 68,
-  },
-  typeSegmentStraight: {
-    minHeight: 174,
-    flexDirection: 'column',
-    gap: 4,
-    padding: 4,
-  },
   optionsColumn: {
     gap: 4,
   },
-  optionsColumnWide: {
-    flex: 1.2,
-    justifyContent: 'center',
-    gap: 5,
-  },
-  typePill: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderRadius: radii.md,
-    minHeight: 38,
-    paddingVertical: 7,
-    paddingHorizontal: spacing.xs,
-    overflow: 'hidden',
-  },
-  typePillIPad: {
-    minHeight: 52,
-  },
-  typePillCompact: {
-    minHeight: 28,
-    paddingVertical: 2,
-  },
-  typePillWide: {
-    minHeight: 64,
-    flexDirection: 'column',
-    gap: 3,
-    paddingVertical: 5,
-    paddingHorizontal: 4,
-  },
-  typePillStraight: {
-    width: '100%',
-    minHeight: 52,
-    flexDirection: 'row',
-    gap: 8,
-    paddingVertical: 7,
-    paddingHorizontal: spacing.md,
-  },
-  typePillActive: {
-    backgroundColor: colors.primary,
-  },
-  typePillText: {
-    color: colors.muted,
-    fontSize: 10,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  typePillTextWide: {
-    width: '100%',
-    fontSize: 11,
-    lineHeight: 13,
-  },
-  typePillTextStraight: {
-    width: 'auto',
-    fontSize: 12,
-    lineHeight: 15,
-  },
-  typePillTextIPad: {
-    fontSize: 13,
-  },
-  typePillTextActive: {
-    color: colors.primaryForeground,
-  },
-  scopePill: {
-    flex: 1,
-    minHeight: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.xs,
-  },
-  scopePillIPad: {
-    minHeight: 48,
-  },
-  scopePillCompact: {
-    minHeight: 26,
-  },
-  scopePillActive: {
-    backgroundColor: colors.selectionTintStrong,
-  },
-  scopeText: {
-    color: colors.muted,
-    fontSize: 11,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  scopeTextIPad: {
-    fontSize: 13,
-  },
-  scopeTextActive: {
-    color: colors.foreground,
-  },
+  optionsColumnWide: { gap: 5 },
   footerRow: {
     flexDirection: 'row',
     gap: spacing.sm,

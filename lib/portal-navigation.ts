@@ -8,7 +8,7 @@ export const ADMIN_PORTAL_LINKS = [
 
 /** Management chrome stays outside page loading/error states; games keep their full-screen surface. */
 export function usesPortalChrome(pathname: string) {
-  return pathname === '/dashboard' || pathname === '/profile' || pathname.startsWith('/profile/')
+  return pathname === '/cards' || pathname === '/dashboard' || pathname === '/profile' || pathname.startsWith('/profile/')
     || pathname.startsWith('/admin/') || /^\/table\/[^/]+$/.test(pathname);
 }
 

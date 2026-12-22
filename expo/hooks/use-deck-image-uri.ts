@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image } from 'expo-image';
 import {
   initDeckImageCache,
   invalidateDeckImageCacheEntry,
@@ -76,7 +75,6 @@ export function useDeckImageUri(
           setLoading(true);
           setResolvedUri(null);
           await invalidateDeckImageCacheEntry(remoteUrl, commanderName, cached);
-          await Image.clearMemoryCache().catch(() => false);
           if (cancelled) return;
 
           try {
@@ -144,7 +142,6 @@ export function useDeckImageUri(
     setResolvedUri(null);
     setForceNameFallback(true);
     void invalidateDeckImageCacheEntry(remoteUrl, commanderName, failedUri)
-      .then(() => Image.clearMemoryCache().catch(() => false))
       .finally(() => setRetryVersion((version) => version + 1));
   }, [commanderName, remoteUrl, resolvedUri]);
 

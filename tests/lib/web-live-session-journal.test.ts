@@ -92,3 +92,27 @@ it('replays current pending mutations over the authoritative snapshot and restor
   expect(restored.getSnapshot().mutations).toEqual(owner.getSnapshot().mutations);expect(life(restored)).toBe(37);
   expect(restored.applyRemote({...remote,id:'other'})).toBe(false);
 });
+
+it('keeps the newest server revision and queued edits when delayed or terminal records arrive', () => {
+  const owner = createWebLiveSessionJournal('group', 'alice');
+  owner.activate();
+  const initial = fixture();
+  owner.start(initial);
+  owner.acceptCreated(initial);
+  owner.enqueue({ type: 'adjust', targetKey: 'user:alice', amount: 2, mode: 'life' });
+  const newer = { ...initial, state: applyLiveGameMutation(initial.state, {
+    type: 'adjust', targetKey: 'user:alice', amount: 4, mode: 'life',
+  }) };
+  expect(owner.applyRemote(newer)).toBe(true);
+  expect(owner.applyRemote(initial)).toBe(false);
+  expect(owner.applyRemote(newer)).toBe(false);
+  expect(owner.applyRemote({ ...newer, status: 'ended' })).toBe(false);
+  expect(owner.applyRemote({ ...newer, group_id: 'other' })).toBe(false);
+  expect(owner.resume(initial)).toBe(true);
+  expect(owner.readSaved().journal?.serverRecord.state.version).toBe(newer.state.version);
+  expect(owner.getSnapshot().mutations).toHaveLength(1);
+  expect(life(owner)).toBe(34);
+  owner.deactivate();
+  expect(owner.applyRemote(newer)).toBe(false);
+  expect(owner.resume(newer)).toBe(false);
+});

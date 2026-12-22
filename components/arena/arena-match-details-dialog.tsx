@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import { useLanguage } from '@/components/language-provider';
 import type { useArenaMatchDetails } from '@/hooks/use-arena-match-details';
 import type { Match } from '@/lib/types/arena-match';
@@ -12,9 +13,9 @@ import { buildHistoricalLiveGameRecord } from '@/lib/live-game-recap';
 import { format } from 'date-fns';
 import { BarChart3, Clock3 } from 'lucide-react';
 
-type Props = { controls: ReturnType<typeof useArenaMatchDetails>; groupName: string;
+type Props = { balance?: ReactNode; controls: ReturnType<typeof useArenaMatchDetails>; groupName: string;
   getWinConditionLabel: (condition: Match['win_condition']) => string };
-export function ArenaMatchDetailsDialog({ controls, groupName, getWinConditionLabel }: Props) {
+export function ArenaMatchDetailsDialog({ balance, controls, groupName, getWinConditionLabel }: Props) {
   const { copy: t } = useLanguage();
   const { detailsMatch, setDetailsMatch, detailsLiveGame, detailsRecapLoading } = controls;
   return <>{detailsMatch && (
@@ -35,6 +36,7 @@ export function ArenaMatchDetailsDialog({ controls, groupName, getWinConditionLa
               </Button>
             </div>
             <div className="max-h-[75vh] space-y-4 overflow-y-auto p-5">
+              {balance}
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-border/70 bg-background/35 p-3">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" />{t({ it: 'Durata', en: 'Duration' })}</p>

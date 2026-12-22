@@ -9,14 +9,14 @@ import type {WebTrackerSetupController} from '@/hooks/use-web-tracker-setup';
 import {tablePresetLabels} from '@/lib/table-preset-labels';
 import {TABLE_PRESET_LIMIT, TABLE_PRESET_NAME_LIMIT} from '../../packages/domain/table-presets';
 
-type Props = {groupId: string; userId: string; setup: WebTrackerSetupController; online: boolean; disabled: boolean};
+type Props = { brackets?: Record<string, {bracket: number | null}>;groupId: string; userId: string; setup: WebTrackerSetupController; online: boolean; disabled: boolean};
 
 /** The keyed opening discards private form state immediately on account/group change. */
 export function WebTablePresets(props: Props) {
   return <ScopedWebTablePresets key={`${props.userId}:${props.groupId}`} {...props} />;
 }
 
-function ScopedWebTablePresets({groupId, userId, setup, online, disabled}: Props) {
+function ScopedWebTablePresets({groupId, userId, setup, online, disabled, brackets}: Props) {
   const {language} = useLanguage();
   const labels = tablePresetLabels(language);
   const {controller, snapshot} = useWebTablePresets(groupId, userId, setup, online);
@@ -56,9 +56,10 @@ function ScopedWebTablePresets({groupId, userId, setup, online, disabled}: Props
             {preview.seats.map((seat, index) => {
               const participant = setup.participants.find(item => item.key === seat.participantKey);
               const deck = participant?.decks.find(item => item.id === seat.deckId);
+            const bracket = deck ? brackets?.[deck.id]?.bracket : null;
               return <li key={index} className="rounded-lg border border-border p-3 text-sm">
                 {labels.seat} {index + 1}: {seat.participantKey ? participant?.displayName || labels.selectedPlayer : labels.emptySeat}
-                {' · '}{seat.deckId ? deck?.name || labels.selectedDeck : labels.missingDeck}
+                {' · '}{seat.deckId ? deck?.name || labels.selectedDeck : labels.missingDeck}{bracket ? ' (B' + bracket + ')' : ''}
               </li>;
             })}
           </ol>
