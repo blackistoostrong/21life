@@ -1,3 +1,4 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { BalanceBar } from './balance-bar';
 import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
 import { Text } from '@/components/ui/text';
@@ -251,25 +252,10 @@ export function LiveGameConfigurator({
 
       {step === 0 ? <View style={styles.choiceStage}>
         <View style={styles.choiceHero}><LayoutPreview count={playerCount} variant={playerCount === 2 ? 'classic' : layoutVariant} orientation="portrait" /></View>
-        <View style={styles.countRow}>
-        {[2, 3, 4, 5, 6].map((count) => (
-          <Pressable
-            key={count}
-            accessibilityRole="button"
-            accessibilityLabel={`${labels.playerCount}: ${count}`}
-            accessibilityState={{ selected: count === playerCount, disabled: creatingDeck }}
-            disabled={creatingDeck} onPress={() => { if (!creatingDeck) onPlayerCountChange(count); }}
-            style={({ pressed }) => [
-              styles.countButton,
-              count === playerCount && styles.countButtonActive,
-              pressed && styles.interactivePressed,
-            ]}
-          >
-            <Ionicons name="person" size={16} color={count === playerCount ? colors.primaryLight : colors.muted} />
-            <Text style={[styles.countText, count === playerCount && styles.countTextActive]}>{count}</Text>
-          </Pressable>
-        ))}
-      </View></View> : null}
+        <ChoiceMenu label={labels.playerCount} value={playerCount} disabled={creatingDeck}
+          options={[2, 3, 4, 5, 6].map(value => ({ value, label: String(value) }))}
+          onChange={onPlayerCountChange} />
+      </View> : null}
 
       {step === 1 ? <View style={styles.lifeStep}>
         <View style={styles.lifeHero}>
@@ -278,25 +264,9 @@ export function LiveGameConfigurator({
           <Text style={styles.choiceCaption}>{labels.startingLife}</Text>
           <View style={styles.miniPlayers}>{Array.from({ length: playerCount }, (_, index) => <Ionicons key={index} name="person" size={18} color={SEAT_COLORS[index]} />)}</View>
         </View>
-        <View style={styles.lifeRow}>
-          {lifePresets.map((life) => (
-            <Pressable
-              key={life}
-              accessibilityRole="radio"
-              accessibilityState={{checked: startingLife === life, disabled: creatingDeck}}
-              accessibilityLabel={`${labels.startingLife}: ${life}`}
-              disabled={creatingDeck} onPress={() => { if (!creatingDeck) onStartingLifeChange(life); }}
-              style={({ pressed }) => [
-                styles.lifeButton,
-                startingLife === life && styles.lifeButtonActive,
-                pressed && styles.interactivePressed,
-              ]}
-            >
-                <Ionicons name="heart" size={14} color={startingLife === life ? '#fb7185' : colors.muted} />
-                <Text style={[styles.countText, startingLife === life && styles.countTextActive]}>{life}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <ChoiceMenu label={labels.startingLife} value={startingLife} disabled={creatingDeck}
+          options={(isCustomLife ? [...lifePresets, startingLife] : lifePresets).map(value => ({ value, label: String(value) }))}
+          onChange={onStartingLifeChange} />
         <TextInput
           value={isCustomLife ? customLife : ''}
           onChangeText={(value) => {
@@ -312,31 +282,10 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 2 ? <View style={styles.layoutOptions}>
-        {(playerCount === 2 ? ['classic'] as const : ['classic', 'opposed'] as const).map((variant) => (
-          <Pressable
-            key={variant}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: layoutVariant === variant }}
-            disabled={creatingDeck} onPress={() => { if (!creatingDeck) onLayoutChange(variant); }}
-            style={({ pressed }) => [
-              styles.layoutOption,
-              layoutVariant === variant && styles.layoutOptionActive,
-              pressed && styles.interactivePressed,
-            ]}
-          >
-            <View style={styles.layoutLabelRow}>
-              <Text style={[styles.layoutLabel, layoutVariant === variant && styles.layoutLabelActive]}>
-                {variant === 'classic' ? labels.classic : labels.opposed}
-              </Text>
-              <Ionicons
-                name={layoutVariant === variant ? 'checkmark-circle' : 'ellipse-outline'}
-                size={23}
-                color={layoutVariant === variant ? colors.primaryLight : colors.muted}
-              />
-            </View>
-            <LayoutPreview count={playerCount} variant={variant} orientation={playerCount === 2 ? 'portrait' : previewOrientation} />
-          </Pressable>
-        ))}
+        <LayoutPreview count={playerCount} variant={layoutVariant} orientation={playerCount === 2 ? 'portrait' : previewOrientation} />
+        {playerCount !== 2 && <ChoiceMenu label={labels.layout} value={layoutVariant} disabled={creatingDeck}
+          options={[{ value: 'classic', label: labels.classic }, { value: 'opposed', label: labels.opposed }] as const}
+          onChange={onLayoutChange} />}
       </View> : null}
 
       {step === 3 ? <View style={styles.seatStage}>

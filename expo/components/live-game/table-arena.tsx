@@ -1,3 +1,4 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -720,9 +721,13 @@ export function TableArena({
 </View></Modal>
       <Modal visible={manualDamageOpen} onClose={() => setManualDamageOpen(false)}><ModalHeader title={language === 'it' ? 'Assegna danno' : 'Assign damage'} onClose={() => setManualDamageOpen(false)} /><View style={{gap:10}}>
         <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'}</Text>
-        {activePlayers.map(player => <Pressable key={'source'+player.participantKey} style={styles.menuTool} accessibilityRole="radio" accessibilityState={{checked:manualSource===player.participantKey}} onPress={() => setManualSource(player.participantKey)}><Ionicons name={manualSource===player.participantKey?'radio-button-on':'radio-button-off'} size={22} color={colors.primary}/><Text style={{color:colors.foreground}}>{player.displayName}</Text></Pressable>)}
+        <ChoiceMenu label={language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'} value={manualSource}
+          options={activePlayers.map(player => ({ value: player.participantKey, label: player.displayName }))}
+          onChange={value => { setManualSource(value); if (manualTarget === value) setManualTarget(null); }} />
         <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi lo riceve?' : 'Who receives it?'}</Text>
-        {activePlayers.map(player => <Pressable key={'target'+player.participantKey} style={styles.menuTool} disabled={manualSource===player.participantKey} accessibilityRole="radio" accessibilityState={{checked:manualTarget===player.participantKey,disabled:manualSource===player.participantKey}} onPress={() => setManualTarget(player.participantKey)}><Ionicons name={manualTarget===player.participantKey?'radio-button-on':'radio-button-off'} size={22} color={colors.primary}/><Text style={{color:manualSource===player.participantKey?colors.muted:colors.foreground}}>{player.displayName}</Text></Pressable>)}
+        <ChoiceMenu label={language === 'it' ? 'Chi lo riceve?' : 'Who receives it?'} value={manualTarget}
+          options={activePlayers.filter(player => player.participantKey !== manualSource).map(player => ({ value: player.participantKey, label: player.displayName }))}
+          onChange={setManualTarget} />
         <Pressable style={styles.menuTool} accessibilityRole="button" accessibilityState={{disabled:!manualSource||!manualTarget||manualSource===manualTarget}} disabled={!manualSource||!manualTarget||manualSource===manualTarget} onPress={() => {if(manualSource&&manualTarget&&manualSource!==manualTarget){setManualDamageOpen(false);openDamageSheet(manualSource,manualTarget);}}}><Text style={{color:colors.primary,fontSize:16,fontWeight:'600'}}>{language === 'it' ? 'Scegli quantità e conferma' : 'Choose amount and confirm'}</Text></Pressable>
       </View></Modal>
       <DamageDragOverlay
