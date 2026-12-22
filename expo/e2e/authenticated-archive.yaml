@@ -65,9 +65,20 @@ env:
       visible:
         text: "!, Open debugger to view warnings\\."
     commands:
-      - tapOn:
-          text: "!, Open debugger to view warnings\\."
-          point: "93%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "98%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET !== "string" || MAESTRO_TABLET !== "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "93%,50%"
       - extendedWaitUntil:
           notVisible: "!, Open debugger to view warnings\\."
           timeout: 5000
