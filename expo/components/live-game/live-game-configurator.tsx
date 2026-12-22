@@ -492,7 +492,7 @@ export function LiveGameConfigurator({
                     title={deck.name}
                     commander={deck.commander}
                     onPress={() => { if (!creatingDeck) setDraftDeck(deck.id); }}
-                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name} ${preview.label ?? ""}`}
+                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}${preview.label ? " " + preview.label : ""}`}
                     style={draftDeck === deck.id ? styles.deckOptionActive : undefined}
                     trailing={<View style={{alignItems:"center",width:56}}>
                     <Ionicons

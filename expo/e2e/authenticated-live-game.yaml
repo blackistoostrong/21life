@@ -117,7 +117,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 1:.*"
 - tapOn: ${MAESTRO_PLAYER_1}
-- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1( Δ [+-]?[0-9]+)?"
 - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
@@ -125,7 +125,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 2:.*"
 - tapOn: ${MAESTRO_PLAYER_2}
-- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2( Δ [+-]?[0-9]+)?"
 - tapOn: "Confirm|Conferma"
 - runFlow:
     when:
@@ -137,7 +137,7 @@ env:
           direction: DOWN
       - tapOn: "(Seat|Posto) 3:.*"
       - tapOn: ${MAESTRO_PLAYER_3}
-      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 3"
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 3( Δ [+-]?[0-9]+)?"
       - tapOn: "Confirm|Conferma"
       - scrollUntilVisible:
           element:
@@ -145,7 +145,7 @@ env:
           direction: DOWN
       - tapOn: "(Seat|Posto) 4:.*"
       - tapOn: ${MAESTRO_PLAYER_4}
-      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 4"
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 4( Δ [+-]?[0-9]+)?"
       - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
