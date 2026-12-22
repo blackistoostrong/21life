@@ -101,8 +101,12 @@ env:
 - extendedWaitUntil:
     notVisible: "IMP synthetic deck 1"
     timeout: 15000
-- tapOn:
-    id: tab-profile
+- tapOn: "Profile|Profilo"
+- extendedWaitUntil:
+    visible:
+      id: tab-profile
+      selected: true
+    timeout: 15000
 - scrollUntilVisible:
     element:
       text: "IMP synthetic deck 1"
