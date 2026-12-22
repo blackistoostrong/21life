@@ -279,7 +279,7 @@ export function TableArena({
   onAdjustCounter,
   onSetEmblem,
 }: TableArenaProps) {
-  const { copy, language } = useLanguage();
+  const { copy } = useLanguage();
   const [isChoosingActivePlayer, setIsChoosingActivePlayer] = useState(false);
   const [activePickerKey, setActivePickerKey] = useState<ParticipantKey | null>(null);
   const [syncBadgeVisible, setSyncBadgeVisible] = useState(true);
@@ -522,14 +522,14 @@ export function TableArena({
       {expandedToolbar ? <>
         {onOpenCards && <Pressable style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel="CardVision" onPress={onOpenCards}><Ionicons name="albums-outline" size={24} color={colors.foreground} /></Pressable>}
         {onOpenActions && <Pressable style={[styles.toolBtn, styles.toolBtnSurface, toolbarButtonStyle]} accessibilityRole="button"
-          accessibilityLabel={language === 'it' ? 'Azioni recenti' : 'Recent actions'} onPress={onOpenActions}>
+          accessibilityLabel={copy('recentActions')} onPress={onOpenActions}>
           <Ionicons name="time-outline" size={24} color={colors.foreground} />
         </Pressable>}
-        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={language==='it'?'Assegna danno':'Assign damage'} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
+        <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={copy('tools')} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setManualSource(activePlayers[0]?.participantKey??null);setManualTarget(activePlayers[1]?.participantKey??null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.dieOrCoin} onPress={()=>{clearRandomizerTimers();setRandomizerKind(null);setRandomizerResult(null);setRandomizerRolling(false);setRandomizerOpen(true);}}><Ionicons name="diamond-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={labels.randomAll} onPress={()=>{setActivePickerKey(null);onPickRandom();}}><Ionicons name="people-outline" size={24} color={colors.foreground}/></Pressable>
         <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle,activePlayers.length<2&&styles.toolBtnDisabled]} accessibilityRole="button" accessibilityLabel={labels.randomOpponents} accessibilityState={{disabled:activePlayers.length<2}} disabled={activePlayers.length<2} onPress={()=>{setActivePickerKey(null);setIsChoosingActivePlayer(true);void hapticLight();}}><Ionicons name="locate-outline" size={24} color={colors.foreground}/></Pressable>
-      </> : <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Strumenti' : 'Tools'} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>}
+      </> : <Pressable style={[styles.toolBtn,styles.toolBtnSurface,toolbarButtonStyle]} accessibilityRole="button" accessibilityLabel={copy('tableControls')} onPress={() => setToolsOpen(true)}><Ionicons name="ellipsis-horizontal" size={24} color={colors.foreground} /></Pressable>}
       <Pressable
         style={[styles.toolBtn, styles.toolBtnSurface, styles.toolBtnDanger, toolbarButtonStyle]}
         onPress={onEndGame}
@@ -636,18 +636,18 @@ export function TableArena({
         <View accessibilityRole="alert" style={[styles.onboardingCard, { bottom: Math.max(insets.bottom, 8) + toolbarHeight + 8 }]}>
           <View style={styles.onboardingHeader}>
             <Ionicons name="sparkles-outline" size={19} color="#6ee7b7" />
-            <Text style={styles.onboardingTitle}>{language === 'it' ? 'I comandi del tavolo' : 'Table controls'}</Text>
+            <Text style={styles.onboardingTitle}>{copy('closeGuide')}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={language === 'it' ? 'Chiudi guida' : 'Close guide'}
+              accessibilityLabel={copy('holdGuide')}
               onPress={() => { void AsyncStorage.setItem('live-onboarding-v1', 'done'); setLiveOnboardingOpen(false); }}
               hitSlop={touchSlop(30)}
               style={styles.onboardingClose}
             ><Ionicons name="close" size={17} color={colors.foreground} /></Pressable>
           </View>
-          <Text style={styles.onboardingText}>{language === 'it' ? '• Tieni premuto +/− per modificare di 10.' : '• Hold +/− to change by 10.'}</Text>
-          <Text style={styles.onboardingText}>{language === 'it' ? '• Trascina tra giocatori oppure apri Strumenti → Assegna danno.' : '• Drag between players or open Tools → Assign damage.'}</Text>
-          <Text style={styles.onboardingText}>{language === 'it' ? '• La bandierina apre il risultato da confermare.' : '• The flag opens the result for confirmation.'}</Text>
+          <Text style={styles.onboardingText}>{copy('dragGuide')}</Text>
+          <Text style={styles.onboardingText}>{copy('resultGuide')}</Text>
+          <Text style={styles.onboardingText}>{copy('tableTools')}</Text>
         </View>
       ) : null}
 
@@ -657,11 +657,11 @@ export function TableArena({
         </View>
       ) : null}
 
-      <Modal visible={toolsOpen} onClose={() => setToolsOpen(false)}><ModalHeader title={language === 'it' ? 'Strumenti del tavolo' : 'Table tools'} onClose={() => setToolsOpen(false)} /><View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={language === 'it' ? 'Assegna danno' : 'Assign damage'} style={styles.menuTool} disabled={activePlayers.length < 2} onPress={() => {setToolsOpen(false);setManualSource(activePlayers[0]?.participantKey ?? null);setManualTarget(activePlayers[1]?.participantKey ?? null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/><Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Assegna danno' : 'Assign damage'}</Text></Pressable>
+      <Modal visible={toolsOpen} onClose={() => setToolsOpen(false)}><ModalHeader title={copy('assignDamage')} onClose={() => setToolsOpen(false)} /><View style={{gap:8}}><Pressable accessibilityRole="button" accessibilityLabel={copy('tools')} style={styles.menuTool} disabled={activePlayers.length < 2} onPress={() => {setToolsOpen(false);setManualSource(activePlayers[0]?.participantKey ?? null);setManualTarget(activePlayers[1]?.participantKey ?? null);setManualDamageOpen(true);}}><Ionicons name="flash-outline" size={24} color={colors.foreground}/><Text style={{color:colors.foreground,fontSize:16}}>{copy('tools')}</Text></Pressable>
       {onOpenActions && <Pressable style={styles.menuTool} accessibilityRole="button"
         onPress={() => {setToolsOpen(false); onOpenActions();}}>
         <Ionicons name="time-outline" size={24} color={colors.foreground} />
-        <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Azioni recenti' : 'Recent actions'}</Text>
+        <Text style={{color:colors.foreground,fontSize:16}}>{copy('recentActions')}</Text>
       </Pressable>}
       {onOpenCards && <Pressable style={styles.menuTool} accessibilityRole="button"
         onPress={() => {setToolsOpen(false); onOpenCards();}}>
@@ -684,7 +684,7 @@ export function TableArena({
           <Ionicons name="diamond-outline" size={25} color="#ddd6fe" />
           <View style={styles.coinToolBadge} />
         </View>
-      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Sorteggi e dadi' : 'Randomizer and dice'}</Text></Pressable>
+      <Text style={{color:colors.foreground,fontSize:16}}>{copy('randomizerDice')}</Text></Pressable>
 
       <Pressable
         style={styles.menuTool}
@@ -699,7 +699,7 @@ export function TableArena({
           <Ionicons name="dice-outline" size={23} color={colors.foreground} />
           <Ionicons name="people" size={11} color="#99f6e4" style={styles.iconBadge} />
         </View>
-      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Giocatore casuale' : 'Random player'}</Text></Pressable>
+      <Text style={{color:colors.foreground,fontSize:16}}>{copy('liveGameRandomAll')}</Text></Pressable>
 
       <Pressable
         style={styles.menuTool}
@@ -716,19 +716,19 @@ export function TableArena({
           <Ionicons name="dice-outline" size={23} color={colors.foreground} />
           <Ionicons name="locate" size={11} color="#fbbf24" style={styles.iconBadge} />
         </View>
-      <Text style={{color:colors.foreground,fontSize:16}}>{language === 'it' ? 'Avversario casuale' : 'Random opponent'}</Text></Pressable>
+      <Text style={{color:colors.foreground,fontSize:16}}>{copy('randomOpponent')}</Text></Pressable>
 
 </View></Modal>
-      <Modal visible={manualDamageOpen} onClose={() => setManualDamageOpen(false)}><ModalHeader title={language === 'it' ? 'Assegna danno' : 'Assign damage'} onClose={() => setManualDamageOpen(false)} /><View style={{gap:10}}>
-        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'}</Text>
-        <ChoiceMenu label={language === 'it' ? 'Chi infligge il danno?' : 'Who deals the damage?'} value={manualSource}
+      <Modal visible={manualDamageOpen} onClose={() => setManualDamageOpen(false)}><ModalHeader title={copy('tools')} onClose={() => setManualDamageOpen(false)} /><View style={{gap:10}}>
+        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{copy('damageSource')}</Text>
+        <ChoiceMenu label={copy('damageSource')} value={manualSource}
           options={activePlayers.map(player => ({ value: player.participantKey, label: player.displayName }))}
           onChange={value => { setManualSource(value); if (manualTarget === value) setManualTarget(null); }} />
-        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{language === 'it' ? 'Chi lo riceve?' : 'Who receives it?'}</Text>
-        <ChoiceMenu label={language === 'it' ? 'Chi lo riceve?' : 'Who receives it?'} value={manualTarget}
+        <Text accessibilityRole="header" style={{color:colors.foreground,fontSize:18}}>{copy('damageTarget')}</Text>
+        <ChoiceMenu label={copy('damageTarget')} value={manualTarget}
           options={activePlayers.filter(player => player.participantKey !== manualSource).map(player => ({ value: player.participantKey, label: player.displayName }))}
           onChange={setManualTarget} />
-        <Pressable style={styles.menuTool} accessibilityRole="button" accessibilityState={{disabled:!manualSource||!manualTarget||manualSource===manualTarget}} disabled={!manualSource||!manualTarget||manualSource===manualTarget} onPress={() => {if(manualSource&&manualTarget&&manualSource!==manualTarget){setManualDamageOpen(false);openDamageSheet(manualSource,manualTarget);}}}><Text style={{color:colors.primary,fontSize:16,fontWeight:'600'}}>{language === 'it' ? 'Scegli quantità e conferma' : 'Choose amount and confirm'}</Text></Pressable>
+        <Pressable style={styles.menuTool} accessibilityRole="button" accessibilityState={{disabled:!manualSource||!manualTarget||manualSource===manualTarget}} disabled={!manualSource||!manualTarget||manualSource===manualTarget} onPress={() => {if(manualSource&&manualTarget&&manualSource!==manualTarget){setManualDamageOpen(false);openDamageSheet(manualSource,manualTarget);}}}><Text style={{color:colors.primary,fontSize:16,fontWeight:'600'}}>{copy('confirmAmount')}</Text></Pressable>
       </View></Modal>
       <DamageDragOverlay
         visible={Boolean(dragSource)}
