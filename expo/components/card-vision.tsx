@@ -3,7 +3,6 @@ import { getRemoteImageHeaders } from '@/lib/remote-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
-import { File } from 'expo-file-system';
 import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
 import { Platform, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -42,36 +41,22 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const {width} = useWindowDimensions();
   const card = view.card;
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
-    ? requireOptionalNativeModule<{capturePhoto?: () => Promise<string | null>; extractTextFromImage?: (uri: string) => Promise<{blocks: string[]}>}>('CardVisorOCR')
+    ? requireOptionalNativeModule<{scanLive?: (italian: boolean) => Promise<string | null>}>('CardVisorOCR')
     : null;
-  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'review' | 'error' | 'cameraError'>('idle');
+  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'cameraError'>('idle');
 
   async function scan() {
-    if (!nativeScanner?.extractTextFromImage || scanState === 'busy') return;
-    let photo: string | undefined;
+    if (!nativeScanner?.scanLive || scanState === 'busy') return;
     setScanState('busy');
     try {
       const picker = await import('expo-image-picker');
       const current = await picker.getCameraPermissionsAsync();
       const permission = current.granted ? current : await picker.requestCameraPermissionsAsync();
       if (!permission.granted) { setScanState('denied'); return; }
-      if (nativeScanner.capturePhoto) {
-        photo = (await nativeScanner.capturePhoto()) ?? undefined;
-      } else {
-        const result = await picker.launchCameraAsync({mediaTypes: ['images'], quality: 0.8, exif: false});
-        if (!result.canceled) photo = result.assets[0]?.uri;
-      }
-      if (!photo) { setScanState('idle'); return; }
-      const text = await nativeScanner.extractTextFromImage(photo);
-      const suggestion = text.blocks.flatMap(block => block.split('\n')).map(line => line.trim())
-        .find(line => line.length >= 3 && line.length <= 75 && /\p{L}{3}/u.test(line));
-      if (!suggestion) { setScanState('error'); return; }
-      view.setQuery(suggestion);
-      setScanState('review');
-    } catch { setScanState(photo ? 'error' : 'cameraError'); }
-    finally {
-      if (photo) { try { new File(photo).delete(); } catch { /* The cache may already have been cleared. */ } }
-    }
+      const name = await nativeScanner.scanLive(it);
+      if (name) await view.search(name, true);
+      setScanState('idle');
+    } catch { setScanState('cameraError'); }
   }
   const label = it ? 'Cerca una carta' : 'Search for a card';
   return <View style={{gap: 16}}>
@@ -81,12 +66,10 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       value={view.query} onChangeText={view.setQuery} onSubmitEditing={() => void view.search()}
       style={{minHeight: 48, borderWidth: 1, borderColor: colors.muted, borderRadius: 12, paddingHorizontal: 12, color: colors.foreground}} />
     <Button label={it ? 'Cerca' : 'Search'} onPress={() => void view.search()} disabled={view.query.trim().length < 2} />
-    {nativeScanner?.extractTextFromImage && <Button variant="outline" icon="camera-outline" disabled={scanState === 'busy'}
+    {nativeScanner?.scanLive && <Button variant="outline" icon="camera-outline" disabled={scanState === 'busy'}
       label={scanState === 'busy' ? (it ? 'Lettura in corso…' : 'Reading card…') : (it ? 'Scansiona' : 'Scan')} onPress={() => void scan()} />}
-    {scanState === 'review' && <Text accessibilityLiveRegion="polite">{it ? 'Controlla il nome suggerito e premi Cerca.' : 'Review the suggested name and tap Search.'}</Text>}
     {scanState === 'denied' && <Text accessibilityLiveRegion="polite">{it ? 'Permesso fotocamera assente. Puoi usare la ricerca manuale.' : 'Camera permission is unavailable. You can search by name.'}</Text>}
     {scanState === 'cameraError' && <Text style={{color:colors.amber}}>{it ? 'Fotocamera non disponibile. Riprova o cerca per nome.' : 'Camera unavailable. Retry or search by name.'}</Text>}
-    {scanState === 'error' && <Text accessibilityLiveRegion="polite">{it ? 'Carta non leggibile. Riprova o cerca per nome.' : 'Could not read the card. Retry or search by name.'}</Text>}
     </>}
     {!card && view.searchState !== 'loading' && !view.results.length && !!view.recent.length && <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
       {view.recent.map(item => <Button key={item} variant="outline" label={item} onPress={() => void view.search(item)} />)}

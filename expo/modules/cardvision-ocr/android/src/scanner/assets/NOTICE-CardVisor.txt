@@ -1,0 +1,12 @@
+CardVisor recognition data
+
+cardvisor-base.cbix
+Unmodified Cardboard Scanner index-pack.cbix by gingertonik, GPL-3.0.
+https://github.com/gingertonik/cardboard-scanner/tree/22ccf5fb81a1310a0e1fe3fa2eb994f2decfc89a
+The upstream source includes python/tools/build_index_pack.py and python/cardboard/indexpack.py.
+License in GPL-3.0.txt.
+
+cardvisor-extra.json
+Derived identifiers and visual fingerprints from Scryfall by CardVisor.
+Magic: The Gathering and associated symbols are trademarks of Wizards of the Coast.
+CardVisor is unofficial and is not endorsed by Wizards of the Coast or Scryfall.

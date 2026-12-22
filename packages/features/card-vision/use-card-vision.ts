@@ -29,7 +29,7 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
   const detail = useRef<AbortController | null>(null);
   useEffect(() => () => { request.current?.abort(); detail.current?.abort(); }, []);
 
-  async function search(text = query) {
+  async function search(text = query, scanned = false) {
     const value = text.trim();
     if (value.length < 2) return;
     request.current?.abort();
@@ -43,7 +43,15 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
     saveRecent([value, ...recent.filter(item => item !== value)].slice(0, 6));
     try {
       const cards = await searchCards(value, italian, pending.signal);
-      if (!pending.signal.aborted) { setResults(cards); setSearchState('done'); }
+      if (!pending.signal.aborted) {
+        setResults(cards);
+        setSearchState('done');
+        if (scanned) {
+          const exact = cards.filter(item => [item.name, item.printed_name].some(
+            name => name?.toLowerCase() === value.toLowerCase()));
+          if (exact.length === 1) select(exact[0]);
+        }
+      }
     } catch { if (!pending.signal.aborted) setSearchState('error'); }
   }
 
