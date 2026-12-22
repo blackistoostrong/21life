@@ -147,13 +147,14 @@ export function TablePlayersTab({
                 artUri={portrait?.uri}
                 backdrop={portrait ? undefined : <PlayerBackdrop id={stats.key} />}
                 eyebrow={role}
+                playerCard
                 title={stats.displayName}
                 commander={portrait?.name}
                 meta={total + ' · ' + breakdown}
                 badge={number.format(rank)}
                 gamesPlayed={stats.gamesPlayed}
                 wins={stats.wins}
-                accessibilityLabel={[position, stats.displayName, role, portrait?.name, total, resultLabel,
+                accessibilityLabel={[position, stats.displayName, role, total, resultLabel,
                   rate ? labels.winRate + ' ' + rate : unrated].filter(Boolean).join(', ')}
                 trailing={<Text style={styles.playerWinRate}>{rate ?? '—'}</Text>}
               />

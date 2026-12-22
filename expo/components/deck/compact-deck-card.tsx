@@ -10,6 +10,7 @@ type CompactDeckCardProps = {
   backdrop?: ReactNode;
   artUri?: string | null;
   title: string;
+  playerCard?: boolean;
   commander?: string | null;
   eyebrow?: string;
   meta?: string;
@@ -27,6 +28,7 @@ export function CompactDeckCard({
   backdrop,
   artUri,
   title,
+  playerCard = false,
   commander,
   eyebrow,
   meta,
@@ -68,8 +70,10 @@ export function CompactDeckCard({
 
         <View style={styles.copy}>
           {eyebrow ? <Text style={styles.eyebrow} numberOfLines={1}>{eyebrow}</Text> : null}
-          <Text style={styles.title} numberOfLines={1}>{title}</Text>
-          {commander ? <Text style={styles.commander} numberOfLines={1}>{commander}</Text> : null}
+          <Text style={[styles.title, playerCard && styles.playerName]} numberOfLines={playerCard ? 2 : 1}>
+            {title}
+          </Text>
+          {!playerCard && commander ? <Text style={styles.commander} numberOfLines={1}>{commander}</Text> : null}
           {meta ? <Text style={styles.meta} numberOfLines={1}>{meta}</Text> : null}
         </View>
 
@@ -175,6 +179,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontWeight: '800',
   },
+  playerName: { fontSize: 18, lineHeight: 22 },
   commander: {
     color: 'rgba(255,255,255,0.78)',
     fontSize: 11,
