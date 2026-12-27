@@ -20,13 +20,20 @@ async function request<T>(path: string, signal: AbortSignal): Promise<T | null> 
   if (!response.ok) throw Error('Scryfall request failed');
   return response.json();
 }
+async function available<T>(requests: Promise<T>[], signal: AbortSignal) {
+  const results = await Promise.allSettled(requests);
+  const pages = results.flatMap(r => r.status === 'fulfilled' && r.value ? [r.value] : []);
+  if (signal.aborted || (!pages.length && results.some(r => r.status === 'rejected'))) throw Error('Search incomplete');
+  return pages;
+}
+
 export async function searchCards(query: string, italian: boolean, signal: AbortSignal) {
   const phrase = query.replace(/["\\]/g, ' ').trim();
   if (!phrase) return [];
   const queryFor = (language: string) => '?q=' + encodeURIComponent(language + ' "' + phrase + '" game:paper');
   const english = request<Page<Card>>('/cards/search' + queryFor('lang:en'), signal);
   const local = italian ? request<Page<Card>>('/cards/search' + queryFor('lang:it') + '&include_multilingual=true', signal) : null;
-  const [base, translated] = await Promise.all([english, local]);
+  const [translated, base] = await available([local ?? Promise.resolve(null), english], signal);
   const cards = new Map<string, Card>();
   for (const card of [...(translated?.data ?? []), ...(base?.data ?? [])]) {
     const id = card.oracle_id || card.id;
@@ -49,6 +56,12 @@ export async function getRulings(card: Card, signal: AbortSignal) {
 
 export type CardScan = {name:string; confirmed?:string|null; candidates:string[]};
 
+export async function confirmedPrint(id: string, signal: AbortSignal) {
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return null;
+  const card = await request<Card>('/cards/' + id, signal);
+  return card?.id === id ? card : null;
+}
+
 export async function scanPrints(scan:CardScan, italian:boolean, signal:AbortSignal) {
   const name = scan.name.replace(/["\\]/g,' ').trim();
   const search = async (lang:string) => {
@@ -58,29 +71,25 @@ export async function scanPrints(scan:CardScan, italian:boolean, signal:AbortSig
     const cards:Card[] = [];
     while (path && !seen.has(path)) {
       seen.add(path);
-      const page: Page<Card> | null = await request<Page<Card>>(path,signal);
+      const page: Page<Card> | null = await request<Page<Card>>(path,signal).catch(error => {
+        if (!cards.length || signal.aborted) throw error;
+        return null;
+      });
       if (!page) break;
       cards.push(...page.data);
       path = page.next_page;
     }
-    return cards;
+    return cards.length ? cards : null;
   };
-  const cards = await search('en');
+  const pages = await available(italian ? [search('it'), search('en')] : [search('en'), search('it')], signal);
+  const cards = pages.flat();
   const rank = new Map(scan.candidates.map((id,index) => [id,index]));
-  if (italian) {
-    const localized = await search('it');
-    for (const card of localized) {
-      const index = cards.findIndex(c => c.set === card.set && c.collector_number === card.collector_number);
-      if (index < 0) cards.push(card);
-      else {
-        const original = cards[index].id;
-        if (rank.has(original)) rank.set(card.id,rank.get(original)!);
-        if (original !== scan.confirmed) cards[index] = card;
-      }
-    }
+  const prints = new Map<string, number>();
+  for (const card of cards) {
+    const score = rank.get(card.id);
+    if (score !== undefined) prints.set(card.set + '/' + card.collector_number, score);
   }
-  const priority = (card:Card) => {
-    return rank.get(card.id) ?? Infinity;
-  };
+  const priority = (card:Card) => rank.get(card.id) ??
+    ((prints.get(card.set + '/' + card.collector_number) ?? Infinity) + .5);
   return cards.sort((a,b) => priority(a)-priority(b));
 }

@@ -20,7 +20,7 @@ export function TableVote(props: Survey) {
     <legend className="w-full text-center font-semibold">{title}</legend>
     <div className="grid gap-2 min-[400px]:grid-cols-5">
       {labels.map((label,i) => <button key={i} type="button" aria-label={String(i+1) + ', ' + label}
-        aria-pressed={selected === i+1} disabled={phase === 'saving'} onClick={() => void submit(i+1)}
+        aria-pressed={selected === i+1} disabled={phase === 'saving' || phase === 'locked'} onClick={() => void submit(i+1)}
         className="min-h-12 rounded-xl border border-border px-2 text-center font-bold tabular-nums aria-pressed:border-emerald-400 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
         {i+1}<span className="min-[400px]:hidden"> · {label}</span>
       </button>)}
@@ -28,7 +28,7 @@ export function TableVote(props: Survey) {
     <div className="hidden justify-between gap-2 text-sm text-muted-foreground min-[400px]:flex"><span>{labels[0]}</span><span>{labels[4]}</span></div>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span role="status">{selected ? labels[selected-1] : ''} {status}</span>
-      <button type="button" className="min-h-12 px-2" disabled={phase === 'saving'}
+      <button type="button" className="min-h-12 px-2" disabled={phase === 'saving' || phase === 'locked'}
         onClick={() => void submit(phase === 'error' ? selected : null)}>{phase === 'error' ? (it ? 'Riprova' : 'Retry') : action}</button>
     </div>
     {comparison}

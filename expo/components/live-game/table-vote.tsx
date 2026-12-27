@@ -19,9 +19,9 @@ export function TableVote(props: Survey) {
   if (phase === 'skip') return comparison;
   return <View style={{gap: 10, paddingVertical: 8}}>
     <Text style={{fontWeight: '700', textAlign: 'center', fontSize: 16}}>{title}</Text>
-    <RatingPicker value={selected} disabled={phase === 'saving'} onSelect={submit} />
+    <RatingPicker value={selected} disabled={phase === 'saving' || phase === 'locked'} onSelect={submit} />
     {!!status && <Text accessibilityLiveRegion="polite" style={{textAlign: 'center', color: phase === 'error' ? colors.amber : colors.muted}}>{status}</Text>}
-    <Pressable accessibilityRole="button" disabled={phase === 'saving'} onPress={() => void submit(phase === 'error' ? selected : null)}
+    <Pressable accessibilityRole="button" disabled={phase === 'saving' || phase === 'locked'} onPress={() => void submit(phase === 'error' ? selected : null)}
       style={{minHeight: 48, alignItems: 'center', justifyContent: 'center'}}><Text>{phase === 'error' ? (it ? 'Riprova' : 'Retry') : action}</Text></Pressable>
     {comparison}
   </View>;

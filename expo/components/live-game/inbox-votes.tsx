@@ -39,6 +39,7 @@ function Ballots({match, onSaved}: Props) {
         <Text accessibilityLiveRegion="polite" style={{textAlign: 'center',color: colors.muted}}>
           {v.saving === row.match_id ? t.saving : !row.editable ? t.locked : row.rating ? t.saved + ' · ' + t.edit : t.edit}
         </Text>
+        {row.rating && row.average == null ? <Text>{t.waiting}</Text> : null}
         {row.average != null && <Text>{t.average} {row.average.toLocaleString(it?'it':'en')}/5 · {t.replies} {row.responses}</Text>}
         {row.rating && row.editable ? <Button label={t.remove} variant="ghost" disabled={!!v.saving || v.failed} onPress={() => void send(null)} /> : null}
       </View>;

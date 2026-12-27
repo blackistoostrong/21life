@@ -52,12 +52,14 @@ export function useInboxVotes(client: Client, match?: string) {
 
 export function ballotCopy(it:boolean) {
   return it ? {
+    waiting:'La media appare 24 ore dopo il primo voto dell’ultimo partecipante che ha votato.',
     open:'Vota la partita', history:'Vota le partite passate', close:'Chiudi votazione',
     question:'Quanto è stata equilibrata la partita?', edit:'Puoi modificare il voto per 24 ore dal primo invio.',
     locked:'Votazione conclusa', remove:'Rimuovi voto', retry:'Ricarica voti', failed:'Dati non confermati.',
     empty:'Nessuna partita disponibile per il voto.', previous:'Più recenti', next:'Precedenti',
     saved:'Voto salvato', saving:'Invio…', loading:'Caricamento…', average:'Media', replies:'Risposte',
   } : {
+    waiting:'The average appears 24 hours after the latest participant casts their first vote.',
     open:'Rate this game', history:'Rate past games', close:'Close ratings',
     question:'How balanced was this game?', edit:'You can change your rating for 24 hours after your first vote.',
     locked:'Voting closed', remove:'Remove rating', retry:'Reload ratings', failed:'Could not confirm ratings.',

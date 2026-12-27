@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
-import { Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import { Linking, Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { colors } from '@/constants/theme';
@@ -43,7 +43,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
     ? requireOptionalNativeModule<{scanLive?: (italian: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
     : null;
-  const [scanState, setScanState] = useState<'idle' | 'busy' | 'denied' | 'cameraError'>('idle');
+  const [scanState, setScanState] = useState<'idle' | 'busy' | 'blocked' | 'denied' | 'cameraError'>('idle');
 
   async function scan() {
     if (!nativeScanner?.scanLive || scanState === 'busy') return;
@@ -52,9 +52,9 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       const picker = await import('expo-image-picker');
       const current = await picker.getCameraPermissionsAsync();
       const permission = current.granted ? current : await picker.requestCameraPermissionsAsync();
-      if (!permission.granted) { setScanState('denied'); return; }
+      if (!permission.granted) { setScanState(permission.canAskAgain ? 'denied' : 'blocked'); return; }
       const scan = await nativeScanner.scanLive(it);
-      if (scan) await view.search(scan.name, scan);
+      if (scan) void view.search(scan.name, scan);
       setScanState('idle');
     } catch { setScanState('cameraError'); }
   }
@@ -68,6 +68,8 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
     <Button label={it ? 'Cerca' : 'Search'} onPress={() => void view.search()} disabled={view.query.trim().length < 2} />
     {nativeScanner?.scanLive && <Button variant="outline" icon="camera-outline" disabled={scanState === 'busy'}
       label={scanState === 'busy' ? (it ? 'Lettura in corso…' : 'Reading card…') : (it ? 'Scansiona' : 'Scan')} onPress={() => void scan()} />}
+    {scanState === 'blocked' && <Button variant="outline" label={it ? 'Abilita fotocamera nelle impostazioni' : 'Enable camera in settings'}
+      onPress={() => void Linking.openSettings().catch(() => setScanState('cameraError'))} />}
     {scanState === 'denied' && <Text accessibilityLiveRegion="polite">{it ? 'Permesso fotocamera assente. Puoi usare la ricerca manuale.' : 'Camera permission is unavailable. You can search by name.'}</Text>}
     {scanState === 'cameraError' && <Text style={{color:colors.amber}}>{it ? 'Fotocamera non disponibile. Riprova o cerca per nome.' : 'Camera unavailable. Retry or search by name.'}</Text>}
     </>}
@@ -75,17 +77,17 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       {view.recent.map(item => <Button key={item} variant="outline" label={item} onPress={() => void view.search(item)} />)}
       <Button variant="ghost" label={it ? 'Cancella recenti' : 'Clear recent searches'} onPress={view.clearRecent} />
     </View>}
-    {!card && view.searchState === 'loading' && <Text accessibilityLiveRegion="polite">{it ? 'Ricerca in corso…' : 'Searching…'}</Text>}
-    {!card && view.searchState === 'error' && <Button variant="outline" label={it ? 'Ricerca non disponibile · Riprova' : 'Search unavailable · Retry'} onPress={() => void view.search()} />}
+    {!card && view.searchState === 'loading' && <Text accessibilityLiveRegion="polite">{view.searchLabel === 'prints' ? (it ? 'Ricerca edizioni…' : 'Finding printings…') : (it ? 'Ricerca in corso…' : 'Searching…')}</Text>}
+    {!card && view.searchState === 'error' && <Button variant="outline" label={it ? 'Ricerca non disponibile · Riprova' : 'Search unavailable · Retry'} onPress={() => void view.retrySearch()} />}
     {!card && view.searchState === 'done' && !view.results.length && <Text>{it ? 'Nessuna carta trovata.' : 'No cards found.'}</Text>}
     {!card && view.printSearch && <PrintChoices items={view.results} it={it} select={view.select} />}
     {!card && !view.printSearch && view.results.map(item => <Button key={item.id} variant="outline" label={item.printed_name || item.name} onPress={() => view.select(item)} />)}
     {card && <>
-      <Button variant="ghost" label={view.printSearch ? (it ? 'Cambia edizione' : 'Change printing') : (it ? 'Torna ai risultati' : 'Back to results')} onPress={view.back} />
+      <Button variant="ghost" label={view.printSearch ? (it ? 'Cambia edizione' : 'Change printing') : view.results.length ? (it ? 'Torna ai risultati' : 'Back to results') : (it ? 'Nuova ricerca' : 'New search')} onPress={view.back} />
       <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
       {!inGame && <Text style={{color:colors.primary}}>{printingLabel(card)}</Text>}
       {!inGame && !view.printSearch && <Button variant="outline" label={it ? 'Cambia edizione' : 'Change printing'}
-        onPress={() => void view.search(card.name, {name:card.name,candidates:[]})} />}
+        onPress={() => void view.changePrint()} />}
       {inGame && view.tab === 'rulings' && (card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal) && <Image
         source={{uri: card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal, headers: getRemoteImageHeaders(card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal || '')}}
         contentFit="contain" alt={card.name} style={{width: 100, height: 140, alignSelf: 'center'}} />}
@@ -144,7 +146,7 @@ function CardPrices({card, it}: {card: Card; it: boolean}) {
 }
 
 function printingLabel(card: Card) {
-  return card.set_name + ' · ' + card.set.toUpperCase() + ' #' + card.collector_number;
+  return card.set_name + ' · ' + card.set.toUpperCase() + ' #' + card.collector_number + ' · ' + card.lang.toUpperCase();
 }
 
 function PrintChoices({items, it, select}: {items: Card[]; it: boolean; select: (item:Card) => void}) {
@@ -166,7 +168,7 @@ function PrintChoices({items, it, select}: {items: Card[]; it: boolean; select: 
         {uri && <Image source={{uri,headers:getRemoteImageHeaders(uri)}} contentFit="contain" style={{width:64,height:90}} />}
         <View style={{flex:1,gap:5}}>
           <Text style={{fontWeight:'700'}}>{item.set_name}</Text>
-          <Text style={{color:colors.primary}}>{item.set.toUpperCase()} #{item.collector_number}</Text>
+          <Text style={{color:colors.primary}}>{item.set.toUpperCase()} #{item.collector_number} · {item.lang.toUpperCase()}</Text>
         </View>
       </Pressable>;
     })}

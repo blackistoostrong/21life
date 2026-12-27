@@ -3,14 +3,15 @@ export const feedbackLabels = {
   en: ['One deck dominated', 'Mostly one-sided', 'Fairly balanced', 'Balanced', 'Very balanced'],
 };
 export type FeedbackKey = { account: string; group: string; live: string };
-export type Vote = FeedbackKey & { rating: number | null; revision: number; pending: boolean };
+export type Vote = FeedbackKey & { rating: number | null; revision: number; pending: boolean; conflict?: boolean; locked?: boolean };
 type StoragePort = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
   getAllKeys(): Promise<readonly string[]>;
 };
-type Send = (vote: Vote, match: string) => Promise<number>;
+type RemoteVote = { revision: number; rating: number | null; editable: boolean };
+type Send = (vote: Vote, match: string) => Promise<number | RemoteVote>;
 const prefix = (account: string) => '21life:feedback:v1:' + encodeURIComponent(account) + ':';
 const key = (scope: FeedbackKey) => prefix(scope.account) + encodeURIComponent(scope.group) + ':' + encodeURIComponent(scope.live);
 
@@ -40,8 +41,12 @@ export function createFeedbackQueue(storage: StoragePort, send: Send, findMatch?
       if (match) await storage.setItem(key(scope) + ':match', match);
     }
     if (!match) return vote;
-    const revision = await send(vote, match);
-    const saved = { ...vote, revision, pending: false };
+    const result = await send(vote, match);
+    // A newer server revision wins. Only an explicit new choice can replace it.
+    const saved: Vote = typeof result === 'number'
+      ? { ...vote, revision:result, pending:false }
+      : { ...vote, revision:result.revision, rating:result.rating, pending:false,
+          conflict:vote.rating !== result.rating, locked:!result.editable };
     await storage.setItem(key(scope), JSON.stringify(saved));
     return saved;
   }

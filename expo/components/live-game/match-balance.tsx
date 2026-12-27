@@ -21,6 +21,11 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
+  const [attempt,setAttempt] = useState(0);
+  function retry() {
+    setError(false);
+    setAttempt(value => value + 1);
+  }
   const read = useCallback(async () => {
     if (!account) return null;
     const [vote, live, balance] = await Promise.all([
@@ -40,7 +45,7 @@ export function MatchBalance({match, group}: {match:string; group:string; author
     let active = true;
     void read().then(value => { if (active) setDetail(value); }).catch(() => { if (active) setError(true); });
     return () => {active = false;};
-  },[read]);
+  },[read,attempt]);
 
   async function update(rating: number | null) {
     if (!detail || pending || !account || !detail.editable) return;
@@ -68,10 +73,11 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <View style={{gap: 8}}>
     <Text accessibilityRole="header" style={{fontWeight: '700', textAlign: 'center'}}>{mine || detail?.rating ? voteLabel : (it ? "Equilibrio" : "Balance")}{!mine && detail?.rating ? ' · ' + detail.rating + '/5' : ''}</Text>
+    {detail?.rating && detail.average == null ? <Text>{it ? 'La media appare 24 ore dopo il primo voto dell’ultimo partecipante che ha votato.' : 'The average appears 24 hours after the latest participant casts their first vote.'}</Text> : null}
     {detail?.average != null && <Text>{it ? 'Media' : 'Average'} {detail.average.toLocaleString(it ? 'it' : 'en')}/5 · {it ? 'Risposte' : 'Responses'} {detail.responses}</Text>}
     {mine && <RatingPicker value={detail?.rating ?? null} disabled={pending} onSelect={update} />}
     {mine && !!detail?.rating && <Button variant="ghost" label={it ? 'Rimuovi' : 'Remove'} onPress={() => void update(null)} disabled={pending} />}
-    {error && <Text accessibilityRole="alert">{errorLabel}</Text>}
+    {error && <><Text accessibilityRole="alert">{errorLabel}</Text><Button label={it ? 'Riprova' : 'Retry'} variant="outline" disabled={pending} onPress={retry} /></>}
     {mine && !detail?.rating && skipped !== match && (score != null || prediction?.v4 != null) &&
       <Button variant="outline" label={it ? 'Mostra senza votare' : 'View without rating'} onPress={() => skip(match)} />}
     {(!mine || !!detail?.rating || skipped === match) && <>

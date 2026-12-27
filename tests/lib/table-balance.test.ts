@@ -63,3 +63,25 @@ it('persists an offline vote across rematch and a restart without creating a def
   await reopened.save(a,null);
   expect(writes).toEqual(['first/result/2','first/result/5','first/result/']);
 });
+
+it('settles an offline vote against a newer inbox revision without overwriting it', async () => {
+  const values = new Map<string,string>();
+  const revisions:number[] = [];
+  const queue = createFeedbackQueue({
+    getAllKeys:async()=>Array.from(values.keys()),
+    getItem:async key=>values.get(key) ?? null,
+    setItem:async(key,value)=>{values.set(key,value);},
+    removeItem:async key=>{values.delete(key);},
+  }, async vote => {
+    revisions.push(vote.revision);
+    return vote.revision === 0 ? {revision:2,rating:4,editable:true} : vote.revision+1;
+  });
+  const scope = {account:'a',group:'g',live:'one'};
+  await queue.save(scope,1);
+  await queue.link(scope,'result');
+  await queue.retry(scope.account);
+  await queue.retry(scope.account);
+  expect(await queue.read(scope)).toMatchObject({pending:false,rating:4,revision:2,conflict:true});
+  expect(await queue.save(scope,5)).toMatchObject({pending:false,rating:5,revision:3});
+  expect(revisions).toEqual([0,2]);
+});

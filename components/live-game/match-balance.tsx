@@ -19,6 +19,11 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
+  const [attempt,setAttempt] = useState(0);
+  function retry() {
+    setError(false);
+    setAttempt(value => value + 1);
+  }
   const read = useCallback(async () => {
     if (!account) return null;
     const [vote, live, balance] = await Promise.all([
@@ -38,7 +43,7 @@ export function MatchBalance({match, group}: {match:string; group:string; author
     let active = true;
     void read().then(value => { if (active) setDetail(value); }).catch(() => { if (active) setError(true); });
     return () => {active = false;};
-  },[read]);
+  },[read,attempt]);
 
   async function update(rating: number | null) {
     if (!detail || pending || !account || !detail.editable) return;
@@ -66,13 +71,14 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <section className="space-y-2 rounded-xl border border-border p-3">
     <h3 className="text-center font-semibold">{mine || detail?.rating ? voteLabel : (it ? "Equilibrio" : "Balance")}{detail?.rating ? ' · ' + detail.rating + '/5' : ''}</h3>
+    {detail?.rating && detail.average == null ? <p>{it ? 'La media appare 24 ore dopo il primo voto dell’ultimo partecipante che ha votato.' : 'The average appears 24 hours after the latest participant casts their first vote.'}</p> : null}
     {detail?.average != null && <p>{it ? 'Media' : 'Average'} {detail.average.toLocaleString(it ? 'it' : 'en')}/5 · {it ? 'Risposte' : 'Responses'} {detail.responses}</p>}
     {mine && <div className="flex flex-wrap justify-center gap-1">
       {[1,2,3,4,5].map(rating => <Button key={rating} variant={detail?.rating === rating ? 'default' : 'outline'}
         disabled={pending} aria-pressed={detail?.rating === rating} onClick={() => void update(rating)}>{rating}</Button>)}
     </div>}
     {mine && !!detail?.rating && <Button variant="ghost" onClick={() => void update(null)} disabled={pending}>{it ? 'Rimuovi' : 'Remove'}</Button>}
-    {error && <p role="alert">{errorLabel}</p>}
+    {error && <><p role="alert">{errorLabel}</p><Button variant="outline" disabled={pending} onClick={retry}>{it ? 'Riprova' : 'Retry'}</Button></>}
     {mine && !detail?.rating && skipped !== match && (score != null || prediction?.v4 != null) &&
       <Button variant="outline" onClick={() => skip(match)}>{it ? 'Mostra senza votare' : 'View without rating'}</Button>}
     {(!mine || !!detail?.rating || skipped === match) && <>

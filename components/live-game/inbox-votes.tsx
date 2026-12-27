@@ -44,6 +44,7 @@ function Ballots({match,onSaved}: Props) {
           {row.rating ? labels[row.rating-1] : '1 · '+labels[0]+' / 5 · '+labels[4]}
           <br />{v.saving === row.match_id ? t.saving : !row.editable ? t.locked : row.rating ? t.saved+' · '+t.edit : t.edit}
         </p>
+        {row.rating && row.average == null ? <p>{t.waiting}</p> : null}
         {row.average != null && <p>{t.average} {row.average.toLocaleString(it?'it':'en')}/5 · {t.replies} {row.responses}</p>}
         {row.rating && row.editable ? <Button variant="ghost" disabled={!!v.saving || v.failed} onClick={() => void send(null)}>{t.remove}</Button> : null}
       </section>;
