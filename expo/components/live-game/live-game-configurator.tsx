@@ -306,7 +306,7 @@ export function LiveGameConfigurator({
 
       {step === 3 && <View style={{gap: 8}}>
         <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
-        <BalanceBar value={balance(seats, figures).v4} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
+        <BalanceBar value={balance(seats, figures).v5} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
 
         {figures && <Text style={{color: colors.muted, fontSize: 13}}>{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</Text>}
         {figures && balance(seats, figures).decks.map((deck,i) => {

@@ -93,3 +93,44 @@ it('settles an offline vote against a newer inbox revision without overwriting i
   expect(await queue.save(scope,5)).toMatchObject({pending:false,rating:5,revision:3});
   expect(revisions).toEqual([0,2]);
 });
+
+describe('V5 pregame forecast', () => {
+  const fresh = {...sample,n:0,total:0,wins:0,weights:0,v2:0,v4:0,bracket:3};
+  function pod(...entries: BalanceData['decks'][string][]) {
+    const decks = Object.fromEntries(entries.map((entry,i) => [String(i),entry]));
+    return balance(Object.keys(decks).map(deckId => ({deckId})),{...data,decks});
+  }
+  it('uses brackets for a new pod and retains the three-game minimum without a bracket', () => {
+    expect(pod(fresh,fresh,fresh,fresh)).toMatchObject({v5:100,confidence:'low'});
+    expect(pod(fresh,{...fresh,bracket:null,n:2})).toMatchObject({v5:null,confidence:null});
+    expect(pod(fresh,sample).v5).not.toBeNull();
+    expect(pod(fresh,{...fresh,n:1,total:1,weights:1,v4:.75}).decks[1].v5!.value).toBeLessThan(6);
+  });
+  it('penalizes a runaway leader more than two leaders, but not in duels', () => {
+    const strong = {...fresh,bracket:5};
+    const single = pod(fresh,fresh,fresh,strong);
+    const pair = pod(fresh,fresh,strong,strong);
+    expect(single.v5!).toBeLessThan(pair.v5!);
+    expect(pair.v5!).toBeLessThan(pair.v4!);
+    expect(single.v4).toBe(84);
+    expect(pod(fresh,strong).v5).toBe(pair.v5);
+    expect(pod(strong,fresh,fresh,fresh).v5).toBe(single.v5);
+  });
+  it('uses the weakest evidence at the table, and newer results break historical ties', () => {
+    const established = {...fresh,n:40,total:40,weights:40,recentN:20,recentWeights:20,recentDelta:2};
+    const declining = {...established,recentDelta:-2};
+    const result = pod(established,declining);
+    expect(result.v4).toBe(100);
+    expect(result.v5!).toBeLessThan(90);
+    expect(result.confidence).toBe('high');
+    expect(pod(established,{...established,recentN:7}).confidence).toBe('medium');
+    expect(pod(established,fresh).confidence).toBe('low');
+    expect(pod(established,declining).decks[0].delta).toBeGreaterThan(0);
+  });
+  it('does not flatten strong established decks at the legacy cap', () => {
+    const a = {...sample,n:40,total:40,weights:40,v4:10};
+    const b = {...a,v4:15};
+    expect(pod(a,b).v4).toBe(100);
+    expect(pod(a,b).v5!).toBeLessThan(100);
+  });
+});

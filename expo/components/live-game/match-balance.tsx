@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { fetchBalance } from '@/lib/table-balance';
 
 type Details = { editable: boolean; average: number | null; responses: number | null; rating: number | null; revision: number; score: number | null;
-  prediction: {v2?: number | null; v4?: number | null} | null };
+  prediction: {v2?: number | null; v4?: number | null; v5?: number | null} | null };
 
 export function MatchBalance({match, group}: {match:string; group:string; author:string | null}) {
   const account = useAuth().user?.id;
@@ -68,6 +68,7 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const mine = !!detail && !!account && detail.editable;
   const score = detail?.score;
   const prediction = detail?.prediction;
+  const predicted = prediction?.v5 ?? prediction?.v4 ?? null;
   const scoreLabel = it ? 'Contesa osservata β' : 'Observed contest β';
   const voteLabel = it ? 'Il tuo voto' : 'Your rating';
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
@@ -78,10 +79,10 @@ export function MatchBalance({match, group}: {match:string; group:string; author
     {mine && <RatingPicker value={detail?.rating ?? null} disabled={pending} onSelect={update} />}
     {mine && !!detail?.rating && <Button variant="ghost" label={it ? 'Rimuovi' : 'Remove'} onPress={() => void update(null)} disabled={pending} />}
     {error && <><Text accessibilityRole="alert">{errorLabel}</Text><Button label={it ? 'Riprova' : 'Retry'} variant="outline" disabled={pending} onPress={retry} /></>}
-    {mine && !detail?.rating && skipped !== match && (score != null || prediction?.v4 != null) &&
+    {mine && !detail?.rating && skipped !== match && (score != null || predicted != null) &&
       <Button variant="outline" label={it ? 'Mostra senza votare' : 'View without rating'} onPress={() => skip(match)} />}
     {(!mine || !!detail?.rating || skipped === match) && <>
-    <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
+    <BalanceBar value={predicted} label={it ? "Equilibrio previsto" : "Predicted balance"} />
     <BalanceBar observed value={score == null ? null : score * 100} label={scoreLabel} />
     </>}
   </View>;

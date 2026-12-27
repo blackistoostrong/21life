@@ -65,5 +65,5 @@ export async function loadComparison({account,group,live}:{account:string;group:
   const records = await fetchBalance(account,group,6000,signal).catch(() => null);
   const score = records?.observations?.[game.data.match_id]?.score;
   if (!records && !forecast.data) return null;
-  return {predicted:forecast.data?.prediction?.v4 ?? null,observed:score == null ? null : score*100};
+  return {predicted:forecast.data?.prediction?.v5 ?? forecast.data?.prediction?.v4 ?? null,observed:score == null ? null : score*100};
 }
