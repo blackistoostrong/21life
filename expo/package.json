@@ -19,7 +19,10 @@
         "zod": "4.6.7"
       }
     },
-    "plist": "5.0.1"
+    "plist": "5.0.1",
+    "react-native-svg": {
+      "css-select": "7.0.0"
+    }
   },
   "main": "expo-router/entry",
   "scripts": {

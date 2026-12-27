@@ -74,7 +74,7 @@ export function CompactDeckCard({
             {title}
           </Text>
           {!playerCard && commander ? <Text style={styles.commander} numberOfLines={1}>{commander}</Text> : null}
-          {meta ? <Text style={styles.meta} numberOfLines={1}>{meta}</Text> : null}
+          {meta ? <Text style={styles.meta} numberOfLines={playerCard ? 2 : 1}>{meta}</Text> : null}
         </View>
 
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}

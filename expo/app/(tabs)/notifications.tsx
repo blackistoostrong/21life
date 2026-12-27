@@ -1,13 +1,16 @@
+import { InboxVotes } from '@/components/live-game/inbox-votes';
 import { Text } from '@/components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/screen';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/auth-context';
 import { useLanguage } from '@/contexts/language-context';
 import { colors, radii, spacing } from '@/constants/theme';
+import { supabase } from '@/lib/supabase';
+import { scopedRealtimeTopic } from '@/lib/scoped-realtime-topic';
 import { apiGet, apiPatch } from '@/lib/api';
 import { localizeNotification } from '@/lib/notification-copy';
 
@@ -30,19 +33,37 @@ export default function NotificationsScreen() {
   const [error, setError] = useState(false);
   const [readBusy, setReadBusy] = useState(false);
 
+  const userId = user?.id;
+  const sequence = useRef(0);
   const load = useCallback(async () => {
-    if (!user) { setRefreshing(false); return; }
+    const current = ++sequence.current;
+    if (!userId) { setRefreshing(false); return; }
     setRefreshing(true);
     setError(false);
     try {
       const result = await apiGet<{ notifications: NotificationItem[] }>('/api/notifications');
       if (result.status !== 200 || !result.data) throw new Error('notifications');
-      setItems(result.data.notifications ?? []);
-    } catch { setError(true); }
-    finally { setRefreshing(false); }
-  }, [user]);
+      if (current === sequence.current) setItems(result.data.notifications ?? []);
+    } catch { if (current === sequence.current) setError(true); }
+    finally { if (current === sequence.current) setRefreshing(false); }
+  }, [userId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useFocusEffect(useCallback(() => {
+    setItems([]);
+    void load();
+    if (!userId) return;
+    let active = true;
+    const channel = supabase.channel(scopedRealtimeTopic('app-notifications', userId))
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'app_notifications', filter: `user_id=eq.${userId}`,
+      }, () => { if (active) void load(); })
+      .subscribe();
+    return () => {
+      active = false;
+      sequence.current++;
+      void supabase.removeChannel(channel);
+    };
+  }, [load, userId]));
 
   const groups = useMemo(() => {
     const grouped = new Map<string, NotificationItem[]>();
@@ -62,11 +83,14 @@ export default function NotificationsScreen() {
     finally { setReadBusy(false); }
   };
 
-  const openItem = async (item: NotificationItem) => {
+  const markRead = (item: NotificationItem) => {
     if (!item.read_at) {
       void apiPatch('/api/notifications', { action: 'read', id: item.id }).then((result) => { if (result.status !== 200) throw new Error('notifications'); }).catch(() => { setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: null } : entry)); setError(true); });
       setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: new Date().toISOString() } : entry));
     }
+  };
+  const openItem = (item: NotificationItem) => {
+    markRead(item);
     if (item.type === 'arena_invite') { router.push('/(tabs)'); return; }
     if (item.data?.groupId) router.push({ pathname: '/table/[id]', params: { id: item.data.groupId, ...(item.data.matchId ? { matchId: item.data.matchId } : {}) } });
   };
@@ -82,6 +106,7 @@ export default function NotificationsScreen() {
       </View>
 
       <View style={styles.list}>
+        {user && <InboxVotes key={user.id} />}
         {refreshing ? <ActivityIndicator accessibilityLabel={language === 'it' ? 'Caricamento notifiche' : 'Loading notifications'} color={colors.primaryMuted} /> : null}
         {error ? <View style={styles.item}><Text style={styles.itemBody}>{language === 'it' ? 'Impossibile aggiornare le notifiche.' : 'Could not update notifications.'}</Text><Button label={language === 'it' ? 'Riprova' : 'Retry'} onPress={() => void load()} variant="outline" /></View> : null}
         {!items.length && !refreshing && !error ? <Text style={styles.empty}>{copy('notificationInboxEmpty')}</Text> : null}
@@ -89,11 +114,15 @@ export default function NotificationsScreen() {
           const localized = localizeNotification(item, language);
           const accent = item.type === 'season_completed' ? '#d946ef' : item.type === 'match_completed' ? '#f59e0b' : item.type === 'arena_invite' ? '#8b5cf6' : '#38bdf8';
           return (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} key={item.id} onPress={() => void openItem(item)} style={[styles.item, !item.read_at && styles.unread]}>
+            <View key={item.id} style={[styles.item, !item.read_at && styles.unread]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${localized.title}. ${localized.body}`} onPress={() => openItem(item)}>
               <View style={styles.itemTop}><Ionicons name={item.type === 'season_completed' ? 'trophy-outline' : item.type === 'match_completed' ? 'flag-outline' : item.type === 'arena_invite' ? 'mail-open-outline' : 'people-outline'} size={23} color={accent} /><Text style={styles.itemTitle}>{localized.title}</Text>{!item.read_at ? <View style={styles.unreadDot} /> : null}</View>
               <Text style={styles.itemBody}>{localized.body}</Text>
               <Text style={styles.time}>{new Date(item.created_at).toLocaleTimeString(language === 'it' ? 'it-IT' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</Text>
             </Pressable>
+            {user && item.type === 'match_completed' && item.data?.matchId &&
+              <InboxVotes key={user.id} match={item.data.matchId} onSaved={() => markRead(item)} />}
+            </View>
           );
         })}</View>)}
       </View>

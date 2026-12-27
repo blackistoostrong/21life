@@ -9,6 +9,14 @@ export const feedback = createFeedbackQueue(AsyncStorage, async (vote, match) =>
   const { data, error } = await withRequestDeadline({abortSignal: signal => supabase.rpc('save_match_balance', {
     p_group: vote.group, p_match: match, p_rating: vote.rating, p_revision: vote.revision,
   }).abortSignal(signal)}, 8000);
+  if (error?.message === 'BALANCE_REVISION_CONFLICT') {
+    const current = await withRequestDeadline({abortSignal: signal => supabase.rpc('balance_inbox', {
+      p_match:match,
+    }).abortSignal(signal).maybeSingle<{rating:number|null;revision:number;editable:boolean}>()}, 8000);
+    const session = await supabase.auth.getSession();
+    if (session.data.session?.user.id !== vote.account || current.error || !current.data) throw error;
+    return current.data;
+  }
   if (error || typeof data !== 'number') throw error ?? Error('FEEDBACK_UNAVAILABLE');
   return data;
 }, async scope => {

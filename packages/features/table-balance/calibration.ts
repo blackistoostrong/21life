@@ -1,6 +1,6 @@
 export type Report = { eligible:number; rated:number; paired:number; manual:number; manualRated:number;
   distribution:number[]; segments:{seats:number; win_condition:string | null; limited:number | null;
-    sample:number; v2:number | null; v4:number | null}[] };
+    sample:number; v2:number | null; v4:number | null; paired5?:number; v5?:number | null; baseline4?:number | null}[] };
 
 export function calibrationCopy(report:Report,it:boolean) {
   const coverage = report.rated + '/' + report.eligible + (it ? ' partite con voto' : ' games rated');
@@ -9,9 +9,12 @@ export function calibrationCopy(report:Report,it:boolean) {
   const insight = (segment: Report['segments'][number]) => {
     const label = segment.seats + (it ? ' posti' : ' seats') + ' · ' + (segment.win_condition?.replaceAll('_',' ') ?? '—') + ' · ' +
       (segment.limited ?? '—') + (it ? ' con storico breve' : ' with limited history');
+    const comparison = !segment.paired5 ? '' : ' · V5 n=' + segment.paired5 +
+      (segment.v5 == null || segment.baseline4 == null ? '' :
+        ' · r V4 ' + segment.baseline4.toFixed(2) + ' / V5 ' + segment.v5.toFixed(2));
     return label + ' · n=' + segment.sample + (segment.v2 == null || segment.v4 == null
       ? (it ? ' · correlazione non disponibile' : ' · correlation unavailable')
-      : ' · r V2 ' + segment.v2.toFixed(2) + ' · r V4 ' + segment.v4.toFixed(2));
+      : ' · r V2 ' + segment.v2.toFixed(2) + ' · r V4 ' + segment.v4.toFixed(2)) + comparison;
   };
 
   const caution = it
