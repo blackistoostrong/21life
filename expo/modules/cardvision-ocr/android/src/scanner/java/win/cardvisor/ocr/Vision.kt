@@ -24,8 +24,9 @@ internal object Vision {
       val gray = own(Mat())
       Imgproc.cvtColor(small,gray,Imgproc.COLOR_RGBA2GRAY)
       val edge = own(Mat())
-      Imgproc.GaussianBlur(gray,edge,Size(5.0,5.0),0.0)
-      Imgproc.Canny(edge,edge,35.0,100.0)
+      val blurred = own(Mat())
+      Imgproc.GaussianBlur(gray,blurred,Size(5.0,5.0),0.0)
+      Imgproc.Canny(blurred,edge,35.0,100.0)
       Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,own(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(5.0,5.0))))
       val area = gray.total().toDouble()
       val curve = own(MatOfPoint2f())
@@ -35,11 +36,17 @@ internal object Vision {
       fun dist(a:Point,b:Point) = hypot(a.x-b.x,a.y-b.y)
       // A reflection crossing the border can split its contour. Only retry
       // when the first pass found no card, retaining the same geometry checks.
-      for (pass in 0..1) {
-        if (pass == 1) {
+      for (pass in 0..2) {
+        if (pass > 0) {
           contours.forEach { it.release() }
           contours.clear()
-          Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,own(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(13.0,13.0))))
+          if (pass == 2) {
+            // Recover faint edges of dark frames and clear sleeves on a black mat.
+            Imgproc.Canny(blurred,edge,12.0,38.0)
+          }
+          val k = if (pass == 1) 13.0 else 7.0
+          Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,
+            own(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(k,k))))
         }
         Imgproc.findContours(edge,contours,own(Mat()),Imgproc.RETR_LIST,Imgproc.CHAIN_APPROX_SIMPLE)
         for (c in contours) {
@@ -59,44 +66,68 @@ internal object Vision {
         }
         if (corners != null) break
       }
-      val q = corners ?: return null
-      val width = 756
-      val height = width*88/63
+      // Without a closed outline only accept a distinctive catalogue match
+      // aligned with the visible guide. Never run title OCR on the background.
+      val detected = corners
+      val q = detected ?: run {
+        val w = min(gray.cols() * .82, gray.rows() * .52)
+        val h = w * 88 / 63
+        val l = (gray.cols()-w)/2
+        val t = (gray.rows()-h)/2
+        listOf(Point(l,t),Point(l+w,t),Point(l+w,t+h),Point(l,t+h))
+      }
       val from = own(MatOfPoint2f(*q.map { Point(it.x/scale,it.y/scale) }.toTypedArray()))
-      val x = width-1.0; val y = height-1.0
-      val to = own(MatOfPoint2f(Point(),Point(x,0.0),Point(x,y),Point(0.0,y)))
-      val dst = own(Mat())
-      Imgproc.warpPerspective(src,dst,own(Imgproc.getPerspectiveTransform(from,to)),Size(width.toDouble(),height.toDouble()))
-      val title = own(dst.submat(32, 132, 38, 676))
+      // Work in canonical card coordinates. Warp only the requested OCR strip
+      // at full resolution, keeping the image lookup much smaller.
+      fun warp(output:Mat, factor:Double, left:Int, top:Int, w:Int, h:Int, zoom:Double) {
+        val dx = (factor-1)*378
+        val dy = (factor-1)*528
+        fun target(x:Double,y:Double) = Point(
+          ((x+dx)/factor-left)*zoom, ((y+dy)/factor-top)*zoom)
+        val to = own(MatOfPoint2f(target(0.0,0.0),target(755.0,0.0),
+          target(755.0,1055.0),target(0.0,1055.0)))
+        Imgproc.warpPerspective(src,output,own(Imgproc.getPerspectiveTransform(from,to)),
+          Size(w*zoom,h*zoom))
+      }
+      fun strip(factor:Double, footer:Boolean):Bitmap {
+        val region = own(Mat())
+        if (footer) warp(region,factor,10,946,356,104,2.0)
+        else warp(region,factor,38,32,638,100,1.0)
+        return Bitmap.createBitmap(region.cols(),region.rows(),Bitmap.Config.ARGB_8888)
+          .also { Utils.matToBitmap(region,it) }
+      }
+      val sample = own(Mat())
       val reduced = own(Mat())
-      Imgproc.resize(dst,reduced,Size(252.0,352.0),0.0,0.0,Imgproc.INTER_AREA)
-      Imgproc.cvtColor(reduced,gray,Imgproc.COLOR_RGBA2GRAY)
       val lap = own(Mat())
-      Imgproc.Laplacian(gray,lap,CvType.CV_32F)
       val sd = own(MatOfDouble())
-      Core.meanStdDev(lap,own(MatOfDouble()),sd)
-      if (sd.toArray()[0] < 7) return null
-      Imgproc.threshold(gray,edge,249.0,255.0,Imgproc.THRESH_BINARY)
-      val art = own(edge.submat(48,194,18,234))
-      if (Core.countNonZero(art) > art.total() * .24) return null
-      val hits = Fingerprints.live(gray)
-      val first = hits.firstOrNull()
-      if (first != null) {
+      val mean = own(MatOfDouble())
+      // Retry inside a sleeve, then outside a visible inner frame. Stop at
+      // the first unambiguous hit and use that same crop for edition OCR.
+      val factors = if (detected == null) doubleArrayOf(1.0,.94,1.06)
+        else doubleArrayOf(1.0,.955,1.075)
+      for (factor in factors) {
+        warp(sample,factor,0,0,756,1056,2.0/3)
+        Imgproc.resize(sample,reduced,Size(252.0,352.0),0.0,0.0,Imgproc.INTER_AREA)
+        Imgproc.cvtColor(reduced,gray,Imgproc.COLOR_RGBA2GRAY)
+        if (factor == 1.0) {
+          Imgproc.Laplacian(gray,lap,CvType.CV_32F)
+          Core.meanStdDev(lap,mean,sd)
+          if (sd.toArray()[0] < 7) return null
+          Imgproc.threshold(gray,edge,249.0,255.0,Imgproc.THRESH_BINARY)
+          val art = own(edge.submat(48,194,18,234))
+          if (Core.countNonZero(art) > art.total() * .24) return null
+        }
+        val hits = Fingerprints.live(gray)
+        val first = hits.firstOrNull() ?: continue
         val cost = first["cost"] as Int
         val rival = hits.firstOrNull { it["name"] != first["name"] }?.get("cost") as? Int ?: 57
-        if (cost <= 36 && rival-cost >= 6) {
-          val footer = own(dst.submat(height-110,height-6,10,366))
-          val enlarged = own(Mat())
-          Imgproc.resize(footer,enlarged,Size(),2.0,2.0,Imgproc.INTER_CUBIC)
-          val out = Bitmap.createBitmap(enlarged.cols(),enlarged.rows(),Bitmap.Config.ARGB_8888)
-          Utils.matToBitmap(enlarged,out)
-          return mapOf("name" to first.getValue("name"), "footer" to out,
+        val primary = detected != null && factor == 1.0
+        if (cost <= (if (primary) 36 else 32) && rival-cost >= (if (primary) 6 else 8)) {
+          return mapOf("name" to first.getValue("name"), "footer" to strip(factor,true),
             "prints" to hits.filter { it["name"] == first["name"] })
         }
       }
-      val out = Bitmap.createBitmap(title.cols(), title.rows(), Bitmap.Config.ARGB_8888)
-      Utils.matToBitmap(title,out)
-      return mapOf("title" to out)
+      return if (detected == null) null else mapOf("title" to strip(1.0,false))
     } finally { contours.forEach { it.release() }; pool.forEach { it.release() } }
   }
 }

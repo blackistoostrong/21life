@@ -118,6 +118,7 @@ object CardVisionScanner {
 
     private fun sample() {
       if (closed) return
+      val started = android.os.SystemClock.uptimeMillis()
       val frame = try { preview.bitmap } catch(e:Exception) { finish(error=e); return }
       if (frame == null) {
         if (++misses > 50) finish(error=IllegalStateException("Preview unavailable"))
@@ -161,7 +162,10 @@ object CardVisionScanner {
               } else {
                 status.text = name ?: if (detection == null) instructions
                   else if (it) "Tieni ferma la carta ed evita i riflessi" else "Hold steady and avoid glare"
-                preview.postDelayed({ sample() },180)
+                // Count processing time towards the interval. Never queue stale frames.
+                val interval = if (name == null) 155L else 115L
+                val elapsed = android.os.SystemClock.uptimeMillis() - started
+                preview.postDelayed({ sample() }, (interval - elapsed).coerceAtLeast(32L))
               }
             }
           }
