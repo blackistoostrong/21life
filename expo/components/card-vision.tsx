@@ -40,6 +40,8 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const view = useCardVision(it, inGame ? 'rulings' : 'text', source);
   const {width} = useWindowDimensions();
   const card = view.card;
+  const gameImages = !inGame || !card ? [] : card.image_uris?.normal ? [card.image_uris.normal]
+    : (card.card_faces ?? []).flatMap(face => face.image_uris?.normal ? [face.image_uris.normal] : []);
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
     ? requireOptionalNativeModule<{scanLive?: (italian: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
     : null;
@@ -93,18 +95,20 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       {!inGame && <Text style={{color:colors.primary}}>{printingLabel(card)}</Text>}
       {!inGame && <Button variant="outline" label={it ? 'Cambia edizione' : 'Change printing'}
         onPress={() => void view.changePrint()} />}
-      {inGame && view.tab === 'rulings' && (card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal) && <Image
-        source={{uri: card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal, headers: getRemoteImageHeaders(card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal || '')}}
-        contentFit="contain" alt={card.name} style={{width: 100, height: 140, alignSelf: 'center'}} />}
       <View style={{flexDirection: 'row', gap: 8, flexWrap: 'wrap'}}>
         {(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'primary' : 'outline'}
           label={tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? (it ? 'Testo' : 'Text') : 'Ruling'} onPress={() => view.changeTab(tab)} />)}
       </View>
+      {gameImages.length > 0 && <View style={{flexDirection:'row', justifyContent:'center', flexWrap:'wrap', gap:8}}>
+        {gameImages.map(uri => <Image key={uri} source={{uri,headers:getRemoteImageHeaders(uri)}}
+          cachePolicy="memory-disk" contentFit="contain" alt={card.name}
+          style={{width:124,height:174,borderRadius:6}} />)}
+      </View>}
       {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
       {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
         const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
-          {image && <Image source={{uri: image, headers: getRemoteImageHeaders(image)}} cachePolicy="memory-disk" contentFit="contain" alt={face.printed_name || face.name}
+          {!inGame && image && <Image source={{uri: image, headers: getRemoteImageHeaders(image)}} cachePolicy="memory-disk" contentFit="contain" alt={face.printed_name || face.name}
             style={{width: 176, height: 246, alignSelf: "center", borderRadius: 8}} />}
           <View style={{gap: 6, flexShrink: 1}}>
             <Text style={{fontWeight: '700'}}>{face.printed_name || face.name}</Text>

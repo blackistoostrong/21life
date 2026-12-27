@@ -1,6 +1,6 @@
 import {createFeedbackQueue} from '../../packages/data/table-feedback';
 import {describe,expect,it} from 'vitest';
-import {balance,alternative,type BalanceData} from '../../packages/domain/table-balance';
+import {balance,balanceColor,alternative,type BalanceData} from '../../packages/domain/table-balance';
 import {nextIndependent} from '../../packages/domain/recovery-summary';
 import type {LiveGameRecord} from '../../packages/domain/live-game-types';
 
@@ -8,6 +8,14 @@ const sample = {bracket:null,n:3,total:4,wins:2,v2:1,v4:1,weights:3};
 const data:BalanceData = {group:'group',asOf:'now',observations:{},decks:{
   a:sample,b:{...sample,n:2},c:{...sample,n:0,total:0,wins:0,weights:0,bracket:3,v2:0,v4:0},
 }};
+it('flags spreads of 15 and 20 without changing observed contest colors', () => {
+  expect(balanceColor(85)).toBe('#ff8585');
+  expect(balanceColor(80)).toBe('#ff8585');
+  expect(balanceColor(86)).toBe('#ffac66');
+  expect(balanceColor(100)).toBe('#80e59f');
+  expect(balanceColor(85,true)).toBe('#c1e86f');
+});
+
 describe('table balance without survey data',()=>{
   it('uses unweighted decisive games when no observation exists',()=>{
     const result = balance([{deckId:'a'},{deckId:'c'}],data);

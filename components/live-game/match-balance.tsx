@@ -83,7 +83,7 @@ export function MatchBalance({match, group}: {match:string; group:string; author
       <Button variant="outline" onClick={() => skip(match)}>{it ? 'Mostra senza votare' : 'View without rating'}</Button>}
     {(!mine || !!detail?.rating || skipped === match) && <>
     <BalanceBar value={prediction?.v4 ?? null} label={it ? "Equilibrio previsto" : "Predicted balance"} />
-    <BalanceBar value={score == null ? null : score * 100} label={scoreLabel} />
+    <BalanceBar observed value={score == null ? null : score * 100} label={scoreLabel} />
     </>}
   </section>;
 }

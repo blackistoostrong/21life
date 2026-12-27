@@ -32,6 +32,8 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
   const label = t({it:'Cerca una carta',en:'Search for a card'});
   const retry = t({it:'Riprova',en:'Retry'});
   const card = view.card;
+  const gameImages = !inGame || !card ? [] : card.image_uris?.normal ? [card.image_uris.normal]
+    : (card.card_faces ?? []).flatMap(face => face.image_uris?.normal ? [face.image_uris.normal] : []);
   return <section className="space-y-5">
     <h1 className="text-2xl font-bold">CardVision</h1>
     <form className="flex flex-wrap gap-2" onSubmit={event => {event.preventDefault(); void view.search();}}>
@@ -65,12 +67,16 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
       </div>}
       <div className="flex flex-wrap gap-2">{(inGame ? ['text','rulings'] as const : ['text','rulings','prices'] as const).map(tab => <Button key={tab} variant={view.tab === tab ? 'default' : 'outline'}
         aria-pressed={view.tab === tab} onClick={() => view.changeTab(tab)}>{tab === 'prices' ? (language === 'it' ? 'Prezzi' : 'Prices') : tab === 'text' ? t({it:'Testo',en:'Text'}) : 'Ruling'}</Button>)}</div>
+      {gameImages.length > 0 && <div className="flex flex-wrap justify-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {gameImages.map(uri => <img key={uri} src={uri} alt={card.name} className="h-44 w-32 rounded-lg object-contain" />)}
+      </div>}
       {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
       {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
         const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
-        return <div key={face.name} className="grid gap-4 rounded-xl border border-border p-3 sm:grid-cols-[10rem_1fr]">
+        return <div key={face.name} className={inGame ? "space-y-2" : "grid gap-4 rounded-xl border border-border p-3 sm:grid-cols-[10rem_1fr]"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {image && <img src={image} alt={face.printed_name || face.name} className="w-28 rounded-lg sm:w-full" />}
+          {!inGame && image && <img src={image} alt={face.printed_name || face.name} className="w-28 rounded-lg sm:w-full" />}
           <div className="space-y-2"><h3 className="font-bold">{face.printed_name || face.name}</h3>
             <p className="text-muted-foreground">{face.printed_type_line || face.type_line}</p>
             {card.lang === 'it' && face.printed_text && <><p className="text-sm font-bold">{t({it:'Testo stampato italiano',en:'Italian printed text'})}</p><p className="whitespace-pre-line">{face.printed_text}</p></>}

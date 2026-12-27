@@ -43,7 +43,12 @@ export function alternative(seats: readonly Seat[], data: BalanceData | null, sl
   const delta = Math.round(after) - Math.round(before);
   return {value: after, label: 'Δ ' + (delta > 0 ? '+' : '') + delta};
 }
-export function balanceColor(value: number) {
+export function balanceColor(value: number, observed = false) {
+  // Predicted V4 is 100 minus the spread. Observed contest has a separate scale.
+  if (!observed) {
+    const gap = 100 - value;
+    return gap >= 15 ? '#ff8585' : gap >= 10 ? '#ffac66' : gap >= 7 ? '#f5d252' : gap >= 4 ? '#c1e86f' : '#80e59f';
+  }
   return value >= 92 ? '#80e59f' : value >= 85 ? '#c1e86f' : value >= 78 ? '#f5d252' : value >= 70 ? '#ffac66' : '#ff8585';
 }
 export function deckDetail(d: ReturnType<typeof balance>['decks'][number], it: boolean) {

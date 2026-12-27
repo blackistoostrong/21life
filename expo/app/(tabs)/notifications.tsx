@@ -1,14 +1,16 @@
 import { InboxVotes } from '@/components/live-game/inbox-votes';
 import { Text } from '@/components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/screen';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/auth-context';
 import { useLanguage } from '@/contexts/language-context';
 import { colors, radii, spacing } from '@/constants/theme';
+import { supabase } from '@/lib/supabase';
+import { scopedRealtimeTopic } from '@/lib/scoped-realtime-topic';
 import { apiGet, apiPatch } from '@/lib/api';
 import { localizeNotification } from '@/lib/notification-copy';
 
@@ -31,19 +33,37 @@ export default function NotificationsScreen() {
   const [error, setError] = useState(false);
   const [readBusy, setReadBusy] = useState(false);
 
+  const userId = user?.id;
+  const sequence = useRef(0);
   const load = useCallback(async () => {
-    if (!user) { setRefreshing(false); return; }
+    const current = ++sequence.current;
+    if (!userId) { setRefreshing(false); return; }
     setRefreshing(true);
     setError(false);
     try {
       const result = await apiGet<{ notifications: NotificationItem[] }>('/api/notifications');
       if (result.status !== 200 || !result.data) throw new Error('notifications');
-      setItems(result.data.notifications ?? []);
-    } catch { setError(true); }
-    finally { setRefreshing(false); }
-  }, [user]);
+      if (current === sequence.current) setItems(result.data.notifications ?? []);
+    } catch { if (current === sequence.current) setError(true); }
+    finally { if (current === sequence.current) setRefreshing(false); }
+  }, [userId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useFocusEffect(useCallback(() => {
+    setItems([]);
+    void load();
+    if (!userId) return;
+    let active = true;
+    const channel = supabase.channel(scopedRealtimeTopic('app-notifications', userId))
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'app_notifications', filter: `user_id=eq.${userId}`,
+      }, () => { if (active) void load(); })
+      .subscribe();
+    return () => {
+      active = false;
+      sequence.current++;
+      void supabase.removeChannel(channel);
+    };
+  }, [load, userId]));
 
   const groups = useMemo(() => {
     const grouped = new Map<string, NotificationItem[]>();
