@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   legendTitle: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
   },
   warning: {
     color: colors.amber,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   sortLabel: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
@@ -370,7 +370,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 10,
+    minHeight: 44, justifyContent: "center",
     backgroundColor: colors.surfaceRaised,
   },
   sortChipActive: {
@@ -389,16 +390,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   row: {
-    gap: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
-    padding: 12,
+    gap: 8, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.borderSoft,
   },
-  rowMuted: {
-    opacity: 0.55,
-  },
+  rowMuted: { paddingVertical: 8 },
   rowHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -418,9 +412,10 @@ const styles = StyleSheet.create({
   },
   rowSubtitle: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
   },
   rowWinRate: {
+    maxWidth: '46%', textAlign: 'right',
     color: colors.primaryMuted,
     fontSize: 13,
     fontWeight: '700',
@@ -488,7 +483,7 @@ const styles = StyleSheet.create({
   },
   pairRankText: {
     color: colors.primaryMuted,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   pairTitle: {

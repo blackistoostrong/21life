@@ -9,7 +9,7 @@ vi.mock('react', async (original) => ({
   useState: (initial: unknown) => [initial, () => undefined],
 }));
 vi.mock('react-native', () => ({
-  Modal: 'Modal', View: 'View', Pressable: 'Pressable', Text: 'Text',
+  Modal: 'Modal', ScrollView: 'ScrollView', View: 'View', Pressable: 'Pressable', Text: 'Text',
   Platform: { get OS() { return device.os; } },
   useWindowDimensions: () => device,
   StyleSheet: { create: (styles: unknown) => styles, absoluteFill: {} },

@@ -20,7 +20,7 @@ test('arena session export clears its private draft after account A to B to A', 
     await transitionFixtureSession(page, true);
     await expect(page.getByRole('heading', { name: 'Export matches', exact: true })).toHaveCount(0);
     await transitionFixtureSession(page, false);
-    await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Export matches', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     await expect(page.getByPlaceholder('Write the post intro...', { exact: true })).toHaveValue('');

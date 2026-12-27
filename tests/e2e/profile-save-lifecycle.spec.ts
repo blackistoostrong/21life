@@ -63,7 +63,7 @@ for (const source of ['URL', 'manual', 'bulk'] as const) {
           release();
           await page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true }).click();
           await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
-          await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+          await page.getByRole('link', { name: 'Back to home', exact: true }).click();
           await expect(page).toHaveURL(/\/dashboard$/);
           await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
           expect(writes).toBe(boundary === 'metadata' ? 0 : 1);

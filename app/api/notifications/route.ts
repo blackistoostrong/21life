@@ -32,6 +32,7 @@ export async function GET(request: Request) {
       .eq('user_id', auth.user.id)
       .maybeSingle(),
   ]);
+  if (preferenceResult.error) return NextResponse.json({ error: 'Preferences unavailable' }, { status: 503 });
   if (error) return NextResponse.json({ error: 'Notifications unavailable' }, { status: 500 });
   return NextResponse.json({
     notifications: notifications ?? [],

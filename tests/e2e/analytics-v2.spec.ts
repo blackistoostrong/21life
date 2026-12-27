@@ -38,7 +38,7 @@ test('analytics v2 cancels its owned request when navigating away',async({ page 
   try {
     await fixtureLogin(page);
     await expect.poll(()=>requests).toBeGreaterThan(0);
-    await page.getByRole('banner').getByRole('button',{ name: 'Profile',exact: true }).click();
+    await page.getByRole('banner').getByRole('link',{ name: 'Profile',exact: true }).click();
     await expect(page).toHaveURL(/\/profile$/);
     await expect.poll(()=>cancelled).toBe(requests);
   } finally { releases.forEach(release=>release()); }
@@ -64,7 +64,7 @@ test('profile v2 reports backend errors and retries with neutral draws',async({p
     return route.fulfill({status:200,json:{...report,complete:valid}});
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('alert').filter({hasText:'Statistics unavailable.'})).toBeVisible();
   const card=page.getByRole('region',{name:'Your player card'});
   await expect(card.getByText('—',{exact:true})).toHaveCount(2);
@@ -115,7 +115,7 @@ test('profile catalog requires every page and retries without exposing a partial
     return route.fulfill({status:200,json:report});
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
   const error=page.getByRole('alert').filter({hasText:'Catalog unavailable. Please retry.'});
   await expect(error).toBeVisible();
   await expect(page.getByRole('heading',{name:'Catalog fixture 1',exact:true})).toHaveCount(0);
@@ -163,9 +163,9 @@ test('profile metadata cancels owned CMC on navigation before any late write',as
   try {
     await fixtureLogin(page);
     for(let round=1;round<=2;round+=1){
-      await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+      await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
       await expect.poll(()=>pending).toBe(round);
-      await page.getByRole('button',{name:'Back to home',exact:true}).click();
+      await page.getByRole('link',{name:'Back to home',exact:true}).click();
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect.poll(()=>cancelled).toBe(round);
       expect(writes).toBe(0);
@@ -204,9 +204,9 @@ test('profile metadata releases queued idle work on navigation',async({page})=>{
   const pending=()=>page.evaluate(()=>(window as typeof window&{__dev26MetadataIdle?:number}).__dev26MetadataIdle??0);
   await fixtureLogin(page);
   for(let round=0;round<2;round+=1){
-    await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+    await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
     await expect.poll(pending).toBe(1);
-    await page.getByRole('button',{name:'Back to home',exact:true}).click();
+    await page.getByRole('link',{name:'Back to home',exact:true}).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect.poll(pending).toBe(0);
   }
@@ -238,7 +238,7 @@ test('profile catalog enriches missing commander CMC once without replacing the 
     return route.fulfill({status:204});
   });
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Enrichment fixture',exact:true})).toBeVisible();
   await expect.poll(()=>patches).toEqual([{commander_cmc:4}]);
   await page.getByPlaceholder('Search by name or commander...').fill('Enrichment fixture');
@@ -269,7 +269,7 @@ test('profile collection preserves favorite priority, search, colors and metric 
   await page.route(/\/rest\/v1\/decks(?:\?|$)/, route => route.fulfill({ status: 403 }));
   await page.route('**/api/edhrec-*', route => route.fulfill({ status: 404, json: {} }));
   await fixtureLogin(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
   const grid = page.locator('.web-deck-grid');
   const names = grid.locator('h3');
   const record = grid.getByTitle('1W-8L-1D', { exact: true });
@@ -338,7 +338,7 @@ for(const outcome of ['empty','draw-only','losses'] as const){
    await expect(personal.getByText(`0W · ${label}`,{exact:true}).first()).toBeVisible();
    if(outcome==='draw-only')await expect(personal.getByText('0% win',{exact:true})).toHaveCount(0);
   }else await expect(page.getByRole('heading',{name:'No personal data yet',exact:true})).toBeVisible();
-  await page.getByRole('banner').getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('banner').getByRole('link',{name:'Profile',exact:true}).click();
   const player=page.getByRole('region',{name:'Your player card'});
   await expect(player.getByText(String(games),{exact:true}).first()).toBeVisible();
   await expect(page.getByRole('alert').filter({hasText:'Statistics unavailable.'})).toHaveCount(0);

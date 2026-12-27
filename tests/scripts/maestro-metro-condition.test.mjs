@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 test('the shared live flow keeps its two-player default for manual runners',()=>{
   const yaml=readFileSync('expo/e2e/authenticated-live-game.yaml','utf8');
-  const expression=yaml.match(/\(Number of players\|Numero di giocatori\): \$\{([^}\r\n]+)\}/)?.[1];
+  const expression=yaml.match(/\(Number of players\|Numero di giocatori\), \$\{([^}\r\n]+)\}/)?.[1];
   assert.ok(expression);
   assert.equal(runInNewContext(expression,{}),'2');
   assert.equal(runInNewContext(expression,{MAESTRO_PLAYER_COUNT:'2'}),'2');

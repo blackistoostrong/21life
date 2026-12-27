@@ -71,11 +71,13 @@ export function ModalOverlay({
   children,
   className,
   onClose,
+  container,
   title = '21Life',
 }: {
   children: React.ReactNode;
   className?: string;
   onClose?: () => void;
+  container?: HTMLElement | null;
   title?: string;
 }) {
   const returnFocus = React.useRef<HTMLElement | null>(
@@ -83,7 +85,7 @@ export function ModalOverlay({
   );
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose?.(); }}>
-      <DialogPrimitive.Portal>
+      <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
         <DialogPrimitive.Content
           aria-describedby={undefined}

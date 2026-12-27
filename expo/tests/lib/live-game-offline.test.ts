@@ -355,3 +355,14 @@ describe('replacement of an offline live game', () => {
     expect(next.history.undo).toEqual([]);
   });
 });
+
+it('keeps damaged archive entries separate from the valid saved match', async () => {
+  const valid = {id: 'good', serverRecord: record('good'), needsCreate: false,
+    mutations: [], finalization: null, cancel: true};
+  const damaged = {id: 'broken', serverRecord: {...record('broken'), state: null}};
+  storage.set(outboxKey, JSON.stringify([null, damaged, valid]));
+  expect(await loadLiveGameOutbox('user-1')).toEqual([valid]);
+  expect(JSON.parse(storage.get(outboxKey)!)).toEqual([valid]);
+  const quarantined = Array.from(storage.keys()).find(key => key.startsWith(outboxKey + ':invalid:'))!;
+  expect(JSON.parse(storage.get(quarantined)!)).toEqual([null, damaged]);
+});

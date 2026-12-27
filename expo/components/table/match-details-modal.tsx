@@ -1,3 +1,4 @@
+import { MatchBalance } from '@/components/live-game/match-balance';
 import { Text } from '@/components/ui/text';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -25,6 +26,7 @@ export function MatchDetailsModal({ visible, match, liveGame, recapLoading, onCl
   return <Modal visible={visible} onClose={onClose} presentation="dialog" maxWidth={620}>
     <ModalHeader title={labels.title} subtitle={match.duration_seconds != null ? `${labels.duration}: ${formatGameDuration(match.duration_seconds)}` : undefined} icon="stats-chart-outline" onClose={onClose} />
     <View style={styles.list}>
+      {visible && <MatchBalance key={match.id} match={match.id} group={match.group_id} author={match.created_by} />}
       {recapLoading ? <View style={styles.recapLoading}><ActivityIndicator color={colors.primaryMuted} /><Text style={styles.meta}>{labels.recap}</Text></View> : null}
       {recapRecord ? <LiveGameRecapView record={recapRecord} labels={{ timeline: labels.timeline, highlights: labels.highlights, empty: labels.empty }} /> : null}
       <CollapsiblePanel key={match.id} title={labels.tablePressure}>

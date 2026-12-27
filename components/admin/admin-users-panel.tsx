@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Download, RefreshCw, Search } from 'lucide-react';
@@ -103,7 +104,7 @@ export function AdminUsersPanel() {
           <table className="w-full min-w-[960px] text-left text-sm">
             <caption className="sr-only">{t({ it: 'Utenti corrispondenti ai filtri applicati', en: 'Users matching the applied filters' })}</caption>
             <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{[
-              t({ it: 'Utente', en: 'User' }), 'Email', t({ it: 'Registrazione', en: 'Registered' }), t({ it: 'Ultimo log', en: 'Last logged activity' }), t({ it: 'Ultimo login Auth', en: 'Last Auth sign-in' }), t({ it: 'Partite', en: 'Games' }), t({ it: 'Mazzi', en: 'Decks' }), t({ it: 'Gruppi', en: 'Groups' }),
+              t({ it: 'Utente', en: 'User' }), 'Email', t({ it: 'Registrazione', en: 'Registered' }), t({ it: 'Ultimo log', en: 'Last logged activity' }), t({ it: 'Ultimo login Auth', en: 'Last Auth sign-in' }), t({ it: 'Partite', en: 'Games' }), t({ it: 'Mazzi', en: 'Decks' }), t({ it: 'Gruppi', en: 'Groups' }), t({ it: 'Gestione', en: 'Management' }),
             ].map(label => <th key={label} scope="col" className="px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
             <tbody>{report.users.map(user => <tr key={user.id} className="border-t border-border hover:bg-muted/20">
               <td className="max-w-[220px] break-words px-4 py-3"><span className="font-semibold">{user.username || '—'}</span><span className="block text-xs text-muted-foreground">{user.displayName || t({ it: 'Nome non impostato', en: 'Name not set' })}</span></td>
@@ -112,6 +113,7 @@ export function AdminUsersPanel() {
               <td className="px-4 py-3 text-xs">{formatDate(user.lastActiveAt)}<span className="block text-muted-foreground">{user.source === 'app' ? `App ${user.appVersion || '—'}` : user.source === 'web' ? 'Web' : t({ it: 'Nessun log disponibile', en: 'No log available' })}</span></td>
               <td className="px-4 py-3 text-xs">{formatDate(user.lastSignInAt)}</td>
               <td className="px-4 py-3 tabular-nums">{user.games}</td><td className="px-4 py-3 tabular-nums">{user.decks}</td><td className="px-4 py-3 tabular-nums">{user.groups}</td>
+              <td className="px-4 py-3"><Button asChild size="sm" variant="outline"><Link href={'/profile?user=' + encodeURIComponent(user.id)}>{t({ it: 'Profilo e mazzi', en: 'Profile and decks' })}<span className="sr-only"> {user.username}</span></Link></Button></td>
             </tr>)}</tbody>
           </table>
           {report.users.length === 0 ? <p className="p-8 text-muted-foreground">{t({ it: 'Nessun utente corrisponde ai filtri.', en: 'No users match these filters.' })}</p> : null}

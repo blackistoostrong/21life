@@ -6,6 +6,9 @@ Follow life totals, commander damage, poison and other counters. Handle eliminat
 FOR YOUR PLAYGROUP
 Bring players and decks together in a Playgroup. Review match history, rankings, seasons, awards and color trends. Check personal and deck results with the context of the games played, and choose whether to share a public Playgroup page.
 
+CARDS AND TABLE BALANCE
+Look up a card by name to see its art, text and rulings. Open Cards for Cardmarket and CardTrader prices. Camera scanning is excluded from this edition. Check table balance when choosing decks and rate the game later from your inbox.
+
 YOUR DECKS
 Import decks from Archidekt or Moxfield and browse commander artwork. Artwork loads on demand instead of downloading an entire unused collection.
 

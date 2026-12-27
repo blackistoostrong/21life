@@ -204,12 +204,12 @@ export async function fetchArenaStatsParticipants(
         deck_name: (row.decks as { name?: string } | null)?.name ?? row.deck_name_snapshot ?? null,
         deck_commander: (row.decks as { commander?: string } | null)?.commander ?? row.commander_snapshot ?? null,
         deck_commander_image: (row.decks as { commander_image?: string | null } | null)?.commander_image ?? row.commander_image_snapshot ?? null,
-        deck_bracket: (row.decks as { bracket?: string | null } | null)?.bracket ?? row.deck_bracket_snapshot ?? null,
+        deck_bracket: row.deck_bracket_snapshot ?? null,
         deck_color_identity: (row.decks as { color_identity?: string[] | null } | null)?.color_identity ?? row.color_identity_snapshot ?? null,
         guest_deck_name: (row.arena_guest_decks as { name?: string } | null)?.name ?? null,
         guest_deck_commander: (row.arena_guest_decks as { commander?: string } | null)?.commander ?? null,
         guest_deck_commander_image: (row.arena_guest_decks as { commander_image?: string | null } | null)?.commander_image ?? null,
-        guest_deck_bracket: (row.arena_guest_decks as { bracket?: string | null } | null)?.bracket ?? null,
+        guest_deck_bracket: row.guest_deck_id ? row.deck_bracket_snapshot ?? null : null,
         guest_deck_color_identity: (row.arena_guest_decks as { color_identity?: string[] | null } | null)?.color_identity ?? null,
       };
       }) as ArenaStatsParticipantRow[];

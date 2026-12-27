@@ -128,3 +128,6 @@ che ne dipende; non equivale a un risultato positivo.
 - [ ] Manutenzione comune F-Droid: distinguere guide obsolete9.3.1 da vincoli tecnici ancora validi. Mantenere storici e toolchain verificata; confrontare package/config/plugin/login/stubpush/Sentry con la variante precedente, senza reintrodurre integrazioni standard durante il merge dei soli fix comuni.
 
 - [ ] Gate CodeQL: verificare anche il check di analisi risultati CodeQL, non soltanto il job analyze. GeneratoreCSP: tagSCRIPT e attributoSRC sono case-insensitive inHTML; verificare hash dello script inline mixed-case ed esclusione del corpo di script esterno tramite build effettivo su fixture isolata.
+- [ ] Promozione admin/navigazione 16Dec: mantenere note rilascio9.3.2, attributiLF e migrazione20261210154758 di main; unire gli append del registro senza scegliere file interi. Runtime web deve coincidere con il Dev verificato e nessun SQL/Expo/versione deve differire da main prima del build/deploy.
+
+- [ ] 9.4.0 — Ripetere la simulazione sulle ref aggiornate. Preservare i registri di entrambi i rami, confrontare le nove migrazioni con il registro Dev, controllare i fine riga di 20261227121000 e ricostruire il manifest. Verificare su produzione /cardvisor/cm e /cardvisor/ct prima di pubblicare i client. Raccomandare 9.4.0 solo dopo la disponibilità degli asset pubblici.

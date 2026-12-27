@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 type Operation = 'kick' | 'leave' | 'delete';
 async function openCommand(page: Page, operation: Operation) {
   await expect(page).toHaveURL(/\/table\/[^/]+$/);
-  await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
   if (operation === 'kick') {
     await page.getByRole('tab', { name: /Players/ }).click();
     return page.getByTitle('Remove member', { exact: true });
@@ -163,7 +163,7 @@ for (const operation of ['kick', 'leave', 'delete'] as const) {
           await expect(page).toHaveURL(/\/dashboard$/);
         } else {
           await transitionFixtureSession(page, true);
-          await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+          await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
         }
         await expect.poll(() => aborted).toBe(1);
         release();

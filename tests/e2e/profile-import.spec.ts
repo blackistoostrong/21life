@@ -107,7 +107,7 @@ for (const source of ['URL', 'Archidekt'] as const) {
       try {
         for (let round = 1; round <= 2; round += 1) {
           if (round > 1 && action === 'leave') {
-            await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+            await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
           }
           await page.getByRole('button', { name: 'Add Deck', exact: true }).click();
           await page.getByRole('button', { name: source === 'URL' ? /^Import from URL/ : /^Import by Archidekt username/ }).click();
@@ -223,13 +223,13 @@ for (const mode of ['single', 'bulk'] as const) {
       try {
         for (let opening = 0; opening < 2; opening += 1) {
           if (opening) {
-            await page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true }).click();
+            await page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true }).click();
             await expect(page.getByRole('heading', { name: 'External refresh fixture', exact: true })).toBeVisible();
           }
           await (mode === 'single' ? page.getByTitle('Refresh from source', { exact: true })
             : page.getByRole('button', { name: 'Refresh Decks', exact: true })).click();
           await expect.poll(() => started).toBe(opening + 1);
-          await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+          await page.getByRole('link', { name: 'Back to home', exact: true }).click();
           await expect.poll(() => aborted).toBe(opening + 1);
           expect(fixture.counts().writes).toBe(0);
           releases.splice(0).forEach(release => release());
@@ -256,7 +256,7 @@ for (const mode of ['single', 'bulk'] as const) {
       await expect.poll(() => imports).toBe(1);
       await expect(single).toBeDisabled(); await expect(bulk).toBeDisabled();
       expect(fixture.counts().budgetRequests).toBe(mode === 'bulk' ? 1 : 0);
-      await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+      await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     } finally { releases.forEach(release => release()); }
   });
 }
@@ -316,10 +316,10 @@ test('profile source refresh lifecycle stops queued workers and aborts both acti
   try {
     await page.getByRole('button', { name: 'Refresh Decks', exact: true }).click();
     await expect.poll(() => started).toBe(2);
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect.poll(() => aborted).toBe(2);
     releases.splice(0).forEach(release => release());
-    await expect(page.getByRole('banner').getByRole('button', { name: 'Profile', exact: true })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Profile', exact: true })).toBeVisible();
     expect(started).toBe(2); expect(fixture.counts().imports).toBe(0); expect(fixture.counts().writes).toBe(0);
   } finally { releases.forEach(release => release()); }
 });

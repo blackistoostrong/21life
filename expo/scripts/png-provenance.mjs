@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
 
 // PNG tEXt metadata only: preserve every existing image-data byte and RGBA value.

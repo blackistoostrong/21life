@@ -21,10 +21,11 @@ export async function GET() {
   const rpcClient = admin as unknown as {
     rpc: (name: string) => Promise<{ data: unknown; error: { message?: string } | null }>;
   };
-  const [metricsResult, configResult, registryResult] = await Promise.all([
+  const [metricsResult, configResult, registryResult, recovered] = await Promise.all([
     rpcClient.rpc('get_admin_operations_metrics'),
     admin.from('app_runtime_configuration').select('minimum_supported_version, recommended_version, feature_flags, updated_at').eq('id', true).maybeSingle(),
     rpcClient.rpc('get_admin_migration_registry'),
+    rpcClient.rpc('get_admin_recovered_live_operations'),
   ]);
   const databaseLatencyMs = Date.now() - startedAt;
   const metrics = metricsResult.error || !metricsResult.data || typeof metricsResult.data !== 'object'
@@ -57,6 +58,7 @@ export async function GET() {
       slowestSyncMs: 0,
       queryLimited: false,
     },
+    recoveredOperations14d: !recovered.error && typeof recovered.data === 'number' ? recovered.data : null,
     metricsAsOf: metrics?.asOf ?? null,
     metricsError: metricsResult.error ? 'unavailable' : null,
     backupLastSuccessAt: process.env.SUPABASE_BACKUP_LAST_SUCCESS_AT || null,

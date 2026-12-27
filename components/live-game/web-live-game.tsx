@@ -1,4 +1,10 @@
 'use client';
+import { TableVote } from './table-vote';
+import { fetchBalance } from '@/lib/table-balance';
+import type { BalanceData } from '@/packages/domain/table-balance';
+import { WebPlayerSeat } from './web-player-seat';
+import { LiveActionList } from './live-action-list';
+import { CardVision } from '@/components/card-vision';
 
 import {useWebLiveRoundCommands} from '@/hooks/use-web-live-round-commands';
 
@@ -23,11 +29,12 @@ import {
   Maximize2,
   Minus,
   MoreHorizontal,
+  History,
+  Search,
   Pause,
   Plus,
   Redo2,
   RotateCcw,
-  RotateCw,
   Shield,
   Skull,
   Sparkles,
@@ -39,7 +46,6 @@ import {
 } from 'lucide-react';
 import { useRuntimeConfig } from '@/components/runtime-config-provider';
 import { Button } from '@/components/ui/button';
-import { HoldActionButton } from '@/components/ui/hold-action-button';
 import { DeckImage } from '@/components/deck-image';
 import { LiveGameModalTitle } from '@/components/live-game/live-game-modal-title';
 import { WebCompletedGame } from '@/components/live-game/web-completed-game';
@@ -70,10 +76,12 @@ import {
 } from '@/lib/live-game-table-layout';
 import { buildRouletteSequence } from '@/lib/live-game-roulette';
 import { WebJournalWarning } from '@/components/live-game/web-journal-warning';
+import { syncDetails } from '@/packages/domain/recovery-summary';
+import { WebTableTools } from './web-table-tools';
+import { WebEndGame } from './web-end-game';
 import { WebSyncBadge } from '@/components/live-game/web-sync-badge';
-import { getLiveGameSyncState } from '@/lib/live-game-sync-presentation';
+import { getLiveGameSyncCopy, getLiveGameSyncState } from '@/lib/live-game-sync-presentation';
 import type { ParticipantKey } from '@/lib/participant-keys';
-import { LifeReadout } from '@/components/ui/recent-life-delta';
 import { useScreenWakeLock } from '@/hooks/use-screen-wake-lock';
 
 
@@ -96,17 +104,7 @@ type DamageDraft = {
   drain: boolean;
 };
 
-const WIN_CONDITIONS: Array<{
-  value: WinCondition;
-  label: { it: string; en: string };
-  icon: typeof Sparkles;
-}> = [
-  { value: 'last_standing', label: { it: 'Ultimo in piedi', en: 'Last Standing' }, icon: Shield },
-  { value: 'combo', label: { it: 'Combo', en: 'Combo' }, icon: Sparkles },
-  { value: 'concession', label: { it: 'Resa avversari', en: 'Opponents conceded' }, icon: Flag },
-  { value: 'alternate_card', label: { it: 'Vittoria alternativa', en: 'Alternate card win' }, icon: Trophy },
-  { value: 'other', label: { it: 'Altro', en: 'Other' }, icon: MoreHorizontal },
-];
+
 
 function formatDuration(startedAt: string | null, endedAt?: string) {
   if (!startedAt) return '00:00';
@@ -125,19 +123,33 @@ export function WebLiveGame({
   groupId,
   arenaName,
   userId,
-  participants: catalogParticipants,
+  participants: catalogParticipants, recoveryOnly = false, retryCatalog,
 }: {
   groupId: string;
   arenaName: string;
   userId: string;
   participants: WebTrackerParticipant[];
+  recoveryOnly?: boolean;
+  retryCatalog?: () => void;
 }) {
+  const [history, setHistory] = useState<{account:string; data: BalanceData} | null>(null);
+  useEffect(() => {
+    let current = true;
+    void fetchBalance(userId, groupId).then(data => {
+      if (current) setHistory(data ? {account: userId, data} : null);
+    }).catch(() => { if (current) setHistory(null); });
+    return () => {current = false;};
+  }, [groupId, userId]);
+  const figures = history?.account === userId && history.data.group === groupId ? history.data : null;
   const setup = useWebTrackerSetup(groupId, userId, catalogParticipants);
   const {restoreSetup}=setup;
   const router = useRouter();
-  const { copy } = useLanguage();
+  const { language, copy } = useLanguage();
   const { toast } = useToast();
   const [liveOnboardingOpen, setLiveOnboardingOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [syncOpen,setSyncOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [toolsOpen,setToolsOpen] = useState(false);
   const [duration, setDuration] = useState('00:00');
   const [damageDraft, setDamageDraft] = useState<DamageDraft | null>(null);
@@ -155,6 +167,7 @@ export function WebLiveGame({
   const [winCondition, setWinCondition] = useState<WinCondition | null>(null);
   const { featureFlags } = useRuntimeConfig();
   const [completedRecord, setCompletedRecord] = useState<LiveGameRecord | null>(null);
+  const [recordedHere, setRecordedHere] = useState<string | null>(null);
   const [completedDuration, setCompletedDuration] = useState('00:00');
   const durationRef = useRef('00:00');
   const [confirmEliminate, setConfirmEliminate] = useState<ParticipantKey | null>(null);
@@ -164,6 +177,7 @@ export function WebLiveGame({
 
   const showCompletedGame = useCallback((completed: LiveGameRecord, endedAt: string) => {
     setCompletedDuration(formatDuration(completed.started_at, endedAt));
+    setRecordedHere(completed.id);
     setCompletedRecord(completed);
     setEndOpen(false);
   }, [setEndOpen]);
@@ -174,6 +188,9 @@ export function WebLiveGame({
 
   const readLiveDuration=useCallback(()=>durationRef.current,[]);
   const showRemoteCompletedGame=useCallback((remote:LiveGameRecord,currentDuration:string)=>{
+    setSyncOpen(false);
+    setCardsOpen(false);
+    setActionsOpen(false);
     setCompletedRecord(remote);setCompletedDuration(currentDuration);
   },[]);
   const session=useWebLiveSession(groupId,userId,{
@@ -368,14 +385,19 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
 
   if (!record) {
     if (completedRecord) {
-      return <WebCompletedGame record={completedRecord} duration={completedDuration}
+      return <WebCompletedGame vote={recordedHere === completedRecord.id ? <TableVote key={completedRecord.id}
+        account={userId} group={completedRecord.group_id} live={completedRecord.id} /> : undefined} record={completedRecord} duration={completedDuration}
         arenaName={arenaName} journalError={recoveryIssue || localSaveError} starting={starting}
         onReselect={(previousSetup) => { restoreSetup(previousSetup); setCompletedRecord(null); }}
         onRematch={(previousSetup) => void startGame(previousSetup,completedRecord)}
         onBack={() => router.replace(`/table/${groupId}`)} />;
     }
-    return <WebTrackerWizard setup={setup} groupId={groupId} arenaName={arenaName}
-      presetControls={<WebTablePresets groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
+    if (recoveryOnly) return <main className="mx-auto max-w-md space-y-4 p-6">
+      <p role="status">{copy({it: 'Ricarica il catalogo per preparare il tavolo.', en: 'Reload the catalog to set up the table.'})}</p>
+      <button type="button" className="rounded-xl border border-border p-3" onClick={retryCatalog}>{copy({it:'Riprova',en:'Retry'})}</button>
+    </main>;
+    return <WebTrackerWizard setup={setup} figures={figures} groupId={groupId} arenaName={arenaName}
+      presetControls={<WebTablePresets brackets={figures?.decks} groupId={groupId} userId={userId} setup={setup} online={online} disabled={starting || setup.occasionalCreationBusy} />}
       online={online} journalError={recoveryIssue || localSaveError} starting={starting}
       deckWizardSearch={featureFlags?.deckWizardSearch !== false}
       onExit={() => router.push(`/table/${groupId}`)} onStart={() => void startGame()} />;
@@ -393,7 +415,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
   );
   const panelPlayer = record.state.players.find((player) => player.participantKey === damagePanelKey);
   const activePlayers = record.state.players.filter((player) => !player.isEliminated);
-  const alternativeRequired = activePlayers.length !== 1;
+
   const endGameWarnings = getLiveGameResultWarnings(record.state, {
     winnerKey: isDraw ? null : winnerKey || null,
     isDraw,
@@ -405,7 +427,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
   const toolbarCrossSize = centerToolbarBand?.axis === 'vertical'
     ? centerToolbarBand.width
     : centerToolbarBand?.height ?? 0;
-  const expandedToolbar = shouldExpandLiveToolbar(tableSize.width, tableSize.height, toolbarMainSize, 10);
+  const expandedToolbar = shouldExpandLiveToolbar(tableSize.width, tableSize.height, toolbarMainSize, 12);
   const toolbarControlSize = expandedToolbar ? 48 : Math.max(44, Math.min(56, toolbarCrossSize - 12, (toolbarMainSize - 96) / 9));
   const toolbarButtonStyle = { width: toolbarControlSize, height: toolbarControlSize };
   const toolbarDurationStyle = expandedToolbar ? {width:48,height:48} : centerToolbarBand?.axis === 'vertical'
@@ -420,66 +442,13 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
           const rotation = orientation === 'landscape'
             ? getLandscapeSeatRotation(layout, tableSize.width)
             : getSeatRotation(layout.role, record.state.players.length, record.state.layoutVariant ?? 'classic');
-          const sideways = Math.abs(rotation) === 90;
-          const selected = highlight === player.participantKey;
-          const isStarting = record.state.startingPlayerKey === player.participantKey;
-          const contentWidth = sideways ? layout.height : layout.width;
-          const contentHeight = sideways ? layout.width : layout.height;
-          const shortestSide = Math.min(contentWidth, contentHeight);
-          const controlSize = Math.max(48, Math.min(68, shortestSide * 0.16));
-          const controlWidth = controlSize * 1.35;
-          const controlInset = Math.max(8, Math.min(24, contentWidth * 0.055));
-          const iconSize = Math.max(18, Math.min(31, controlSize * 0.48));
-          const auxiliarySize = 48;
-          return (
-            <section key={player.participantKey} data-player-key={player.participantKey} onPointerDown={(event) => beginDamageDrag(event, player.participantKey)} onClickCapture={(event) => { if (randomOpponentMode) { event.stopPropagation(); selectRandomOpponent(player.participantKey); } }} className={cn('absolute overflow-hidden rounded-[clamp(12px,2vw,28px)] border-2 bg-zinc-950 transition-all duration-200', selected ? 'z-20 border-amber-300 shadow-[0_0_45px_rgba(251,191,36,.9)] brightness-125' : 'border-black/80', drag?.targetKey === player.participantKey && 'border-rose-400 shadow-[0_0_35px_rgba(244,63,94,.8)]', player.isEliminated && 'grayscale brightness-50')} style={{ left: layout.left, top: layout.top, width: layout.width, height: layout.height }}>
-              <div data-testid="live-commander-art" className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
-                <DeckImage priority src={player.commanderImage} alt={player.commander} className="absolute inset-0 h-full w-full rounded-none object-cover opacity-75" fallbackClassName="absolute inset-0 h-full w-full rounded-none" />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/5 to-black/50" />
-              <div data-testid="live-player-canvas" className="absolute left-1/2 top-1/2" style={{ width: contentWidth, height: contentHeight, transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}>
-                <HoldActionButton variant="ghost" stopPropagation onShort={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' })} onLong={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ left: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Riduci punti vita di', en: 'Reduce life for' })} ${player.displayName}`}><Minus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
-                <HoldActionButton variant="ghost" stopPropagation onShort={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: -1, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 1, mode: 'life' })} onLong={() => enqueue({ type: 'adjust', targetKey: player.participantKey, amount: -10, mode: 'life' }, { type: 'adjust', targetKey: player.participantKey, amount: 10, mode: 'life' })} className="absolute top-1/2 z-10 grid -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/55 font-light shadow-lg backdrop-blur transition active:scale-90" style={{ right: controlInset, width: controlWidth, height: controlSize }} aria-label={`${copy({ it: 'Aumenta punti vita di', en: 'Increase life for' })} ${player.displayName}`}><Plus style={{ width: iconSize, height: iconSize }} /></HoldActionButton>
-                <div className="pointer-events-none absolute left-1/2 top-[7%] z-10 max-w-[66%] -translate-x-1/2 truncate rounded-full border border-white/15 bg-gradient-to-r from-black/75 via-zinc-900/80 to-black/75 px-[clamp(10px,3%,20px)] py-[clamp(4px,1.5%,9px)] font-black tracking-wide text-white shadow-xl backdrop-blur-md" style={{ fontSize: `clamp(11px, ${shortestSide * 0.052}px, 22px)` }}>{player.displayName}</div>
-                {(player.counters.monarch || player.counters.initiative || player.counters.energy > 0 || player.counters.experience > 0 || player.counters.commanderTax > 0) ? (
-                  <div className="pointer-events-none absolute bottom-3 right-3 z-20 flex max-w-24 flex-wrap-reverse justify-end gap-1.5" aria-label={[
-                    player.counters.monarch ? copy({ it: 'Monarca', en: 'Monarch' }) : '',
-                    player.counters.initiative ? copy({ it: 'Iniziativa', en: 'Initiative' }) : '',
-                    player.counters.energy > 0 ? `${copy({ it: 'Energia', en: 'Energy' })} ${player.counters.energy}` : '',
-                    player.counters.experience > 0 ? `${copy({ it: 'Esperienza', en: 'Experience' })} ${player.counters.experience}` : '',
-                    player.counters.commanderTax > 0 ? `Commander Tax ${player.counters.commanderTax}` : '',
-                  ].filter(Boolean).join(', ')}>
-                    {player.counters.monarch ? <span title={copy({ it: 'Monarca', en: 'Monarch' })} className="grid h-9 w-9 place-items-center rounded-full border border-amber-200/70 bg-amber-950/90 text-amber-100 shadow-lg backdrop-blur"><Crown className="h-5 w-5" /></span> : null}
-                    {player.counters.initiative ? <span title={copy({ it: 'Iniziativa', en: 'Initiative' })} className="grid h-9 w-9 place-items-center rounded-full border border-cyan-200/65 bg-cyan-950/90 text-cyan-100 shadow-lg backdrop-blur"><Swords className="h-5 w-5" /></span> : null}
-                    {player.counters.energy > 0 ? <span title={copy({ it: 'Energia', en: 'Energy' })} className="grid h-9 min-w-9 place-items-center rounded-full border border-yellow-200/60 bg-yellow-950/90 px-2 text-xs font-black text-yellow-100">E {player.counters.energy}</span> : null}
-                    {player.counters.experience > 0 ? <span title={copy({ it: 'Esperienza', en: 'Experience' })} className="grid h-9 min-w-9 place-items-center rounded-full border border-violet-200/60 bg-violet-950/90 px-2 text-xs font-black text-violet-100">XP {player.counters.experience}</span> : null}
-                    {player.counters.commanderTax > 0 ? <span title="Commander Tax" className="grid h-9 min-w-9 place-items-center rounded-full border border-slate-200/60 bg-slate-950/90 px-2 text-xs font-black text-slate-100">T {player.counters.commanderTax}</span> : null}
-                  </div>
-                ) : null}
-                <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-                  <LifeReadout life={player.life} className="font-black leading-none drop-shadow-[0_3px_4px_rgba(0,0,0,.9)]" style={{ fontSize: `clamp(54px, ${shortestSide * 0.28}px, 112px)` }} />
-                </div>
-                <button
-                  onClick={(event) => { event.stopPropagation(); setDamagePanelKey(player.participantKey); }}
-                  className="absolute left-1/2 top-3/4 z-10 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-emerald-200/30 bg-black/65 text-emerald-100 shadow-lg backdrop-blur transition active:scale-90"
-                  style={{ width: controlSize, height: controlSize }}
-                  aria-label={`${player.displayName} damage details`}
-                >
-                  <Shield style={{ width: iconSize, height: iconSize }} />
-                </button>
-                {player.isEliminated && <button onClick={(event) => { event.stopPropagation(); enqueue({ type: 'revive', targetKey: player.participantKey, startingLife: record.starting_life }, { type: 'restore-player', player }); }} className="absolute left-3 top-3 z-20 rounded-full bg-emerald-600 px-3 font-black" style={{ height: auxiliarySize, fontSize: Math.max(10, auxiliarySize * 0.27) }}><RotateCcw className="mr-1 inline" style={{ width: auxiliarySize * 0.38, height: auxiliarySize * 0.38 }} />Revive</button>}
-                {!player.isEliminated && <button aria-label={`${copy({ it: 'Elimina giocatore', en: 'Eliminate player' })} ${player.displayName}`} onClick={(event) => { event.stopPropagation(); setConfirmEliminate(player.participantKey); }} className="absolute left-3 top-3 z-20 grid place-items-center rounded-full border border-white/20 bg-black/55 text-white/75" style={{ width: auxiliarySize, height: auxiliarySize }}><Skull style={{ width: auxiliarySize * 0.4, height: auxiliarySize * 0.4 }} /></button>}
-                {isStarting && (() => {
-                  const clockwise = record.state.startingDirection === 'clockwise';
-                  const DirectionIcon = clockwise ? RotateCw : RotateCcw;
-                  const label = clockwise
-                    ? copy({ it: 'Primo giocatore · senso orario', en: 'Starting player · clockwise' })
-                    : copy({ it: 'Primo giocatore · senso antiorario', en: 'Starting player · counterclockwise' });
-                  return <div role="img" aria-label={label} title={label} className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full border border-amber-300/60 bg-amber-950/90 text-amber-100 shadow-lg"><DirectionIcon className="h-7 w-7" /><span className="absolute text-[11px] font-black">1</span></div>;
-                })()}
-              </div>
-            </section>
-          );
+          return <WebPlayerSeat key={player.participantKey} player={player} layout={layout} rotation={rotation}
+            selected={highlight === player.participantKey} damageTarget={drag?.targetKey === player.participantKey}
+            isStarting={record.state.startingPlayerKey === player.participantKey} clockwise={record.state.startingDirection === 'clockwise'}
+            randomOpponentMode={randomOpponentMode} controlsDisabled={syncOpen || cardsOpen || actionsOpen} startingLife={record.starting_life}
+            onDamageDrag={beginDamageDrag} onRandomOpponent={selectRandomOpponent} onAction={enqueue}
+            onDetails={setDamagePanelKey} onEliminate={setConfirmEliminate} />;
+
         })}
 
         {centerToolbarBand && <div data-testid="live-center-toolbar"
@@ -496,10 +465,14 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         >
         <div className={cn('flex h-full w-full items-center border border-border bg-background p-1.5 shadow-2xl backdrop-blur-xl', expandedToolbar ? 'justify-between overflow-hidden' : 'gap-2 overflow-auto', centerToolbarBand.axis === 'vertical' ? 'flex-col' : 'flex-row')}>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={() => setExitChoiceOpen(true)} title="Back"><ArrowLeft /></Button>
-          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', (expandedToolbar || centerToolbarBand.axis === 'vertical') && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onRetry={() => void flush()} /><span className="max-w-full break-all text-center">{duration}</span></div>
+          <div className={cn('flex shrink-0 items-center justify-center gap-1 rounded-full bg-zinc-900 px-1.5 text-xs font-bold text-zinc-300', (expandedToolbar || centerToolbarBand.axis === 'vertical') && 'flex-col px-1')} style={toolbarDurationStyle}><WebSyncBadge state={syncPresentationStatus} pendingOperations={pendingSyncCount} errorDetail={syncError} onDetails={() => setSyncOpen(true)} /><span className="max-w-full break-all text-center">{duration}</span></div>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={undoLastMutation} disabled={!undoDepth} title="Undo"><RotateCcw /></Button>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" style={toolbarButtonStyle} onClick={redoLastMutation} disabled={!redoDepth} title="Redo"><Redo2 /></Button>
           {expandedToolbar ? <>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle}
+              aria-label="CardVision" onClick={() => setCardsOpen(true)}><Search /></Button>
+            <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle}
+              aria-label={copy({it:'Azioni recenti',en:'Recent actions'})} onClick={() => setActionsOpen(true)}><History /></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} disabled={activePlayers.length<2} aria-label={copy({it:'Assegna danno',en:'Assign damage'})} title={copy({it:'Assegna danno',en:'Assign damage'})} onClick={()=>{if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Giocatore casuale',en:'Random player'})} title={copy({it:'Giocatore casuale',en:'Random player'})} onClick={()=>runRoulette(activePlayers.map(player=>player.participantKey))}><Dices/></Button>
             <Button variant="ghost" size="icon" className="shrink-0" style={toolbarButtonStyle} aria-label={copy({it:'Dado o moneta',en:'Dice or coin'})} title={copy({it:'Dado o moneta',en:'Dice or coin'})} onClick={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}><Box/></Button>
@@ -511,7 +484,7 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         </div>
         </div>}
         {randomOpponentMode && <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-40 mx-auto max-w-md rounded-2xl border border-emerald-400/40 bg-emerald-950/95 px-4 py-3 text-center text-sm font-bold shadow-2xl backdrop-blur">{copy({ it: 'Tocca qualsiasi punto della card del giocatore attivo da escludere.', en: 'Tap anywhere on the active player card to exclude them.' })}</div>}
-        {recoveredJournal ? <div className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+3.25rem)] z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-amber-400/35 bg-zinc-950/95 px-3 py-2 text-xs text-amber-100 shadow-xl"><span>{copy({ it: 'Partita recuperata dal dispositivo', en: 'Game recovered from this device' })}</span>{pendingSyncCount > 0 ? <button type="button" onClick={() => void flush()} className="font-black text-emerald-300">{copy({ it: 'Sincronizza', en: 'Sync' })}</button> : null}<button type="button" aria-label="Close" onClick={dismissRecovery}><X className="h-3.5 w-3.5" /></button></div> : null}
+        {recoveredJournal ? <div className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+3.25rem)] pointer-events-none z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-amber-400/35 bg-zinc-950/95 px-3 py-2 text-xs text-amber-100 shadow-xl"><span>{copy({ it: 'Partita recuperata dal dispositivo', en: 'Game recovered from this device' })}</span>{pendingSyncCount > 0 ? <button type="button" onClick={() => void flush()} className="pointer-events-auto font-black text-emerald-300">{copy({ it: 'Sincronizza', en: 'Sync' })}</button> : null}<button type="button" aria-label="Close" className="pointer-events-auto" onClick={dismissRecovery}><X className="h-3.5 w-3.5" /></button></div> : null}
         {liveOnboardingOpen ? <div role="dialog" aria-label={copy({ it: 'Guida rapida live', en: 'Live quick guide' })} className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(92vw,390px)] -translate-x-1/2 rounded-2xl border border-emerald-400/35 bg-zinc-950/95 p-4 shadow-2xl backdrop-blur-xl"><div className="flex items-start gap-3"><Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" /><div className="min-w-0 flex-1"><p className="font-black text-emerald-100">{copy({ it: 'I comandi del tavolo', en: 'Table controls' })}</p><ul className="mt-2 space-y-1 text-xs text-zinc-300"><li>{copy({ it: 'Tieni premuto +/− per modificare di 10.', en: 'Hold +/− to change by 10.' })}</li><li>{copy({ it: 'Trascina tra giocatori oppure apri Strumenti → Assegna danno.', en: 'Drag between players or open Tools → Assign damage.' })}</li><li>{copy({ it: 'La bandierina apre il risultato da confermare.', en: 'The flag opens the result for confirmation.' })}</li></ul></div><button type="button" aria-label={copy({ it: 'Chiudi guida', en: 'Close guide' })} onClick={() => { try { localStorage.setItem('live-onboarding-v1', 'done'); } catch { /* Optional preference. */ } setLiveOnboardingOpen(false); }} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/5"><X className="h-4 w-4" /></button></div></div> : null}
       </div>
 
@@ -524,13 +497,41 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         ['d20', 'd20'],
       ] as Array<[TableRandomKind, string]>).map(([kind, label]) => <button key={kind} onClick={() => setRandomizerResult(rollTableRandom(kind))} className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 font-black transition active:scale-95">{label}</button>)}</div>{randomizerResult !== null ? <div className="rounded-3xl border border-emerald-400/20 bg-black/30 p-8 text-center text-7xl font-black text-emerald-200">{randomizerResult === 'heads' ? copy({ it: 'Testa', en: 'Heads' }) : randomizerResult === 'tails' ? copy({ it: 'Croce', en: 'Tails' }) : randomizerResult}</div> : null}</div></ModalCard></ModalOverlay>}
 
-      {toolsOpen && <ModalOverlay><ModalCard><LiveGameModalTitle icon={MoreHorizontal} title={copy({it:'Strumenti del tavolo',en:'Table tools'})} onClose={() => setToolsOpen(false)} /><div className="grid gap-3 p-5">
-        <Button variant="outline" disabled={activePlayers.length < 2} onClick={() => {setToolsOpen(false);if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}><Swords className="mr-2 h-5 w-5"/>{copy({it:'Assegna danno',en:'Assign damage'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);runRoulette(activePlayers.map(player=>player.participantKey));}}><Dices className="mr-2 h-5 w-5" />{copy({it:'Giocatore casuale',en:'Random player'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);setRandomizerResult(null);setRandomizerOpen(true);}}><Box className="mr-2 h-5 w-5" />{copy({it:'Dado o moneta',en:'Dice or coin'})}</Button>
-        <Button variant="outline" aria-pressed={randomOpponentMode} onClick={() => {setToolsOpen(false);setRandomOpponentMode(value=>!value);}}><UserRound className="mr-2 h-5 w-5" />{copy({it:'Avversario casuale',en:'Random opponent'})}</Button>
-        <Button variant="outline" onClick={() => {setToolsOpen(false);enterTrackerPortrait();}}><Maximize2 className="mr-2 h-5 w-5" />{copy({it:'Vista verticale',en:'Portrait view'})}{fullscreen ? ' ✓' : ''}</Button>
-      </div></ModalCard></ModalOverlay>}
+      {actionsOpen && <ModalOverlay title={copy({it:'Azioni recenti',en:'Recent actions'})}
+        onClose={() => setActionsOpen(false)}
+        container={document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}>
+        <ModalCard><div className="overflow-y-auto p-4"><LiveActionList state={record.state} /></div>
+          <div className="border-t border-border p-3"><Button variant="outline" onClick={() => setActionsOpen(false)}>
+            {copy({it:'Torna al tavolo',en:'Back to table'})}
+          </Button></div>
+        </ModalCard>
+      </ModalOverlay>}
+      {syncOpen && <ModalOverlay title={getLiveGameSyncCopy(syncPresentationStatus,language).label} onClose={() => setSyncOpen(false)}
+        container={document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}>
+        <ModalCard><div className="grid gap-4 overflow-auto p-5">
+          <h2 className="text-xl font-bold">{getLiveGameSyncCopy(syncPresentationStatus,language).label}</h2>
+          {syncDetails(journal.getSnapshot(),pendingSyncCount,online,language === 'it').map(line => <p key={line}>{line}</p>)}
+          <p className="text-amber-200">{getLiveGameSyncCopy(syncPresentationStatus,language).hint || syncError}</p>
+          <Button disabled={syncing} onClick={() => void flush()}>{copy({it:'Riprova sincronizzazione',en:'Retry sync'})}</Button>
+          <Button variant="outline" onClick={() => setSyncOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
+        </div></ModalCard>
+      </ModalOverlay>}
+      {cardsOpen && <ModalOverlay title="CardVision" onClose={() => setCardsOpen(false)}
+         container={typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement ? document.fullscreenElement : undefined}><ModalCard size="lg">
+        <div className="sticky top-0 z-10 bg-background p-3">
+          <Button variant="outline" onClick={() => setCardsOpen(false)}>{copy({it:'Torna al tavolo',en:'Back to table'})}</Button>
+        </div>
+        <div className="overflow-y-auto p-4"><CardVision inGame match={record.id} /></div>
+      </ModalCard></ModalOverlay>}
+      {toolsOpen && <WebTableTools disableDamage={activePlayers.length<2} randomOpponentMode={randomOpponentMode}
+        fullscreen={fullscreen} close={()=>setToolsOpen(false)}
+        cards={()=>{ setCardsOpen(true);}}
+        history={()=>{ setActionsOpen(true);}}
+        damage={()=>{if(activePlayers.length>=2){setDamageDraft({sourceKey:activePlayers[0].participantKey,targetKey:activePlayers[1].participantKey,mode:'life',scope:'single',drain:false});setDamageAmount('0');}}}
+        random={()=>{runRoulette(activePlayers.map(player=>player.participantKey));}}
+        dice={()=>{setRandomizerResult(null);setRandomizerOpen(true);}}
+        opponent={()=>{setRandomOpponentMode(value=>!value);}}
+        portrait={()=>{enterTrackerPortrait();}} />}
       {damageDraft && (() => {
         const source = record.state.players.find((player) => player.participantKey === damageDraft.sourceKey);
         const target = record.state.players.find((player) => player.participantKey === damageDraft.targetKey);
@@ -691,7 +692,10 @@ const { tableRef, tableSize, fullscreen, enterTrackerPortrait, restoreDefaultTra
         </ModalOverlay>
       )}
 
-      {endOpen && <ModalOverlay onClose={() => setEndOpen(false)}><ModalCard size="lg"><LiveGameModalTitle icon={Trophy} title={copy({ it: 'Concludi partita', en: 'End game' })} onClose={() => setEndOpen(false)} /><div className="space-y-5 overflow-y-auto p-5"><div className="flex items-center justify-between rounded-2xl border border-border bg-background/60 p-3"><span className="font-bold">{copy({ it: 'Pareggio', en: 'Draw' })}</span><button onClick={() => { setIsDraw((value) => !value); setWinnerKey(''); setWinCondition(null); }} className={cn('h-7 w-12 rounded-full p-1 transition', isDraw ? 'bg-emerald-600' : 'bg-zinc-700')}><span className={cn('block h-5 w-5 rounded-full bg-white transition', isDraw && 'translate-x-5')} /></button></div>{!isDraw && <><div className="grid gap-2 sm:grid-cols-2">{activePlayers.map((player) => <button data-testid="live-winner" key={player.participantKey} onClick={() => { setWinnerKey(player.participantKey); setWinCondition(activePlayers.length === 1 ? 'last_standing' : null); }} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-left transition', winnerKey === player.participantKey ? 'border-emerald-400 bg-emerald-500/20' : 'border-border bg-background/60')}><DeckImage priority src={player.commanderImage} alt={player.commander} className="h-12 w-10 rounded-lg object-cover" /><span className="min-w-0 flex-1"><b className="block truncate">{player.displayName}</b><small className="block truncate text-muted-foreground">{player.commander}</small></span>{winnerKey === player.participantKey && <Check className="text-emerald-300" />}</button>)}</div>{winnerKey && (alternativeRequired ? <div className="grid grid-cols-2 gap-2">{WIN_CONDITIONS.filter((condition) => condition.value !== 'last_standing' || featureFlags?.lastStanding !== false).map((condition) => { const Icon = condition.icon; return <button data-testid={`live-win-${condition.value}`} key={condition.value} onClick={() => setWinCondition(condition.value)} className={cn('rounded-2xl border p-4 text-left', winCondition === condition.value ? 'border-emerald-400 bg-emerald-500/20' : 'border-border bg-background/60')}><Icon className="mb-2 h-5 w-5 text-emerald-300" /><b className="text-sm">{copy(condition.label)}</b></button>; })}</div> : <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/25 p-4 font-bold text-emerald-200"><Shield /><span className="flex-1">{copy({ it: 'Ultimo giocatore rimasto', en: 'Last player standing' })}</span><Check /></div>)}</>}{endGameWarnings.length > 0 ? <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3 text-sm text-amber-200">{copy({ it: 'Verifica il risultato: il vincitore ha un valore letale/risulta eliminato oppure è rimasto un solo giocatore nel pareggio.', en: 'Verify the result: the winner has a lethal total/is eliminated, or only one player remains in a draw.' })}</div> : null}<div className="flex gap-3"><Button variant="outline" onClick={() => setEndOpen(false)} className="flex-1">{copy({ it: 'Annulla', en: 'Cancel' })}</Button><Button data-testid="live-save" onClick={finishGame} disabled={ending || (!isDraw && (!winnerKey || !winCondition))} className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 font-black">{ending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{copy({ it: 'Salva partita', en: 'Save game' })}</Button></div></div></ModalCard></ModalOverlay>}
+      {endOpen && <WebEndGame activePlayers={activePlayers} winnerKey={winnerKey} winCondition={winCondition}
+        isDraw={isDraw} ending={ending} hasWarning={endGameWarnings.length>0} allowLastStanding={featureFlags?.lastStanding !== false}
+        setWinnerKey={setWinnerKey} setWinCondition={setWinCondition} setIsDraw={setIsDraw}
+        close={()=>setEndOpen(false)} finishGame={finishGame} />}
 
       {confirmEliminate && <ModalOverlay><ModalCard><LiveGameModalTitle icon={Skull} title={copy({ it: 'Eliminare il giocatore?', en: 'Eliminate player?' })} onClose={() => setConfirmEliminate(null)} /><div className="space-y-4 p-5"><p className="text-muted-foreground">{record.state.players.find((player) => player.participantKey === confirmEliminate)?.displayName}</p><div className="flex gap-3"><Button variant="outline" onClick={() => setConfirmEliminate(null)} className="flex-1">{copy({ it: 'Annulla', en: 'Cancel' })}</Button><Button variant="destructive" onClick={() => { const player = record.state.players.find((entry) => entry.participantKey === confirmEliminate); enqueue({ type: 'eliminate', targetKey: confirmEliminate, eliminatedAt: new Date().toISOString() }, player ? { type: 'restore-player', player } : undefined); setConfirmEliminate(null); }} className="flex-1">{copy({ it: 'Elimina', en: 'Eliminate' })}</Button></div></div></ModalCard></ModalOverlay>}
 
