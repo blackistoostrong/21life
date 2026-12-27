@@ -199,7 +199,7 @@ export function useArena(groupId: string | undefined, userId: string | undefined
       throw new Error('Missing arena context');
     }
 
-    await writeMatch({ mode: 'create', isDraw: input.isDraw, winnerKey: input.winnerKey,
+    const matchId = await writeMatch({ mode: 'create', isDraw: input.isDraw, winnerKey: input.winnerKey,
       notes: input.matchNotes, playedAt: input.matchPlayedAtIso, winCondition: input.winCondition,
       players: input.selectedParticipantKeys.map(key => ({ key, deckId: input.participantDecks[key] || null })) }, undefined, input.signal, input.requestScope);
     const hasGuests = input.selectedParticipantKeys.some(key => key.startsWith('guest:'));
@@ -208,6 +208,7 @@ export function useArena(groupId: string | undefined, userId: string | undefined
     await Promise.allSettled([refreshMatches(), ...(hasGuests ? [fetchArenaGuests(supabase, groupId).then(guestData => {
       if (isCurrent()) setGuests(guestData);
     })] : [])]);
+    return isCurrent() ? matchId : undefined;
   }, [groupId, refreshMatches, userId, isCurrent, writeMatch]);
 
   const updateGroup = useCallback(async (name: string, description: string, isPublic?: boolean) => {

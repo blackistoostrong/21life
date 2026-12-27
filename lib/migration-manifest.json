@@ -554,6 +554,56 @@
       "version": "20261210154758",
       "name": "20261210154758_recommend_v9_3_2_runtime_update.sql",
       "checksum": "6476281281b321f69c94c1f3f8b3d024b2efd42dc01ec51ed24671f84e1d8f1f"
+    },
+    {
+      "version": "20261220123000",
+      "name": "20261220123000_dev94_balance.sql",
+      "checksum": "d04d274336509d80306d8f1249b99290953ee1b914623fc53cf813e420d76ed4"
+    },
+    {
+      "version": "20261220123600",
+      "name": "20261220123600_dev94_estimates.sql",
+      "checksum": "d7b9e62d468d0bc1ea893cdf4c5019060fa9e220873fe549370c390937629582"
+    },
+    {
+      "version": "20261220154100",
+      "name": "20261220154100_dev94_calibration.sql",
+      "checksum": "ec0dec1e86b4a1f6ef3f89347ed5deaa1ea6fadcaebae71133e685c03feccfa5"
+    },
+    {
+      "version": "20261220155300",
+      "name": "20261220155300_dev94_recovered_operations.sql",
+      "checksum": "5822e10ffc58aa51295cc1f74b7af1e1005aeb72e956dd973dd1b1459b8f8e8d"
+    },
+    {
+      "version": "20261221134500",
+      "name": "20261221134500_dev94_historical_brackets.sql",
+      "checksum": "af013765924a990ea7926a44c04191c1230e28a6cf198550ca52216eb10c751d"
+    },
+    {
+      "version": "20261221183000",
+      "name": "20261221183000_dev94_observation_version.sql",
+      "checksum": "c378a712c97d412a2136a58d603f9fa1e766b95f6b6483e7c64a630c057d7207"
+    },
+    {
+      "version": "20261222103000",
+      "name": "20261222103000_dev94_balance_zero_totals.sql",
+      "checksum": "1287b604654868bb0c34cfe6647bb858fd8a711daebb53c8d06adc92fe219fa4"
+    },
+    {
+      "version": "20261222110000",
+      "name": "20261222110000_individual_balance_votes.sql",
+      "checksum": "63f59a0756fef83116f048974f416107d4f93dcc09dd58fbd6721319a3cad136"
+    },
+    {
+      "version": "20261227121000",
+      "name": "20261227121000_balance_recent_history.sql",
+      "checksum": "1d288710ab1aa1c4350bbddd03482795506d91aa9120b35fa7649a251a6d29ba"
+    },
+    {
+      "version": "20261227124500",
+      "name": "20261227124500_recommend_v9_4_0_runtime_update.sql",
+      "checksum": "75abc6ab8ffb1499bd28a015b31bac8a97c29ae8e3bb130ba6438cde63bfdbe9"
     }
   ]
 }

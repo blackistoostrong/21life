@@ -19,7 +19,7 @@ function action(name:string,ports:Record<string,unknown>){
    expression=ts.isCallExpression(node.initializer)?node.initializer.arguments[0]:node.initializer;
   ts.forEachChild(node,visit);
  };visit(ast);if(!expression)throw Error(`Missing production action ${name}`);
- return new Function(...Object.keys(ports),`${ts.transpile(`const command=${expression.getText(ast)};`,{target:ts.ScriptTarget.ES2022})};return command;`)(...Object.values(ports)) as ()=>Promise<boolean>|void;
+ return new Function(...Object.keys(ports),`${ts.transpile(`const command=${expression.getText(ast)};`,{target:ts.ScriptTarget.ES2022})};return command;`)(...Object.values(ports)) as (selected?: ArchivedLiveGameOperation)=>Promise<boolean>|void;
 }
 function archive(id:string):ArchivedLiveGameOperation{
  const record=createLiveGameRound({id,groupId:'group',actorId:'alice',startedAt:'2026-11-26T10:00:00Z',startingLife:40,layoutVariant:'classic',random:()=>0,
@@ -28,7 +28,7 @@ function archive(id:string):ArchivedLiveGameOperation{
 }
 function ports(items:ArchivedLiveGameOperation[]=[]){
  const epoch={actorId:'alice',groupId:'group'};
- return {currentUserId:'alice',recoveryOutbox:items,saveLiveGameOutbox,loadLiveGameOutbox,acknowledgeLiveGameOutboxItem,
+ return {groupId:epoch.groupId,currentUserId:'alice',recoveryOutbox:items,saveLiveGameOutbox,loadLiveGameOutbox,acknowledgeLiveGameOutboxItem,
   isLiveScopeCurrent:vi.fn(()=>true),liveScopeEpoch:epoch,timerEpochRef:{current:epoch},syncTimerRef:{current:100 as number|null},
   clearTimeout:vi.fn(),setTimeout:vi.fn(()=>101),getLiveGameSyncDelay:()=>0,syncJournal:vi.fn(),
   discardRecoveryRef:{current:null as Promise<boolean>|null},setDiscardingRecovery:vi.fn(),
@@ -52,21 +52,21 @@ it('current epoch cleanup still clears its own timer after scope deactivation',(
 it.each(['new','revised'])('discard preserves %s archives outside the confirmed snapshot',async kind=>{
  const original=archive('first');const later=kind==='new'?archive('second'):{...original,cancel:false};
  await saveLiveGameOutbox(kind==='new'?[original,later]:[later],'alice');const p=ports([original]);
- await action('discardRecovery',p)();
+ await action('discardRecovery',p)(p.recoveryOutbox[0]);
  expect(await loadLiveGameOutbox('alice')).toEqual([later]);expect(p.setRecoveryOutbox).toHaveBeenCalledWith([later]);
 });
 it('discard waits for durable acknowledgement before clearing the visible recovery count',async()=>{
  const item=archive('first');await saveLiveGameOutbox([item],'alice');const p=ports([item]);
  let release!:()=>void;const gate=new Promise<void>(done=>{release=done;});
  io.setItem.mockImplementationOnce(async(key:string,value:string)=>{await gate;io.values.set(key,value);});
- const pending=action('discardRecovery',p)();
+ const pending=action('discardRecovery',p)(p.recoveryOutbox[0]);
  try{expect(p.setRecoveryOutbox).not.toHaveBeenCalled();}finally{release();await pending;await loadLiveGameOutbox('alice');}
 });
 
 it('storage failure preserves recovery data, shows failure and releases the command',async()=>{
  const item=archive('first');await saveLiveGameOutbox([item],'alice');const p=ports([item]);
  io.setItem.mockRejectedValueOnce(Error('Storage unavailable'));
- expect(await action('discardRecovery',p)()).toBe(false);
+ expect(await action('discardRecovery',p)(p.recoveryOutbox[0])).toBe(false);
  expect(await loadLiveGameOutbox('alice')).toEqual([item]);expect(p.setRecoveryOutbox).not.toHaveBeenCalled();
  expect(p.journal.markUnavailable).toHaveBeenCalledOnce();expect(p.setSyncStatus).toHaveBeenCalledWith('error');
  expect(p.setSyncError).toHaveBeenCalledWith('liveGameDiscardFailed');expect(p.discardRecoveryRef.current).toBeNull();
@@ -77,7 +77,7 @@ it('double discard shares one in-flight command and one durable removal',async()
  const item=archive('first');await saveLiveGameOutbox([item],'alice');const p=ports([item]);io.setItem.mockClear();
  let release!:()=>void;const gate=new Promise<void>(done=>{release=done;});
  io.setItem.mockImplementationOnce(async(key:string,value:string)=>{await gate;io.values.set(key,value);});
- const discard=action('discardRecovery',p);const first=discard();const second=discard();
+ const discard=action('discardRecovery',p);const first=discard(item);const second=discard(item);
  expect(second).toBe(first);release();expect(await first).toBe(true);expect(io.setItem).toHaveBeenCalledOnce();
  expect(p.setRecoveryOutbox).toHaveBeenCalledWith([]);
 });
@@ -86,7 +86,7 @@ it('an accepted old-account removal cannot publish into the new opening',async()
  const item=archive('first');await saveLiveGameOutbox([item],'alice');const p=ports([item]);
  let release!:()=>void;let entered!:()=>void;const gate=new Promise<void>(done=>{release=done;});const started=new Promise<void>(done=>{entered=done;});
  io.setItem.mockImplementationOnce(async(key:string,value:string)=>{entered();await gate;io.values.set(key,value);});
- const pending=action('discardRecovery',p)();await started;p.isLiveScopeCurrent.mockReturnValue(false);
+ const pending=action('discardRecovery',p)(p.recoveryOutbox[0]);await started;p.isLiveScopeCurrent.mockReturnValue(false);
  const next=Promise.resolve(true);p.discardRecoveryRef.current=next;vi.clearAllMocks();release();
  expect(await pending).toBe(false);expect(await loadLiveGameOutbox('alice')).toEqual([]);
  expect(p.setRecoveryOutbox).not.toHaveBeenCalled();expect(p.setDiscardingRecovery).not.toHaveBeenCalled();
@@ -96,7 +96,7 @@ it('an accepted old-account removal cannot publish into the new opening',async()
 it('discard cannot race an already dispatched archive replay',async()=>{
  const item=archive('first');await saveLiveGameOutbox([item],'alice');const p=ports([item]);
  p.syncPromiseRef.current=Promise.resolve();io.setItem.mockClear();
- expect(await action('discardRecovery',p)()).toBe(false);expect(io.setItem).not.toHaveBeenCalled();
+ expect(await action('discardRecovery',p)(p.recoveryOutbox[0])).toBe(false);expect(io.setItem).not.toHaveBeenCalled();
  expect(p.setRecoveryOutbox).not.toHaveBeenCalled();
 });
 

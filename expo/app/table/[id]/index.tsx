@@ -26,6 +26,8 @@ import { GuestDialogHost } from '@/components/table/guest-dialog-host';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { AddGuestModal, type GuestModalMode } from '@/components/table/add-guest-modal';
 import { EditMatchModal } from '@/components/table/edit-match-modal';
+import { BalanceCalibration } from '@/components/live-game/balance-calibration';
+import { TableVote } from '@/components/live-game/table-vote';
 import { MatchDetailsModal } from '@/components/table/match-details-modal';
 import { ArenaInviteQrModal } from '@/components/table/arena-invite-qr-modal';
 import { ArenaFilterPanel } from '@/components/table/arena-filter-panel';
@@ -152,6 +154,8 @@ export default function TableScreen() {
   const [deckStatsSort, setDeckStatsSort] = useState<DeckStatsSort>('winRate');
   const [refreshing, setRefreshing] = useState(false);
   const {activeGameId: activeLiveGameId, refresh: refreshActiveLiveGame} = useNativeArenaActiveGame(user?.id, groupId);
+  const [manualVote, setManualVote] = useState<{id:string; scope:string} | null>(null);
+  const voteScope = JSON.stringify([groupId, user?.id]);
   const [showRecordModal, setShowRecordModal] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [guestModalMode, setGuestModalMode] = useState<GuestModalMode | undefined>(undefined);
@@ -591,6 +595,7 @@ export default function TableScreen() {
         </Pressable>
 
         {arenaError?<View style={{gap:10}}><Text accessibilityRole="alert" style={{color:colors.destructive}}>{language==='it'?'Dati del playgroup non aggiornati. Riprova.':'Playgroup data is not current. Retry.'}</Text><Button label={language==='it'?'Riprova':'Retry'} onPress={()=>void refresh()}/></View>:null}
+
         {user && <PlaygroupGuide key={user.id + groupId} accountId={user.id} groupId={groupId} mode="group" initiallyOpen={guide === '1'} onInvite={canManage ? () => setShowPlayersManagement(true) : undefined} onPlay={() => router.push(`/table/${groupId}/play`)} onRecord={() => setShowRecordModal(true)} />}
 
         <ArenaCommandPanel
@@ -600,7 +605,7 @@ export default function TableScreen() {
           season={seasonContext ? {
             title: formatArenaSeasonLabel(seasonContext.currentSeasonStart, seasonContext.currentSeasonEnd, language === 'it' ? 'it-IT' : 'en-US'),
             dates: `${formatArenaSeasonDate(seasonContext.currentSeasonStart, language === 'it' ? 'it-IT' : 'en-US')} – ${formatArenaSeasonDate(seasonContext.currentSeasonEnd, language === 'it' ? 'it-IT' : 'en-US')}`,
-            label: language === 'it' ? 'Season corrente' : 'Current season',
+            label: language === 'it' ? 'Stagione corrente' : 'Current season',
           } : undefined}
           labels={{
             invite: copy('invite'),
@@ -683,9 +688,11 @@ export default function TableScreen() {
         {activeTab === 'players' ? (
           <ArenaAnalyticsStatus loading={season.loading || report.loading} error={season.error || report.error} language={language} onRetry={season.error?season.reload:report.reload}>
           <TablePlayersTab
+            language={language}
             filteredMatchCount={reportedMatchCount}
             members={members}
             playerStats={playerStats}
+            matches={periodMatches}
             labels={{
               totalGames: copy('totalGames'),
               players: copy('players'),
@@ -804,6 +811,7 @@ export default function TableScreen() {
               pentacolor: copy('pentacolor'),
             }}
           />
+          {user && <BalanceCalibration key={groupId} group={groupId} />}
           </ArenaAnalyticsStatus>
         ) : null}
 
@@ -1055,11 +1063,15 @@ export default function TableScreen() {
         onError={(message) => showAppAlert(copy('error'), message)}
         onSave={async (input) => {
           await createFormCommand.run(signal => createMatch({ ...input, signal, requestScope: createFormCommand.opening }),
-            () => { setShowRecordModal(false); void hapticSuccess(); showToast(copy('battleRecordedHint')); },
+            id => { setShowRecordModal(false); if (id) setManualVote({id, scope:voteScope}); void hapticSuccess(); showToast(copy('battleRecordedHint')); },
             error => showAppAlert(copy('error'), getArenaMatchWriteFailureMessage(error, language === 'it' ? 'it' : 'en')));
         }}
       />
 
+      {user && manualVote?.scope === voteScope && <Modal visible onClose={() => setManualVote(null)}
+        footer={<Button variant="outline" label={language === 'it' ? 'Chiudi' : 'Close'} onPress={() => setManualVote(null)} />}>
+        <TableVote key={manualVote.id} account={user.id} group={groupId} live={manualVote.id} match={manualVote.id} />
+      </Modal>}
       <MatchDetailsModal
         visible={Boolean(detailsMatch)}
         match={detailsMatch}

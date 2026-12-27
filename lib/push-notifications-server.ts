@@ -50,17 +50,15 @@ export async function notifyUsers(
   const recipients = Array.from(new Set(userIds)).filter(Boolean);
   if (!recipients.length) return;
 
-  // Missing preference rows mean opt-in. If an older V8 schema does not have
-  // the table yet, preserve the previous behavior instead of dropping alerts.
+  // Defaults apply only to a successful read with no preference row.
   const preferenceResult = await admin
     .from("notification_preferences")
     .select(
       "user_id, arena_invite, arena_member_joined, match_completed, season_completed, push_enabled",
     )
     .in("user_id", recipients);
-  const preferences = preferenceResult.error
-    ? new Map<string, NotificationPreferenceRow>()
-    : new Map(
+  if (preferenceResult.error) throw new Error('NOTIFICATION_PREFERENCES_UNAVAILABLE');
+  const preferences = new Map(
         ((preferenceResult.data ?? []) as NotificationPreferenceRow[]).map(
           (row) => [row.user_id, row],
         ),

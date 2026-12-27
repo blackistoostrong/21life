@@ -189,3 +189,7 @@ Run46391007933/head5ccb passed login and notifications but failed at the wizard 
 ## 2026-12-16 — promozione admin e navigazione su main
 
 Merge locale origin/Dev55be6cca nel candidato release/admin-navigation-production da origin/main21551a80: conflitto soltanto in PROJECT_CHECKLIST per append concorrenti (stato release9.3.2 e attività admin/UX). Nessun build, merge remoto o deploy avviato. Readback: nessuna PR ancora per questo branch, main21551a80 e Dev55be6cca invariati. Recupero: conservate entrambe le annotazioni; verificare zero file unmerged/marker, runtime web identico a Dev e file di rilascio/SQL111 di main preservati prima delle verifiche. Nessuna modifica applicativa risolta a mano e nessuna nuova migrazione.
+
+## 2026-12-27 — Simulazione locale 9.4
+
+La simulazione git merge-tree fra main 100b718a e il candidato 03c911fd rileva due conflitti. Nessun merge eseguito. Su GitHub la PR 327 è aperta verso Dev. Conservare entrambe le aggiunte di PROJECT_CHECKLIST, la raccomandazione 9.3.2 di main e le migrazioni successive. Generare nuovamente il manifest dai file del checkout verificando i checksum. Ripetere sullo SHA Dev definitivo.

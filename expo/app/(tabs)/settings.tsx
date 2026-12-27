@@ -1,3 +1,4 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
 import { CollapsiblePanel } from '@/components/ui/collapsible-panel';
 import { Link, useRouter } from 'expo-router';
@@ -8,7 +9,6 @@ import { Share, StyleSheet, Switch, View } from 'react-native';
 import { showAppAlert } from '@/lib/app-alert';
 import { isPasswordPolicyValid, PasswordRequirements } from '@/components/auth/password-requirements';
 import { Button } from '@/components/ui/button';
-import { FilterChip } from '@/components/ui/filter-chip';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
@@ -47,7 +47,6 @@ export default function SettingsScreen() {
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showEditNameModal, setShowEditNameModal] = useState(false);
-  const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -83,7 +82,6 @@ export default function SettingsScreen() {
     { id: 'en', label: copy('english') },
     { id: 'it', label: copy('italian') },
   ];
-  const currentLanguageLabel = languageOptions.find((option) => option.id === language)?.label ?? copy('language');
 
   const passwordsMatch = newPassword === confirmNewPassword && confirmNewPassword.length > 0;
   const canSavePassword = isPasswordPolicyValid(newPassword) && passwordsMatch && currentPassword.length > 0;
@@ -156,7 +154,6 @@ export default function SettingsScreen() {
 
   const handleLanguageChange = async (nextLanguage: AppLanguage) => {
     await setLanguage(nextLanguage);
-    setShowLanguageModal(false);
     void hapticSuccess();
   };
 
@@ -279,12 +276,10 @@ export default function SettingsScreen() {
               }}
             />
           ) : null}
-          <Button
-            label={`${copy('language')} · ${currentLanguageLabel}`}
-            variant="ghost"
-            icon="language-outline"
-            onPress={() => setShowLanguageModal(true)}
-          />
+          <Text style={{ color: colors.foreground }}>{copy('language')}</Text>
+          <ChoiceMenu label={copy('language')} value={language}
+            options={languageOptions.map(option => ({ value: option.id, label: option.label }))}
+            onChange={handleLanguageChange} />
         </View>
       </PhyrexianPanel>
 
@@ -383,26 +378,6 @@ export default function SettingsScreen() {
       <Text style={styles.version}>
         {copy('appVersion')} {APP_DISPLAY_VERSION}
       </Text>
-
-      <Modal visible={showLanguageModal} onClose={() => setShowLanguageModal(false)}>
-        <Text style={styles.modalTitle}>{copy('language')}</Text>
-        <View style={styles.languageRow}>
-          {languageOptions.map((option) => (
-            <FilterChip
-              key={option.id}
-              label={option.label}
-              active={language === option.id}
-              onPress={() => void handleLanguageChange(option.id)}
-            />
-          ))}
-        </View>
-        <Button
-          label={copy('cancel')}
-          variant="ghost"
-          onPress={() => setShowLanguageModal(false)}
-          style={styles.modalCancel}
-        />
-      </Modal>
 
       <Modal visible={showPasswordModal} onClose={() => setShowPasswordModal(false)} footer={(        <View style={styles.modalActions}>
           <Button

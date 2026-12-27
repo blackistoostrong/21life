@@ -1,6 +1,20 @@
 export type AppLanguage = 'en' | 'it';
 
 export type TranslationKey =
+  | 'recentActions'
+  | 'tools'
+  | 'tableControls'
+  | 'closeGuide'
+  | 'holdGuide'
+  | 'dragGuide'
+  | 'resultGuide'
+  | 'tableTools'
+  | 'assignDamage'
+  | 'randomizerDice'
+  | 'randomOpponent'
+  | 'damageSource'
+  | 'damageTarget'
+  | 'confirmAmount'
   | 'confirm'
   | 'appName'
   | 'appSubtitle'

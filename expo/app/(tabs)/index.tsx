@@ -1,3 +1,4 @@
+import { HomeRecovery } from '@/components/live-game/home-recovery';
 import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -45,7 +46,8 @@ export default function DashboardScreen() {
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
   const { scrollContentStyle } = useScreenInsets();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const stackActions = width < 390 || fontScale > 1.12 || language === 'it';
   const useArenaGrid = responsiveGridColumns(width >= 700 ? width - 200 : width, 340, 2, 14) > 1;
 
   const formatArenaDate = useCallback((date: string) => {
@@ -147,8 +149,9 @@ export default function DashboardScreen() {
         <View style={{gap:16}}>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><ManaLogo size="lg" showText /><NotificationInboxButton /></View>
           <View style={{gap:8}}><Text accessibilityRole="header" style={styles.title}>{copy('yourArenas')}</Text>{groups.length === 0 && <Text style={styles.subtitle}>{copy('arenasSubtitle')}</Text>}</View>
-          <View style={{flexDirection:'row',gap:12}}><Button label={copy('joinArena')} variant="outline" icon="enter-outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={styles.actionButton}/><Button label={copy('createArena')} variant="outline" icon="add" onPress={() => setShowCreateModal(true)} style={styles.actionButton}/></View>
+          <View style={{flexDirection: stackActions ? 'column' : 'row',gap:10}}><Button label={copy('joinArena')} variant="outline" icon="enter-outline" onPress={() => {setJoiningCode('');setShowJoinModal(true);}} style={stackActions ? undefined : styles.actionButton}/><Button label={copy('createArena')} variant="outline" icon="add" onPress={() => setShowCreateModal(true)} style={stackActions ? undefined : styles.actionButton}/></View>
         </View>
+        {user && <HomeRecovery key={'recovery-' + user.id} account={user.id} groups={groups} />}
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
         <PendingArenaInvitations
           labels={{ title: copy('arenaInvitation'), accept: copy('accept'), decline: copy('decline') }}
@@ -165,7 +168,7 @@ export default function DashboardScreen() {
                   featured={index === 0}
                   accountId={user?.id}
                   arenaLabel={copy('arenaLabel')}
-                  playersLabel={copy('players')}
+                  playersLabel={group.group_members.length === 1 ? (language === 'it' ? 'giocatore' : 'player') : copy('players')}
                   tableLabel={copy('table')}
                   createdLabel={copy('created')}
                   openHint={copy('openArenaHint')}

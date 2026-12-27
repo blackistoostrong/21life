@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { feedback } from '@/lib/table-feedback';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -47,7 +48,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { PlaygroupGuide } from '@/components/playgroup-guide';
-import { DashboardResume } from '@/components/dashboard-resume';
+import { DashboardResume, SyncSavedGroups } from '@/components/dashboard-resume';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
 
 interface Group {
@@ -64,6 +65,14 @@ interface Group {
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const account = user?.id;
+  useEffect(() => {
+    if (!account) return;
+    const retry = () => { void feedback.retry(account).catch(() => undefined); };
+    retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [account]);
   const { adminMode, loading: adminLoading } = usePlatformAdmin();
   const router = useRouter();
   const { toast } = useToast();
@@ -331,6 +340,7 @@ export default function DashboardPage() {
         </PanelWithActions>
 
         {user && <PlaygroupGuide key={user.id} accountId={user.id} mode="welcome" initiallyOpen={groups.length === 0 && !groupsError} />}
+        {user && !adminMode && <SyncSavedGroups key={user.id} account={user.id} groups={groups} />}
         <PendingArenaInvitations onAccepted={() => void fetchGroups()} />
 
         {groupsError && <div role="alert" className="web-flow-help"><p>{t({it:'Elenco Playgroup non aggiornato. Riprova prima di creare un nuovo gruppo.',en:'Playgroup list is not current. Retry before creating a new group.'})}</p><Button variant="outline" onClick={() => void fetchGroups()}>{t({it:'Riprova',en:'Retry'})}</Button></div>}
@@ -421,7 +431,7 @@ export default function DashboardPage() {
                     )}
                   </CardHeader>
                   <CardContent className="dashboard-group-content space-y-5 px-5 pb-5 sm:px-6 sm:pb-6">
-                    {user && <DashboardResume key={`${user.id}:${group.id}`} accountId={user.id} groupId={group.id} adminMode={adminMode} />}
+                    {user && <DashboardResume key={`${user.id}:${group.id}`} accountId={user.id} groupId={group.id} groupName={group.name} adminMode={adminMode} />}
                     <div className="dashboard-group-details grid grid-cols-3 gap-2 sm:gap-3">
                       <div className="min-w-0 rounded-xl border border-border/70 bg-background/35 p-2.5 sm:p-3">
                         <div className="mb-1 flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">

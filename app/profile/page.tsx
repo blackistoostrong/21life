@@ -17,6 +17,7 @@ import { AppLoader } from '@/components/ui/app-loader';
 import { DeckPerformancePanel } from '@/components/profile/deck-performance-panel';
 import { DeckCollectionInsights } from '@/components/profile/deck-collection-insights';
 import { DeckImage } from '@/components/deck-image';
+import { BracketEditor } from '@/components/profile/bracket-editor';
 import { useLanguage } from '@/components/language-provider';
 import { usePlatformAdmin } from '@/hooks/use-platform-admin';
 
@@ -471,6 +472,8 @@ export default function ProfilePage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="min-h-0 flex-1 space-y-4 overflow-y-auto py-6">
+              {user && !adminMode && <BracketEditor key={editingArtDeck.id} deckId={editingArtDeck.id}
+                owner={user.id} refresh={loadCatalog} />}
               {deckCommanderOptions.length > 1 && (
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-foreground">

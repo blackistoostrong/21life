@@ -5,6 +5,7 @@ import { isValidLiveGameResult, type LiveGamePlayer, type LiveGameRecord, type W
 import { withLiveGameTimeout } from '@/lib/live-game-async';
 import { formatGameDuration, getGameDurationSeconds } from '@/lib/live-game-duration';
 import type { PendingLiveGameFinalization } from '@/lib/live-game-offline';
+import { capturePrediction } from '@/lib/table-balance';
 import { createLiveGameRound } from '@/lib/live-game-round';
 import { fetchBusyLiveGameParticipantKeys } from '@/lib/live-game-service';
 import { saveLiveGameSetup } from '@/lib/live-game-setup';
@@ -124,6 +125,7 @@ export function useNativeLiveRoundCommands({ groupId, user, completedGame, remat
             });
             if (!journal.start(created))
                 throw Error('Previous game has pending operations');
+            await capturePrediction(created);
             await saveLiveGameSetup(groupId, user.id, {
                 playerCount,
                 layoutVariant,

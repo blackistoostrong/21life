@@ -6,12 +6,16 @@ import {
   createLiveGame,
   ensureLiveGameCreated,
   fetchActiveLiveGame,
+  fetchLiveGameById,
   fetchBusyLiveGameParticipantKeys,
   finalizeLiveGameAsMatch,
   finalizePendingLiveGame,
   setLiveGameStatus,
   subscribeToLiveGame,
 } from '@/lib/live-game-service';
+
+const publishPrediction = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock('@/lib/table-balance', () => ({publishPrediction}));
 
 function state(version = 0): LiveGameState {
   return {
@@ -262,4 +266,44 @@ describe('live game Supabase service', () => {
     unsubscribe();
     expect(removeChannel).toHaveBeenCalledWith(channel);
   });
+});
+
+it('reads a finished round by both group and ID and rejects an unrelated or unreadable row', async () => {
+  const ended = record({status:'ended',match_id:'result'});
+  const selected = selectQuery({data:ended,error:null});
+  const signal = new AbortController().signal;
+  const from = vi.fn().mockReturnValue(selected);
+  expect((await fetchLiveGameById({from} as never, 'group-1', 'live-1', signal)).match_id).toBe('result');
+  expect(selected.eq).toHaveBeenNthCalledWith(1,'group_id','group-1');
+  expect(selected.eq).toHaveBeenNthCalledWith(2,'id','live-1');
+  from.mockReturnValue(selectQuery({data:record({group_id:'other'}),error:null}));
+  await expect(fetchLiveGameById({from} as never,'group-1','live-1')).rejects.toThrow('LIVE_GAME_NOT_READABLE');
+  from.mockReturnValue(selectQuery({data:null,error:new Error('Read failed')}));
+  await expect(fetchLiveGameById({from} as never,'group-1','live-1')).rejects.toThrow('Read failed');
+});
+
+it('retries the opening prediction against the same acknowledged game after a lost creation response', async () => {
+  const active = record();
+  const saved = selectQuery({data:null,error:null});
+  const lookup = selectQuery({data:active,error:null});
+  const client = {from:vi.fn().mockReturnValueOnce(saved).mockReturnValueOnce(lookup)};
+  publishPrediction.mockClear();
+  publishPrediction.mockRejectedValueOnce(new Error('Prediction unavailable'));
+  expect((await ensureLiveGameCreated(client as never,active)).id).toBe(active.id);
+  expect(publishPrediction).toHaveBeenCalledWith(active,client);
+});
+
+it('reports the same queued operation as failed and then confirmed only after the backend accepts it', async () => {
+  const operation = {id:'same', mutation:{type:'adjust' as const,targetKey:'user:a' as const,mode:'life' as const,amount:1}};
+  const sample = record();
+  const rpc = vi.fn()
+    .mockReturnValueOnce(withSignal({data:null,error:new Error('Network failed')}))
+    .mockReturnValueOnce(withSignal({data:{applied:true,record:sample},error:null}));
+  const telemetry = {recordMutationSync:vi.fn(),recordError:vi.fn(),
+    recordConfirmedOperations:vi.fn(),recordFailedOperations:vi.fn()};
+  await expect(applyQueuedLiveGameMutations({rpc} as never,sample,[operation],telemetry)).rejects.toThrow('Network failed');
+  expect(telemetry.recordFailedOperations).toHaveBeenCalledWith(['same']);
+  expect(telemetry.recordConfirmedOperations).not.toHaveBeenCalled();
+  await applyQueuedLiveGameMutations({rpc} as never,sample,[operation],telemetry);
+  expect(telemetry.recordConfirmedOperations).toHaveBeenCalledWith(['same']);
 });

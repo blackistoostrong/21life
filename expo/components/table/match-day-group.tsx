@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/text';
 import { PropsWithChildren } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/button';
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
@@ -26,11 +26,13 @@ export function MatchDayGroup({
   onExport,
   children,
 }: MatchDayGroupProps) {
+  const {width,fontScale} = useWindowDimensions();
+  const stacked = width / fontScale < 320;
   return (
     <PhyrexianPanel variant="inset" padded={false} style={styles.panel}>
-      <View style={styles.header}>
+      <View style={[styles.header, stacked && {flexDirection:'column',alignItems:'stretch'}]}>
         <Pressable
-          style={styles.toggle}
+          style={[styles.toggle,stacked && {flex:0}]}
           onPress={() => onToggle(!expanded)}
           accessibilityRole="button"
           accessibilityState={{ expanded }}
@@ -44,7 +46,7 @@ export function MatchDayGroup({
           <View style={styles.toggleText}>
             <Text style={styles.dayLabel}>{label}</Text>
             <Text style={styles.matchCount}>
-              · {matchCount} {matchCountLabel}
+              {matchCount} {matchCountLabel}
             </Text>
           </View>
         </Pressable>

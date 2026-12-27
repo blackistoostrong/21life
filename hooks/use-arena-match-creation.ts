@@ -14,11 +14,12 @@ type Inputs = {
   matches: Parameters<typeof getLastDeckSelectionForParticipant>[1];
   getParticipantDeckOptions: (key: ParticipantKey) => Array<{ id: string }>;
   refreshMissingImportedDeckImages: (ids: string[]) => Promise<unknown>;
+  onRecorded?: (id:string) => void;
   refreshMatches: () => Promise<unknown>; reloadGuests: () => Promise<unknown>;
 };
 /** Creation owns its draft, participant selection, validation and atomic command. */
 export function useArenaMatchCreation({ userId, groupId, matchAccessKey, anyOccasionalCreationBusy, matches,
-  getParticipantDeckOptions, refreshMissingImportedDeckImages, refreshMatches, reloadGuests }: Inputs) {
+  getParticipantDeckOptions, refreshMissingImportedDeckImages, refreshMatches, reloadGuests, onRecorded }: Inputs) {
   const { toast } = useToast();
   const { copy: t, language } = useLanguage();
   const [showMatchModal, setShowMatchModal] = useState(false);
@@ -149,7 +150,7 @@ export function useArenaMatchCreation({ userId, groupId, matchAccessKey, anyOcca
         .map(key => participantDecks[key]).filter(Boolean);
       await refreshMissingImportedDeckImages(userDeckIds);
       if (!job.active()) return;
-      await createWriter.save(job, input);
+      const matchId = await createWriter.save(job, input);
       if (!job.active()) return;
 
       toast({
@@ -159,6 +160,7 @@ export function useArenaMatchCreation({ userId, groupId, matchAccessKey, anyOcca
           : t({ it: 'La vittoria è stata salvata', en: 'Victory has been logged' }),
       });
       setShowMatchModal(false);
+      onRecorded?.(matchId);
       setSelectedParticipantKeys([]); setParticipantDecks({}); setParticipantDeckSearches({});
       setHiddenParticipantDeckLists({}); setWinnerKey(''); setMatchIsDraw(false);
       setMatchWinCondition('other'); setMatchNotes(''); setMatchPlayedAt(toMatchDateValue());
