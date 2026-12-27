@@ -100,11 +100,22 @@ export function useCardVision(italian: boolean, firstTab: 'text' | 'rulings', re
   function retrySearch() {
     return search(query, query === lastScan.current?.name.trim() ? lastScan.current : undefined);
   }
+  function back() {
+    detail.current?.abort();
+    setCard(null);
+    if (printSearch || !results.length) {
+      setPrintSearch(false);
+      setResults([]);
+      setSearchState('idle');
+      setQuery('');
+      lastScan.current = undefined;
+    }
+  }
   function changePrint() {
     if (!card) return;
     if (printSearch) { setCard(null); detail.current?.abort(); return; }
     return search(card.name, {name:card.name,candidates:[card.id]});
   }
-  return {searchLabel, retrySearch, changePrint, printSearch, query, setQuery, search, searchState, results, recent, clearRecent: () => saveRecent([]), back: () => {detail.current?.abort(); setCard(null);},
+  return {searchLabel, retrySearch, changePrint, printSearch, query, setQuery, search, searchState, results, recent, clearRecent: () => saveRecent([]), back,
     card, select, tab, changeTab, rulings, rulingState, loadRulings};
 }

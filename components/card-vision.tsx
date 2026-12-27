@@ -55,7 +55,7 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
         onClick={() => view.select(item)}>{item.printed_name || item.name}</Button></li>)}
     </ul>}
     {card && <article className="space-y-4">
-      {!view.printSearch && <Button variant="ghost" onClick={view.back}>{t({it:'Torna ai risultati',en:'Back to results'})}</Button>}
+      <Button variant="outline" onClick={view.back}>← {t({it:'Indietro',en:'Back'})}</Button>
       <h2 className="text-xl font-semibold">{card.printed_name || card.name}</h2>
       {!inGame && <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground">{printingLabel(card)}</p>
