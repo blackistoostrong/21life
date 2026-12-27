@@ -34,10 +34,11 @@ export function useArenaMatchWrite(groupId: string | undefined, userId: string |
       if (!matchId && (request.current?.epoch !== epoch || request.current.opening !== opening || request.current.fingerprint !== fingerprint)) {
         request.current = { epoch, opening, fingerprint, id: randomUUID() };
       }
-      await saveArenaMatch(supabase, { actorId: userId, groupId,
+      const savedId = await saveArenaMatch(supabase, { actorId: userId, groupId,
         matchId: matchId ?? request.current!.id, create: input.mode === 'create', ...payload }, controller.signal);
       if (controller.signal.aborted || owner.current !== current) throw aborted();
       if (!matchId) request.current = null;
+      return savedId;
     } finally {
       signal?.removeEventListener('abort', abort);
       if (current.jobs.get(slot) === controller) current.jobs.delete(slot);

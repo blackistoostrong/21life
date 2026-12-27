@@ -93,7 +93,7 @@ for (const boundary of ['public catalog', 'commander metadata'] as const) {
         await page.getByRole('checkbox', { name: /Automatically import new decks/ }).check();
         await page.getByRole('button', { name: 'Save Archidekt', exact: true }).click();
         await expect.poll(() => pending).toBe(1);
-        await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+        await page.getByRole('link', { name: 'Back to home', exact: true }).click();
         await expect(page).toHaveURL(/\/dashboard$/);
         await expect.poll(() => cancelled).toBe(1);
         release();

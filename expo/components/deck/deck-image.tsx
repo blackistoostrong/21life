@@ -16,7 +16,11 @@ type DeckImageProps = {
   contentPosition?: ImageContentPosition;
 };
 
-export function DeckImage({
+export function DeckImage(props: DeckImageProps) {
+  return <DeckArtwork key={props.uri || props.alt} {...props} />;
+}
+
+function DeckArtwork({
   uri,
   alt,
   style,
@@ -52,7 +56,7 @@ export function DeckImage({
       contentFit={contentFit}
       contentPosition={contentPosition}
       cachePolicy={resolvedUri.startsWith('file://') ? 'memory' : 'memory-disk'}
-      transition={180}
+      transition={0}
       recyclingKey={`${alt}::${resolvedUri ?? ''}`}
       onError={handleError}
     />

@@ -15,6 +15,7 @@ import { AppErrorBoundary } from '@/components/app-error-boundary';
 import { AppNotificationListener } from '@/components/app-notification-listener';
 import { NotificationCenter } from '@/components/notification-center';
 import { RuntimeConfigProvider } from '@/components/runtime-config-provider';
+import { PortalChrome } from '@/components/navigation/portal-chrome';
 
 export const viewport = {
   width: 'device-width',
@@ -66,7 +67,7 @@ export default function RootLayout({
             <AppNotificationListener />
             <NotificationCenter />
             <DemoBanner />
-            <AppErrorBoundary>{children}</AppErrorBoundary>
+            <PortalChrome><AppErrorBoundary>{children}</AppErrorBoundary></PortalChrome>
             <AppLocalizer />
             <Toaster />
             </AuthProvider>

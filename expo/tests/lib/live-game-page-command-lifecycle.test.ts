@@ -52,7 +52,8 @@ function fixture() {
   getGameDurationSeconds:()=>42,formatGameDuration:()=>'42s',publishRecord:vi.fn(),
   setupReadyKey:'actor-a:group-a',selectedKeys:['user:actor-a'],playerCount:1,getDeckOptions:()=>[],participantDecks:{},
   resolveMeta:()=>({deckId:'deck-a'}),withLiveGameTimeout:(job:Promise<unknown>)=>job,fetchBusyLiveGameParticipantKeys:vi.fn(),
-  bindLiveClient:()=>({client:'actor-a-client'}),Crypto:{randomUUID},createLiveGameRound,startingLife:40,layoutVariant:'classic',seatSetups:[],
+  bindLiveClient:()=>({client:'actor-a-client'}),Crypto:{randomUUID},createLiveGameRound,
+  fetchBalance:vi.fn().mockResolvedValue(null),capturePrediction:vi.fn().mockResolvedValue(undefined),startingLife:40,layoutVariant:'classic',seatSetups:[],
   saveLiveGameSetup:vi.fn().mockResolvedValue(undefined),revealStartingPlayer:vi.fn(),syncJournal:vi.fn(),
   applySeatSetups:vi.fn(),applyStartingLife:vi.fn(),
  };
@@ -107,7 +108,7 @@ it('rematch does not trigger sync after its journal finishes in another account'
   vi.mocked(ports.saveJournal as ReturnType<typeof vi.fn>).mockImplementation(() =>
     new Promise<void>(resolve => { reply = resolve; }));
   const pending = handler('handleRematchSameDecks', ports)();
-  expect(ports.saveJournal).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(ports.saveJournal).toHaveBeenCalledTimes(1));
   expire(); vi.clearAllMocks(); reply(); await pending;
   expect(ports.syncJournal).not.toHaveBeenCalled();
 });

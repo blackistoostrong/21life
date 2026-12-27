@@ -39,10 +39,10 @@ describe('arena filters', () => {
   it('extracts unique, numerically sorted brackets from user and guest decks', () => {
     const match = {
       match_participants: [
-        { decks: { name: 'A', commander: 'A', commander_image: null, bracket: '10' } },
-        { arena_guest_decks: { name: 'B', commander: 'B', commander_image: null, bracket: '2' } },
-        { decks: { name: 'C', commander: 'C', commander_image: null, bracket: '2' } },
-        { decks: { name: 'D', commander: 'D', commander_image: null, bracket: null } },
+        { deck_bracket_snapshot: '10', decks: { name: 'A', commander: 'A', commander_image: null, bracket: '10' } },
+        { deck_bracket_snapshot: '2', arena_guest_decks: { name: 'B', commander: 'B', commander_image: null, bracket: '4' } },
+        { deck_bracket_snapshot: '2', decks: { name: 'C', commander: 'C', commander_image: null, bracket: '2' } },
+        { deck_bracket_snapshot: null, decks: { name: 'D', commander: 'D', commander_image: null, bracket: '5' } },
       ],
     } as ArenaMatch;
     expect(getBracketOptionsFromMatches([match])).toEqual(['2', '10']);

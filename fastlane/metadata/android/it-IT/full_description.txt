@@ -6,6 +6,9 @@ Gestisci punti vita, danni da comandante, veleno e altri segnalini. Segna elimin
 PER IL TUO PLAYGROUP
 Riunisci giocatori e mazzi in un Playgroup. Consulta storico, classifiche, stagioni, premi e andamento dei colori. Leggi i risultati personali e dei mazzi nel contesto delle partite giocate e scegli se condividere una pagina pubblica del gruppo.
 
+CARTE E BILANCIAMENTO
+Cerca una carta per nome per vedere illustrazione, testo e ruling. Nella sezione Carte trovi i prezzi di Cardmarket e CardTrader. Questa edizione esclude la scansione con fotocamera. Controlla il bilanciamento quando scegli i mazzi e valuta la partita anche in seguito dalle notifiche.
+
 I TUOI MAZZI
 Importa da Archidekt o Moxfield e scegli gli artwork dei comandanti. Le immagini si caricano quando servono, senza scaricare un'intera collezione inutilizzata.
 

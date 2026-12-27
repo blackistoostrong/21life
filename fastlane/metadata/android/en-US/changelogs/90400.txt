@@ -1,0 +1,1 @@
+CardVision adds card search, text, rulings and prices. Check table balance during deck selection and rate games from your inbox. Updated player rankings and Playgroup reports. This edition uses manual card search.

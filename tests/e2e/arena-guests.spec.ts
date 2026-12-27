@@ -162,7 +162,7 @@ test('arena guest repeated mounts reopen clean drafts without accumulating searc
     await expect(page.getByPlaceholder('e.g. Marco', { exact: true })).toHaveValue('');
     await expect(page.getByPlaceholder('Card name...', { exact: true })).toHaveValue('');
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await page.getByRole('button', { name: 'Back to home', exact: true }).click();
+    await page.getByRole('link', { name: 'Back to home', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   }
   expect(searches).toBe(2);
@@ -289,7 +289,7 @@ for (const stage of ['guest', 'deck', 'delete'] as const) {
           await page.goBack(); await expect(page).toHaveURL(/\/dashboard$/);
         } else {
           await transitionFixtureSession(page, true);
-          await expect(page.getByRole('button', { name: 'Back to home', exact: true })).toBeVisible();
+          await expect(page.getByRole('link', { name: 'Back to home', exact: true })).toBeVisible();
         }
         await expect.poll(() => aborted).toBe(1);
         release();

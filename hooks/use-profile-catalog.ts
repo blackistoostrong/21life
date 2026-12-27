@@ -11,9 +11,11 @@ type State = { context: Context; status: 'loading' | 'ready' | 'error'; decks: P
 const EMPTY_DECKS: ProfileDeck[] = [];
 
 /** Each committed account/admin context owns its requests and local updates. */
-export function useProfileCatalog(user: { id: string } | null, adminMode: boolean, adminLoading: boolean) {
+export function useProfileCatalog(user: { id: string } | null, adminMode: boolean, adminLoading: boolean, targetUserId?: string | null) {
   const userId = user?.id ?? null;
-  const key = userId && !adminLoading ? userId + ':' + adminMode : null;
+  const scoped = adminMode && targetUserId !== undefined;
+  const catalogUserId = scoped ? targetUserId : userId;
+  const key = userId && !adminLoading ? `${userId}:${adminMode}:${scoped ? targetUserId ?? 'none' : 'default'}` : null;
   const context = useMemo<Context>(() => ({ key }), [key]);
   const ownerRef = useRef<Owner | null>(null);
   const [state, setState] = useState<State | null>(null);
@@ -37,7 +39,7 @@ export function useProfileCatalog(user: { id: string } | null, adminMode: boolea
 
   const loadCatalog = useCallback(async () => {
     const owner = ownerRef.current;
-    if (!userId || !context.key || owner?.context !== context) return;
+    if (!userId || !context.key || owner?.context !== context || (scoped && !catalogUserId)) return;
     owner.controller?.abort();
     const controller = new AbortController();
     owner.controller = controller;
@@ -47,7 +49,7 @@ export function useProfileCatalog(user: { id: string } | null, adminMode: boolea
       complete: current?.context === context && current.complete }));
     try {
       const data = await fetchCompleteProfileCatalog(async (after, revision, signal) => {
-        if (!adminMode) return fetchProfileCatalogPage(supabase, userId, after, revision, signal);
+        if (!adminMode || scoped) return fetchProfileCatalogPage(supabase, catalogUserId!, after, revision, signal);
         const params = new URLSearchParams();
         if (after) params.set('after', after);
         if (revision) params.set('revision', revision);
@@ -62,10 +64,10 @@ export function useProfileCatalog(user: { id: string } | null, adminMode: boolea
     } catch {
       if (active()) setState({ context, status: 'error', decks: EMPTY_DECKS, complete: false });
     }
-  }, [adminMode, context, userId]);
+  }, [adminMode, catalogUserId, context, scoped, userId]);
 
   const current = state?.context === context ? state : null;
   return { decks: current?.decks ?? EMPTY_DECKS, setDecks,
-    loading: !current || (current.status === 'loading' && !current.complete),
+    loading: !(scoped && !catalogUserId) && (!current || (current.status === 'loading' && !current.complete)),
     catalogError: current?.status === 'error', loadCatalog };
 }

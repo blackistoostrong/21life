@@ -244,3 +244,10 @@ Check150079667391 restaFAILURE su7a1a: corretti i tagmaiuscoli, le2annotazioni o
 ## 2026-12-11 — ritorno parserHTML nel candidato F-Droid
 
 Mergea8d2f3b8 ind7ba27b0 fermo solo sul registroMERGE_FAILURES per appendconcorrenti; codice/parser/test e guide applicati automaticamente. PR308OPENheada8d2/PR310OPENheadd7ba riletti; nessun build/push dipendente. Risoluzione: conservare entrambe le registrazioni, zero unmerged/marker e readinessF-Droid prima delpush. Pipelinecompleta sul nuovoSHA resta richiesta.
+## 2026-12-16 — promozione admin e navigazione su main
+
+Merge locale origin/Dev55be6cca nel candidato release/admin-navigation-production da origin/main21551a80: conflitto soltanto in PROJECT_CHECKLIST per append concorrenti (stato release9.3.2 e attività admin/UX). Nessun build, merge remoto o deploy avviato. Readback: nessuna PR ancora per questo branch, main21551a80 e Dev55be6cca invariati. Recupero: conservate entrambe le annotazioni; verificare zero file unmerged/marker, runtime web identico a Dev e file di rilascio/SQL111 di main preservati prima delle verifiche. Nessuna modifica applicativa risolta a mano e nessuna nuova migrazione.
+
+## 2026-12-27 — Simulazione locale 9.4
+
+La simulazione git merge-tree fra main 100b718a e il candidato 03c911fd rileva due conflitti. Nessun merge eseguito. Su GitHub la PR 327 è aperta verso Dev. Conservare entrambe le aggiunte di PROJECT_CHECKLIST, la raccomandazione 9.3.2 di main e le migrazioni successive. Generare nuovamente il manifest dai file del checkout verificando i checksum. Ripetere sullo SHA Dev definitivo.

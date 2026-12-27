@@ -67,14 +67,15 @@ export function saveWebLiveGameJournal(groupId: string, value: Omit<WebLiveGameJ
   } catch { return { ok: false, error: 'unavailable' }; }
 }
 
-export function clearWebLiveGameJournal(groupId: string, userId: string, liveGameId: string): WriteResult {
+export function clearWebLiveGameJournal(groupId: string, userId: string, liveGameId: string, expected?: WebLiveGameJournal): WriteResult {
   if (typeof window === 'undefined') return { ok: false, error: 'unavailable' };
   try {
     const key = storageKey(groupId, userId);
     const raw = window.localStorage.getItem(key);
-    if (!raw) return { ok: true };
+    if (!raw) return expected ? {ok:false, error:'pending_game'} : { ok: true };
     const parsed = parseEnvelope(raw, groupId, userId);
     if (parsed.error) return { ok: false, error: parsed.error };
+    if (expected && JSON.stringify(parsed.journal) !== JSON.stringify(expected)) return {ok:false, error:'pending_game'};
     if (parsed.journal?.record.id !== liveGameId) return { ok: false, error: 'pending_game' };
     window.localStorage.removeItem(key);
     return window.localStorage.getItem(key) === null ? { ok: true } : { ok: false, error: 'unavailable' };

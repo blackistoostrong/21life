@@ -17,7 +17,7 @@ test.beforeAll(async()=>{
  const modules:Record<string,string>={
   '@/contexts/language-context':`export {useLanguage} from ${JSON.stringify(ports)};`,
   '@/contexts/toast-context':`export {useToast} from ${JSON.stringify(ports)};`,
-  '@/lib/live-game-service':`export {fetchActiveLiveGame,ensureLiveGameCreated,applyQueuedLiveGameMutations,cancelLiveGame,finalizePendingLiveGame,subscribeToLiveGame} from ${JSON.stringify(ports)};`,
+  '@/lib/live-game-service':`export {fetchActiveLiveGame,fetchLiveGameById,ensureLiveGameCreated,applyQueuedLiveGameMutations,cancelLiveGame,finalizePendingLiveGame,subscribeToLiveGame} from ${JSON.stringify(ports)};`,
   '@/lib/api':'export const apiPost=async()=>{};',
   '@/lib/haptics':'export const hapticLight=async()=>{};',
   '@/lib/live-game-telemetry':`export {createLiveGameTelemetry} from ${JSON.stringify(telemetry)};window.telemetrySnapshots=[];export const persistLiveGameTelemetry=async(_client,input)=>{window.telemetrySnapshots.push(input.telemetry.getSnapshot());};`,

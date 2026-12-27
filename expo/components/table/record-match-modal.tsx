@@ -1,7 +1,8 @@
+import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Switch, Pressable, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { RichTextInput } from '@/components/ui/rich-text-input';
@@ -349,48 +350,21 @@ export function RecordMatchModal({
             {!isDraw ? (
             <>
             <Text style={styles.sectionLabel}>{labels.selectWinner}</Text>
-            <View style={styles.chipRow}>
-              {selectedKeys.map((key) => {
-                const selected = winnerKey === key;
-                const label = key.startsWith('guest:')
-                  ? guests.find((guest) => toGuestParticipantKey(guest.id) === key)?.display_name || key
-                  : (() => {
-                      const member = members.find((item) => toUserParticipantKey(item.id) === key);
-                      return member ? getProfileDisplayName(member) : key;
-                    })();
-                return (
-                  <Pressable
-                    key={key}
-                    style={[styles.chip, selected && styles.winnerChip]}
-                    onPress={() => setWinnerKey(key)}
-                  >
-                    <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>
-                      {label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <ChoiceMenu label={labels.selectWinner} value={winnerKey} onChange={setWinnerKey}
+              options={selectedKeys.map(key => {
+                const member = members.find(item => 'user:' + item.id === key);
+                const guest = guests.find(item => 'guest:' + item.id === key);
+                return { value: key, label: member ? getProfileDisplayName(member) : guest?.display_name || key };
+              })} />
             <Text style={styles.sectionLabel}>{labels.winCondition}</Text>
-            <View style={styles.chipRow}>
-              {([
-                ['last_standing', labels.winLastStanding],
-                ['combo', labels.winCombo],
-                ['concession', labels.winConcession],
-                ['alternate_card', labels.winAlternate],
-                ['other', labels.winOther],
-              ] as const).map(([value, label]) => (
-                <Pressable
-                  key={value}
-                  style={[styles.chip, winCondition === value && styles.conditionChip]}
-                  onPress={() => setWinCondition(value)}
-                >
-                  <Text style={[styles.chipLabel, winCondition === value && styles.chipLabelSelected]}>
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <ChoiceMenu label={labels.winCondition} value={winCondition} onChange={setWinCondition}
+              options={[
+                { value: 'last_standing', label: labels.winLastStanding },
+                { value: 'combo', label: labels.winCombo },
+                { value: 'concession', label: labels.winConcession },
+                { value: 'alternate_card', label: labels.winAlternate },
+                { value: 'other', label: labels.winOther },
+              ] as const} />
             </>
             ) : null}
           </>
@@ -449,35 +423,6 @@ const styles = StyleSheet.create({
   },
   participantList: {
     gap: spacing.sm,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  chip: {
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  winnerChip: {
-    borderColor: '#fbbf24',
-    backgroundColor: colors.warningSurface,
-  },
-  conditionChip: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySurface,
-  },
-  chipLabel: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  chipLabelSelected: {
-    color: colors.foreground,
   },
   actions: {
     flexDirection: 'row',

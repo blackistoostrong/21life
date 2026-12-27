@@ -12,6 +12,7 @@ test.beforeAll(async()=>{
   '@/contexts/language-context':'export const useLanguage=()=>({copy:key=>key});',
   '@/contexts/toast-context':'export const useToast=()=>({showToast:()=>{}});',
   'expo-router':'export const useRouter=()=>({replace:()=>{}});',
+  '@/lib/table-balance':'export const fetchBalance=async()=>null;export const capturePrediction=async()=>{};',
   'expo-crypto':'export const randomUUID=()=>crypto.randomUUID();',
   '@/lib/live-game-telemetry':'export const recordLiveGameMutationSync=()=>{};export const recordLiveGameSyncError=()=>{};export const recordLiveGameQueueDepth=()=>{};',
   '@react-native-async-storage/async-storage':'export default {getItem:async()=>null,setItem:async()=>{},removeItem:async()=>{},multiSet:async()=>{}};',
