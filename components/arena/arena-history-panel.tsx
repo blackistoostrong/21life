@@ -157,12 +157,10 @@ export function ArenaHistoryPanel({ season, history, seasonContext, matchDayGrou
                                       {match.notes ? <FormattedMarkdown value={match.notes} className="italic" /> : null}
                                     </div>
                                     <div className="flex items-center gap-1">
-                                      {(match.tracking_version || match.duration_seconds != null) ? (
-                                        <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-cyan-300" onClick={() => setDetailsMatch(match)} title={t({ it: 'Dettagli tracking', en: 'Tracking details' })}>
+                                      <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-cyan-300" onClick={() => setDetailsMatch(match)} aria-label={t({ it: 'Dettagli e voto', en: 'Details and rating' })}>
                                           <Eye className="h-4 w-4" />
                                           <span className="hidden lg:inline">{t({ it: 'Dettagli', en: 'Details' })}</span>
                                         </Button>
-                                      ) : null}
                                       <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-emerald-300" onClick={() => handleShareMatch(match)} title={t({ it: 'Condividi log', en: 'Share log' })}>
                                         <Share2 className="h-4 w-4" />
                                       </Button>

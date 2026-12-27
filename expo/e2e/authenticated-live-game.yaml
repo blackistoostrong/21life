@@ -70,9 +70,23 @@ env:
       visible:
         text: "Open debugger to view warnings\\."
     commands:
-      - tapOn:
-          text: "!, Open debugger to view warnings\\."
-          point: "93%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "98%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET !== "string" || MAESTRO_TABLET !== "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "93%,50%"
+      - extendedWaitUntil:
+          notVisible: "!, Open debugger to view warnings\\."
+          timeout: 5000
 - scrollUntilVisible:
     element:
       text: "Play Game|Gioca"
@@ -80,13 +94,17 @@ env:
 - tapOn: "Play Game|Gioca"
 - scrollUntilVisible:
     element:
-      text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+      text: '(Number of players|Numero di giocatori), [2-6]'
     direction: DOWN
     centerElement: true
-- tapOn: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
-- assertVisible:
-    text: '(Number of players|Numero di giocatori): ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
-    selected: true
+- tapOn: '(Number of players|Numero di giocatori), [2-6]'
+- scrollUntilVisible:
+    element:
+      id: 'player-count-option-${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+    direction: DOWN
+- tapOn:
+    id: 'player-count-option-${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
+- assertVisible: '(Number of players|Numero di giocatori), ${typeof MAESTRO_PLAYER_COUNT === "string" ? MAESTRO_PLAYER_COUNT : "2"}'
 - scrollUntilVisible:
     element:
       text: "Next|Avanti"
@@ -117,7 +135,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 1:.*"
 - tapOn: ${MAESTRO_PLAYER_1}
-- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 1( Δ [+-]?[0-9]+)?"
 - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
@@ -125,7 +143,7 @@ env:
     direction: DOWN
 - tapOn: "(Seat|Posto) 2:.*"
 - tapOn: ${MAESTRO_PLAYER_2}
-- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2"
+- tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 2( Δ [+-]?[0-9]+)?"
 - tapOn: "Confirm|Conferma"
 - runFlow:
     when:
@@ -137,7 +155,7 @@ env:
           direction: DOWN
       - tapOn: "(Seat|Posto) 3:.*"
       - tapOn: ${MAESTRO_PLAYER_3}
-      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 3"
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 3( Δ [+-]?[0-9]+)?"
       - tapOn: "Confirm|Conferma"
       - scrollUntilVisible:
           element:
@@ -145,7 +163,7 @@ env:
           direction: DOWN
       - tapOn: "(Seat|Posto) 4:.*"
       - tapOn: ${MAESTRO_PLAYER_4}
-      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 4"
+      - tapOn: "(Choose their deck|Scegli il suo mazzo): IMP synthetic deck 4( Δ [+-]?[0-9]+)?"
       - tapOn: "Confirm|Conferma"
 - scrollUntilVisible:
     element:
@@ -203,9 +221,23 @@ env:
       visible:
         text: "Open debugger to view warnings\\."
     commands:
-      - tapOn:
-          text: "!, Open debugger to view warnings\\."
-          point: "93%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET === "string" && MAESTRO_TABLET === "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "98%,50%"
+      - runFlow:
+          when:
+            true: ${typeof MAESTRO_TABLET !== "string" || MAESTRO_TABLET !== "true"}
+          commands:
+            - tapOn:
+                text: "!, Open debugger to view warnings\\."
+                point: "93%,50%"
+      - extendedWaitUntil:
+          notVisible: "!, Open debugger to view warnings\\."
+          timeout: 5000
 - openLink: ${RESUME_URL}
 - extendedWaitUntil:
     visible: "End game|Fine partita"
@@ -215,6 +247,10 @@ env:
 - tapOn: "Draw|Patta"
 - tapOn: "Confirm & save|Conferma e salva"
 - extendedWaitUntil:
-    visible: "Share recap|Condividi riepilogo"
+    visible: "How balanced was this game.*|Quanto è stata equilibrata questa partita.*"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Share recap|Condividi riepilogo"
+    direction: DOWN
 - assertVisible: "Share recap|Condividi riepilogo"

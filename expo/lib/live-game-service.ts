@@ -13,6 +13,16 @@ import type { PendingLiveGameFinalization } from '@/lib/live-game-offline';
 import { recordLiveGameMutationSync, recordLiveGameSyncError, type LiveGameTelemetryRecorder } from '@/lib/live-game-telemetry';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+export async function fetchLiveGameById(client: SupabaseClient, groupId: string, id: string, signal?: AbortSignal) {
+  let query = client.from('live_games').select('*').eq('group_id', groupId).eq('id', id);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query.maybeSingle();
+  signal?.throwIfAborted();
+  if (error) throw error;
+  if (!data || data.id !== id || data.group_id !== groupId) throw new Error('LIVE_GAME_NOT_READABLE');
+  return toLiveGameRecord(data);
+}
+
 function toLiveGameRecord(data: Record<string, unknown>): LiveGameRecord {
   return {
     ...data,
@@ -182,6 +192,8 @@ export async function ensureLiveGameCreated(
     .maybeSingle() });
 
   if (error) throw error;
+  const publish = () => import('@/lib/table-balance').then(module => module.publishPrediction(record, supabase)).catch(() => undefined);
+  if (data) await publish();
   if (data) return { ...data, state: parseLiveGameState(data.state) } as LiveGameRecord;
 
   const { data: existing, error: fetchError } = await withLiveGameRequestTimeout({ abortSignal: signal => supabase
@@ -191,6 +203,7 @@ export async function ensureLiveGameCreated(
     .abortSignal(signal)
     .single() });
   if (fetchError) throw fetchError;
+  if (existing.status === 'active') await publish();
   return { ...existing, state: parseLiveGameState(existing.state) } as LiveGameRecord;
 }
 
@@ -283,6 +296,7 @@ export async function applyQueuedLiveGameMutations(
         state: parseLiveGameState(result.record.state),
       } as LiveGameRecord;
       if (result.applied) {
+        telemetry?.recordConfirmedOperations?.(queuedMutations.map(item => item.id));
         (telemetry?.recordMutationSync ?? recordLiveGameMutationSync)({ durationMs: Date.now() - startedAt, conflicts });
         return record;
       }
@@ -292,6 +306,7 @@ export async function applyQueuedLiveGameMutations(
     throw new Error('Live game state stayed busy after multiple retries');
   } catch (error) {
     // Scoped controllers count a failed flush once, including outbox/fallback failures.
+    telemetry?.recordFailedOperations?.(queuedMutations.map(item => item.id));
     if (!telemetry) recordLiveGameSyncError(error);
     throw error;
   }

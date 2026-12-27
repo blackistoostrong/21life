@@ -131,10 +131,27 @@ async function readSession(groupId: string, accountId: Account): Promise<LiveGam
   await AsyncStorage.multiSet([[owned.backup,raw],[owned.main,raw],[owned.migrated,'1']]);
   return recovered;
 }
+async function isolateInvalidEntries(key: string, entries: ArchivedLiveGameOperation[]) {
+  const valid: ArchivedLiveGameOperation[] = [];
+  const invalid: unknown[] = [];
+  for (const entry of entries) {
+    const record = entry?.serverRecord;
+    if (entry?.id && record?.id && record.group_id && Array.isArray(record.state?.players)
+      && Array.isArray(entry.mutations)) valid.push(entry);
+    else invalid.push(entry);
+  }
+  if (invalid.length) {
+    // Preserve the original queue until the damaged entries are durably isolated.
+    await AsyncStorage.setItem(key + ':invalid:' + Date.now(), JSON.stringify(invalid));
+    await AsyncStorage.setItem(key, JSON.stringify(valid));
+  }
+  return valid;
+}
+
 async function readOutbox(accountId: Account): Promise<ArchivedLiveGameOperation[]> {
   const key = outboxKey(accountId);
   const current = await AsyncStorage.getItem(key);
-  if (current !== null) return parseOutbox(current);
+  if (current !== null) return isolateInvalidEntries(key, parseOutbox(current));
   const legacyRaw = await AsyncStorage.getItem(OUTBOX_KEY);
   if (legacyRaw === null) return [];
   const legacy = parseOutbox(legacyRaw);
@@ -142,7 +159,7 @@ async function readOutbox(accountId: Account): Promise<ArchivedLiveGameOperation
   // Keep the legacy archive intact. A durable empty scoped list also prevents
   // already processed legacy entries from resurrecting on the next opening.
   await AsyncStorage.setItem(key, JSON.stringify(recovered));
-  return recovered;
+  return isolateInvalidEntries(key, recovered);
 }
 export function loadLiveGameOfflineSession(groupId: string, accountId: Account): Promise<LiveGameOfflineSession | null> {
   return serialize(accountId, () => readSession(groupId,accountId));

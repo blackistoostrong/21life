@@ -83,19 +83,30 @@ export async function readWebLiveCatalog(client: SupabaseClient, groupId: string
             return { kind: 'denied' };
         }
         const memberIds = payload.group_members.map((member) => member.user_id);
-        const { data: decks, error: decksError } = await client
-            .from('decks')
-            .select('id,user_id,name,commander,commander_image,is_favorite')
-            .in('user_id', memberIds)
-            .is('group_id', null)
-            .or('source_type.is.null,source_type.neq.occasional')
-            .order('is_favorite', { ascending: false })
-            .order('created_at', { ascending: false })
-            .limit(720).abortSignal(signal);
+        const userDecks: UserDeck[] = [];
+        const pageSize = 100;
+        // Bound concurrency for large Playgroups. A stable tie-breaker keeps page boundaries deterministic.
+        const remaining = Array.from(new Set(memberIds));
+        const readMemberDecks = async () => {
+            while (remaining.length) {
+                const owner = remaining.shift()!;
+                for (let offset = 0; ; offset += pageSize) {
+                    signal.throwIfAborted();
+                    const { data, error } = await client.from('decks')
+                        .select('id,user_id,name,commander,commander_image,is_favorite')
+                        .eq('user_id', owner).is('group_id', null)
+                        .or('source_type.is.null,source_type.neq.occasional')
+                        .order('is_favorite', { ascending: false })
+                        .order('created_at', { ascending: false }).order('id')
+                        .range(offset, offset + pageSize - 1).abortSignal(signal);
+                    if (error) throw error;
+                    userDecks.push(...(data ?? []) as UserDeck[]);
+                    if (!data || data.length < pageSize) break;
+                }
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(4, remaining.length) }, readMemberDecks));
         signal.throwIfAborted();
-        if (decksError)
-            throw decksError;
-        const userDecks = (decks ?? []) as UserDeck[];
         const restoredIds = loadWebLiveGameSetup(groupId, userId).seats.flatMap(seat => seat.deckId ? [seat.deckId] : []);
         if (restoredIds.length) {
             const { data: restored, error: restoreError } = await client.from('decks')

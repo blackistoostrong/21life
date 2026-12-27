@@ -2,7 +2,7 @@
   "expo": {
     "name": "21Life",
     "slug": "phyrexian-arena",
-    "version": "9.3.2",
+    "version": "9.4.0",
     "platforms": [
       "android",
       "ios",
@@ -16,7 +16,7 @@
       "supportsTablet": true,
       "requireFullScreen": false,
       "bundleIdentifier": "com.phyrexianarena.app",
-      "buildNumber": "90302",
+      "buildNumber": "90400",
       "icon": "./assets/icon.png",
       "backgroundColor": "#0a0a0f",
       "associatedDomains": [
@@ -51,7 +51,7 @@
     },
     "android": {
       "package": "com.phyrexianarena.app",
-      "versionCode": 90302,
+      "versionCode": 90400,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",

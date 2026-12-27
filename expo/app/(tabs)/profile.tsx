@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import {
-  RefreshControl,
+  RefreshControl, useWindowDimensions,
   ScrollView,
   StyleSheet,
   View,
@@ -51,6 +51,8 @@ const MASTERY_TIER_RANK: Record<string, number> = {
 };
 
 export default function ProfileScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const wideText = width < 360 || fontScale > 1.2;
   const router = useRouter();
   const { user } = useAuth();
   const { copy, language } = useLanguage();
@@ -245,26 +247,26 @@ export default function ProfileScreen() {
         <PhyrexianPanel style={styles.profileCard}>
           <View style={styles.profileHeader}>
             <View style={styles.profileMeta}>
-              <Text style={styles.displayName} numberOfLines={1}>
+              <Text style={styles.displayName}>
                 {getProfileDisplayName(profile)}
               </Text>
               <Text style={styles.username} numberOfLines={1}>@{profile?.username}</Text>
-              {user?.email ? <Text style={styles.email} numberOfLines={1}>{user.email}</Text> : null}
+              {user?.email ? <Text style={styles.email}>{user.email}</Text> : null}
               {memberSince ? (
                 <Text style={styles.memberSince}>{copy('memberSince')} {memberSince}</Text>
               ) : null}
             </View>
           </View>
 
-          <View style={styles.snapshotRow}>
-            <View style={styles.snapshot}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Partite' : 'Matches'}</Text><Text style={styles.snapshotValue}>{metricsLoading || metricsError ? '—' : personalSnapshot.games}</Text></View>
-            <View style={styles.snapshot}><Text style={styles.snapshotLabel}>Win rate</Text><Text style={styles.snapshotValue}>{metricsLoading || metricsError ? '—' : formatWinRate(personalSnapshot)}</Text></View>
-            <View style={styles.snapshot}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Mazzi' : 'Decks'}</Text><Text style={styles.snapshotValue}>{catalogError ? '—' : activeDecks.length}</Text></View>
+          <View style={[styles.snapshotRow, wideText && {flexDirection:'column'}]}>
+            <View style={[styles.snapshot, wideText && styles.snapshotWide]}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Partite' : 'Matches'}</Text><Text style={styles.snapshotValue}>{metricsLoading || metricsError ? '—' : personalSnapshot.games}</Text></View>
+            <View style={[styles.snapshot, wideText && styles.snapshotWide]}><Text style={styles.snapshotLabel}>{language === 'it' ? '% vittorie' : 'Win rate'}</Text><Text style={styles.snapshotValue}>{metricsLoading || metricsError ? '—' : formatWinRate(personalSnapshot)}</Text></View>
+            <View style={[styles.snapshot, wideText && styles.snapshotWide]}><Text style={styles.snapshotLabel}>{language === 'it' ? 'Mazzi' : 'Decks'}</Text><Text style={styles.snapshotValue}>{catalogError ? '—' : activeDecks.length}</Text></View>
           </View>
         </PhyrexianPanel>
 
         {activeDecks.length > 0 ? (
-          <CollapsiblePanel title={language === 'it' ? 'Analisi mazzi' : 'Decks insights'}>
+          <CollapsiblePanel title={language === 'it' ? 'Analisi mazzi' : 'Deck insights'}>
           <DeckCollectionInsights
             initiallyExpanded
             decks={activeDecks}
@@ -324,7 +326,7 @@ export default function ProfileScreen() {
                   <Input
                     value={searchQuery}
                     onChangeText={setSearchQuery}
-                    placeholder={copy('searchDecksPlaceholder')}
+                    placeholder={wideText ? (language === 'it' ? 'Cerca…' : 'Search…') : copy('searchDecksPlaceholder')}
                   />
                 ),
               },
@@ -389,7 +391,8 @@ export default function ProfileScreen() {
         data={filteredDecks}
         keyExtractor={(deck) => deck.id}
         renderItem={renderDeckItem}
-        drawDistance={500}
+        drawDistance={1400}
+        maintainVisibleContentPosition={{disabled: true}}
         ListHeaderComponent={listHeader}
         ItemSeparatorComponent={() => <View style={styles.deckSeparator} />}
         contentContainerStyle={scrollContentStyle}
@@ -513,6 +516,7 @@ export default function ProfileScreen() {
       />
 
       <EditDeckModal
+        owner={user?.id} refreshBracket={refresh}
         visible={Boolean(editingDeck)}
         saving={savingDeckEdit}
         deck={editingDeck}
@@ -602,7 +606,8 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   snapshotRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   snapshot: { flex: 1, borderRadius: 10, backgroundColor: colors.surfaceRaised, padding: 10 },
-  snapshotLabel: { color: colors.muted, fontSize: 11 },
+  snapshotWide: {flex: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8},
+  snapshotLabel: { color: colors.muted, fontSize: 13 },
   snapshotValue: { color: colors.foreground, fontSize: 20, fontWeight: '900', marginTop: 2 },
   favorite: { color: '#fde68a', fontSize: 12, fontWeight: '700', marginTop: spacing.xs },
   listHeader: {
@@ -622,7 +627,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   panelActionButton: {
-    flex: 1,
+    flexGrow: 1, flexBasis: 144,
   },
   filterRow: {
     gap: 8,

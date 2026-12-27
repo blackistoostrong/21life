@@ -45,6 +45,8 @@ export function DeckCarousel({ itemCount, swipeHint, children, style }: DeckCaro
       <View style={styles.carouselFrame}>
         <ScrollView
           horizontal
+          nestedScrollEnabled
+          removeClippedSubviews={false}
           showsHorizontalScrollIndicator={showScrollHint}
           decelerationRate="fast"
           snapToInterval={showScrollHint ? snapInterval : undefined}

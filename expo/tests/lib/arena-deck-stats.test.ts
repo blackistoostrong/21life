@@ -8,7 +8,7 @@ function participant(commander: string, bracket: string | null, winner = false, 
   return {
     id: `${commander}-${bracket}-${winner}-${guest}`, user_id: guest ? null : commander, guest_id: guest ? commander : null,
     deck_id: guest ? null : `deck-${commander}`, guest_deck_id: guest ? `guest-deck-${commander}` : null,
-    is_winner: winner, decks: guest ? null : deck, arena_guest_decks: guest ? deck : null,
+    deck_bracket_snapshot: bracket, is_winner: winner, decks: guest ? null : deck, arena_guest_decks: guest ? deck : null,
   };
 }
 
@@ -30,6 +30,13 @@ describe('arena commander stats', () => {
     expect(calculateCommanderStats(matches).map((entry) => [entry.key, entry.gamesPlayed, entry.wins, entry.winRate])).toEqual([
       ['guest-deck-Krenko', 1, 1, 100], ['deck-Atraxa', 3, 2, 67], ['deck-Krenko', 1, 0, 0],
     ]);
+  });
+
+  it('keeps a missing historical bracket unknown after a deck edit', () => {
+    const current = participant('Atraxa','4');
+    const old = [{...current,deck_bracket_snapshot:null}];
+    expect(calculateCommanderStats([match('old',old)],'4')).toHaveLength(0);
+    expect(calculateCommanderStats([match('old',old)],'all')).toHaveLength(1);
   });
 
   it('filters brackets and supports every sort order without mutating results', () => {

@@ -23,6 +23,7 @@ type Operations = {
   runtimeConfiguration: { minimum_supported_version?: string; recommended_version?: string; feature_flags?: Record<string, boolean> } | null;
   clientAdoption30d: { appVersions: Record<string, number>; webVisits: number; queryLimited: boolean; available: boolean };
   notificationDeliveries24h: { counts: Record<string, number>; available: boolean };
+  recoveredOperations14d?: number | null;
   liveGameSync14d: { available: boolean; sessions: number; successfulSyncs: number; failedSyncs: number; failureRate: number; recoveredSessions: number; sessionsWithQueue: number; maxQueueDepth: number; versionConflicts: number; slowestSyncMs: number; queryLimited: boolean };
   backupLastSuccessAt: string | null;
 };
@@ -276,10 +277,15 @@ export default function AdminOperationsPage() {
                     label={t({ it: 'Conflitti di versione', en: 'Version conflicts' })}
                     value={formatNumber(data.liveGameSync14d.versionConflicts, locale)}
                   />
+                  {data.recoveredOperations14d != null && <StatRow
+                    label={t({ it: 'Operazioni riuscite dopo un errore', en: 'Operations confirmed after a failure' })}
+                    value={formatNumber(data.recoveredOperations14d, locale)}
+                    hint={t({ it: 'Conferme verificate nella stessa sessione', en: 'Confirmed in the same session' })}
+                  />}
                   <StatRow
-                    label={t({ it: 'Partite recuperate', en: 'Recovered games' })}
+                    label={t({ it: 'Sessioni con successi ed errori', en: 'Sessions with successes and errors' })}
                     value={formatNumber(data.liveGameSync14d.recoveredSessions, locale)}
-                    hint={t({ it: 'riprese dopo un errore', en: 'resumed after a failure' })}
+                    hint={t({ it: 'ordine degli eventi non verificato', en: 'event order unverified' })}
                   />
                 </div>
                 {data.liveGameSync14d.queryLimited && (

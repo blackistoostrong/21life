@@ -1,12 +1,13 @@
 import { Text } from '@/components/ui/text';
 import { Button } from "@/components/ui/button";
 import {
+  getNotificationsModule,
   getPushState,
   subscribePushState,
   retryPushRegistration,
 } from "@/lib/push-device";
-import { useSyncExternalStore } from "react";
-import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AppState, Linking, StyleSheet, Switch, View } from 'react-native';
 import { Screen } from "@/components/ui/screen";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
@@ -21,6 +22,26 @@ export default function NotificationSettingsScreen() {
     getPushState,
     getPushState,
   );
+  const [permission, setPermission] = useState<boolean | null>(null);
+  useEffect(() => {
+    let generation = 0;
+    async function refreshPermission() {
+      const current = ++generation;
+      try {
+        const notifications = await getNotificationsModule();
+        const value = await notifications?.getPermissionsAsync();
+        if (generation === current) setPermission(value?.granted ?? null);
+      } catch {
+        if (generation === current) setPermission(null);
+      }
+    }
+    void refreshPermission();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void refreshPermission();
+    });
+    return () => { generation++; sub.remove(); };
+  }, [pushState]);
+  const it = language === 'it';
   const { preferences, loading, saving, error, reload, toggle } = useNotificationPreferences(user?.id, session?.access_token);
   const labels =
     language === "it"
@@ -50,7 +71,13 @@ export default function NotificationSettingsScreen() {
       <Text style={styles.title}>{copy("notificationPreferences")}</Text>
       <View style={styles.card}>
         <Text style={styles.status} accessibilityLiveRegion="polite">
-          {labels[pushState]}
+          {pushState === 'unavailable' ? (it ? 'Le notifiche restano disponibili nella casella in app.' : 'Notifications remain available in the app inbox.') : (
+            (it ? 'Permesso dispositivo · ' : 'Device permission · ') +
+            (permission === null ? (it ? 'da verificare' : 'unknown') : permission ? (it ? 'concesso' : 'granted') : (it ? 'non concesso' : 'not granted'))
+          )}
+        </Text>
+        <Text style={styles.status}>
+          {it ? 'Registrazione push · ' : 'Push registration · '}{labels[pushState]}
         </Text>
         {loading ? <Text style={styles.status} accessibilityLiveRegion="polite">
           {language === 'it' ? 'Caricamento preferenze…' : 'Loading preferences…'}
@@ -88,9 +115,9 @@ export default function NotificationSettingsScreen() {
             ["season_completed", "seasonCompletedNotifications"],
             ["push_enabled", "pushNotifications"],
           ] as const
-        ).map(([key, label]) => (
+        ).filter(([key]) => key !== "push_enabled" || pushState !== "unavailable").map(([key, label]) => (
           <View key={key} style={styles.preference}>
-            <Text style={styles.label}>{copy(label)}</Text>
+            <Text style={styles.label}>{key === 'push_enabled' ? (it ? 'Push per questo account' : 'Push for this account') : copy(label)}</Text>
             <Switch
               disabled={loading || saving || Boolean(error)}
               accessibilityLabel={copy(label)}

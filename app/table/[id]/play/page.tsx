@@ -23,7 +23,7 @@ export default function WebLiveGamePage() {
   // in-progress tracker to the dashboard.
   const userId = user?.id ?? null;
 
-  const {loading,loadError,arenaName,participants,load}=useWebLiveCatalog(groupId,userId);
+  const {loading,loadError,offline,arenaName,participants,load}=useWebLiveCatalog(groupId,userId);
 
   if (authLoading || loading || !user) {
     return <AppLoader label={copy({ it: 'Caricamento tracker...', en: 'Loading tracker...' })} />;
@@ -40,7 +40,9 @@ export default function WebLiveGamePage() {
   return (
     <WebLiveGame
       groupId={groupId}
-      arenaName={arenaName}
+      arenaName={offline ? copy({it: 'Partita salvata sul dispositivo', en: 'Game saved on this device'}) : arenaName}
+      recoveryOnly={offline}
+      retryCatalog={load}
       userId={user.id}
       participants={participants}
     />

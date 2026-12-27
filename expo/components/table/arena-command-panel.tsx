@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
   seasonTitle: { color: colors.foreground, fontSize: 13, fontWeight: '800' },
   seasonDates: { color: colors.muted, fontSize: 12 },
   playButton: {
-    flex: 1.12,
+    flexGrow: 1.12, flexBasis: 148,
     minHeight: 54,
   },
   recordButton: {
-    flex: 1,
+    flexGrow: 1, flexBasis: 148,
     minHeight: 54,
   },
 });

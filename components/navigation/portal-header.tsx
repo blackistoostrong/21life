@@ -25,6 +25,7 @@ export function PortalHeader({ adminMode, email, onSignOut }: {
             <ManaLogo size="md" showText />
           </Link>
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <Link href="/cards" className="inline-flex min-h-12 items-center rounded-lg px-2 text-sm font-semibold hover:bg-muted">{t({it:'Carte',en:'Cards'})}</Link>
             <span className="mr-2 hidden max-w-64 truncate text-sm text-muted-foreground lg:block" title={email}>{email}</span>
             <AppProfileButton />
             <Button type="button" variant="ghost" onClick={onSignOut} aria-label={t({ it: 'Esci', en: 'Exit' })} className="shrink-0 gap-2 px-3 text-muted-foreground hover:text-foreground">

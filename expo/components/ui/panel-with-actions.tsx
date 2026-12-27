@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
   },
   actions: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap',
     gap: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.borderSoft,

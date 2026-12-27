@@ -83,3 +83,62 @@ it('does not clear an archive after a stale cancellation response',async()=>{
   await replayLiveGameOutbox(client,'actor-a',vi.fn(),()=>active,m.notify);
   expect(m.save).not.toHaveBeenCalled();
 });
+
+it('holds later operations in a blocked group and continues with another group', async () => {
+  const first = {...item(),needsCreate:false};
+  const following = {...first,id:'next',serverRecord:{...first.serverRecord,id:'next'}};
+  const independent = {...first,id:'different',serverRecord:{...first.serverRecord,id:'different',group_id:'group-b'}};
+  m.load.mockResolvedValueOnce([first,following,independent]);
+  m.cancel.mockRejectedValueOnce(new Error('offline'));
+  m.ack.mockResolvedValueOnce({applied:true,items:[first,following]});
+  await expect(replayLiveGameOutbox(client,'actor-a',vi.fn(),()=>true,m.notify)).rejects.toThrow('offline');
+  expect(m.cancel.mock.calls.map(call=>call[1])).toEqual(['game-a','different']);
+});
+
+it('limits recovery to the current group, without losing an acknowledged result if feedback linkage fails', async () => {
+  const recorded = {...item(),needsCreate:false,cancel:false,finalization:{
+    winnerKey:null,isDraw:true,winCondition:null,endedAt:'2026-11-25T12:00:00Z',players:[],
+  }};
+  const elsewhere = {...item(),id:'other',serverRecord:{...item().serverRecord,id:'other',group_id:'group-b'}};
+  m.load.mockResolvedValueOnce([elsewhere, recorded]);
+  m.finalize.mockResolvedValueOnce('match-a');
+  m.ack.mockResolvedValueOnce({applied:true,items:[elsewhere]});
+  const publish=vi.fn();
+  const link=vi.fn().mockRejectedValueOnce(new Error('Storage unavailable'));
+  await replayLiveGameOutbox(client,'actor-a',publish,()=>true,m.notify,undefined,'group-a',link);
+  expect(link).toHaveBeenCalledWith({account:'actor-a',group:'group-a',live:'game-a'},'match-a');
+  expect(m.notify).toHaveBeenCalledWith('match-a');
+  expect(publish).toHaveBeenLastCalledWith([]);
+  expect(m.cancel).not.toHaveBeenCalled();
+});
+
+it('retains the rest of the archive when the match changes during batch persistence', async () => {
+  const operation = { id:'op', mutation:{type:'adjust' as const,targetKey:'user:actor-a' as const, mode:'life' as const,amount:2} };
+  const entry = {...item(),needsCreate:false,mutations:[operation]};
+  m.load.mockResolvedValueOnce([entry]);
+  m.apply.mockResolvedValueOnce(entry.serverRecord);
+  m.ack.mockResolvedValueOnce({applied:false,items:[entry]});
+  const visible = vi.fn();
+  await replayLiveGameOutbox(client,'actor-a',visible,()=>true,m.notify);
+  expect(m.apply).toHaveBeenCalledWith(client,entry.serverRecord,[operation],undefined);
+  expect(m.cancel).not.toHaveBeenCalled();
+  expect(visible).toHaveBeenLastCalledWith([entry]);
+});
+
+it('does not open any account storage when the actor is missing', async () => {
+  await replayLiveGameOutbox(client,'',vi.fn(),()=>true,m.notify);
+  expect(m.load).not.toHaveBeenCalled();
+});
+
+it('leaves the finalized archive in place if its opening changes while linking feedback', async () => {
+  let active = true;
+  const entry = {...item(),needsCreate:false,cancel:false,finalization:{
+    winnerKey:null,isDraw:true,winCondition:null,endedAt:'2026-11-25T12:00:00Z',players:[],
+  }};
+  m.load.mockResolvedValueOnce([entry]);
+  m.finalize.mockResolvedValueOnce('match-a');
+  const link = vi.fn(async () => {active = false;});
+  await replayLiveGameOutbox(client,'actor-a',vi.fn(),()=>active,m.notify,undefined,undefined,link);
+  expect(m.notify).not.toHaveBeenCalled();
+  expect(m.ack).not.toHaveBeenCalled();
+});
