@@ -13,6 +13,14 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.Camera
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import android.util.Size
+import android.os.SystemClock
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
@@ -28,8 +36,19 @@ import java.util.concurrent.Executors
 object CardVisionScanner {
   const val available = true
   private var current: Session? = null
+  private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
 
-  fun scan(activity: Activity?, italian: Boolean, promise: Promise) {
+  fun prepare(context:android.content.Context) {
+    if (IndexStore.tables.isNotEmpty() || !warming.compareAndSet(false,true)) return
+    val app = context.applicationContext
+    kotlin.concurrent.thread(name="CardVision catalog", priority=Thread.NORM_PRIORITY-1) {
+      try { IndexStore.load(app) }
+      catch (_:Exception) { /* Scan retries loading and can still use title OCR. */ }
+      finally { warming.set(false) }
+    }
+  }
+
+  fun scan(activity: Activity?, italian: Boolean, inGame: Boolean, promise: Promise) {
     val host = activity as? ComponentActivity
     if (host == null) return promise.reject("CAMERA_UNAVAILABLE", "No camera host", null)
     host.runOnUiThread {
@@ -38,7 +57,7 @@ object CardVisionScanner {
         return@runOnUiThread
       }
       try {
-        val session = Session(host, italian, promise)
+        val session = Session(host, italian, inGame, promise)
         current = session
         session.start()
       } catch (e: Exception) {
@@ -47,19 +66,28 @@ object CardVisionScanner {
     }
   }
 
-  private class Session(val host: ComponentActivity, val it: Boolean, val promise: Promise) : DefaultLifecycleObserver {
+  private class Session(val host: ComponentActivity, val it: Boolean, val inGame: Boolean, val promise: Promise) : DefaultLifecycleObserver {
     val dialog = Dialog(host,android.R.style.Theme_Material_NoActionBar_Fullscreen)
     val preview = PreviewView(host)
     val status = TextView(host)
     val main = ContextCompat.getMainExecutor(host)
     val worker = Executors.newSingleThreadExecutor()
-    val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    val recognizer = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val useCase = Preview.Builder().build()
     var provider: ProcessCameraProvider? = null
-    var closed = false
-    var previous: String? = null
-    var previousPrint: String? = null
-    var repeats = 0
+    @Volatile var closed = false
+    val analysis = ImageAnalysis.Builder()
+      .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+      .setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(
+        ResolutionStrategy(Size(1280,960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
+      ).build()).build()
+    val memory = FrameMemory()
+    val votes = PrintVotes()
+    var lastFrame = 0L
+    var lastFocus = 0L
+    var camera: Camera? = null
+    var dim = false
+    var glareFrames = 0
     var misses = 0
     val instructions = if (it) "Inquadra la carta intera, in verticale" else "Fit the entire upright card in the frame"
     fun dp(n:Int) = (n * host.resources.displayMetrics.density).toInt()
@@ -103,75 +131,88 @@ object CardVisionScanner {
       dialog.setOnCancelListener { finish() }
       dialog.show()
       host.lifecycle.addObserver(this)
-      worker.execute { runCatching { IndexStore.load(host.applicationContext) } }
+      worker.execute {
+        if (IndexStore.tables.isEmpty()) runCatching { IndexStore.load(host.applicationContext) }
+        if (!inGame && !closed) runCatching { recognizer.value }
+      }
       val future = ProcessCameraProvider.getInstance(host)
       future.addListener({
         if (!closed) try {
           val camera = future.get()
           provider = camera
           useCase.setSurfaceProvider(preview.surfaceProvider)
-          camera.bindToLifecycle(host,CameraSelector.DEFAULT_BACK_CAMERA,useCase)
-          preview.postDelayed({ sample() },350)
+          preview.post {
+            if (!closed) try {
+              val rotation = preview.display?.rotation ?: 0
+              analysis.targetRotation = rotation
+              useCase.targetRotation = rotation
+              analysis.setAnalyzer(worker) { image ->
+                try { sample(image) }
+                catch (e: Exception) { main.execute { finish(error=e) } }
+                finally { image.close() }
+              }
+              val group = androidx.camera.core.UseCaseGroup.Builder().addUseCase(useCase).addUseCase(analysis)
+              preview.viewPort?.let { group.setViewPort(it) }
+              this.camera = camera.bindToLifecycle(host, CameraSelector.DEFAULT_BACK_CAMERA, group.build())
+              preview.postDelayed({ focus() }, 300)
+            } catch (e:Exception) { finish(error=e) }
+          }
         } catch(e:Exception) { finish(error=e) }
       },main)
     }
 
-    private fun sample() {
+    private fun focus() {
+      if (closed || preview.width == 0 || SystemClock.elapsedRealtime()-lastFocus < 1800) return
+      lastFocus = SystemClock.elapsedRealtime()
+      val point = preview.meteringPointFactory.createPoint(preview.width*.5f, preview.height*.5f, .43f)
+      val action = FocusMeteringAction.Builder(point,FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE).build()
+      camera?.let { if (it.cameraInfo.isFocusMeteringSupported(action)) it.cameraControl.startFocusAndMetering(action) }
+    }
+
+    private fun feedback(glare:Boolean, name:String?, refocus:Boolean) {
       if (closed) return
-      val started = android.os.SystemClock.uptimeMillis()
-      val frame = try { preview.bitmap } catch(e:Exception) { finish(error=e); return }
-      if (frame == null) {
-        if (++misses > 50) finish(error=IllegalStateException("Preview unavailable"))
-        else preview.postDelayed({ sample() },160)
-        return
+      glareFrames = (glareFrames + if (glare) 1 else -1).coerceIn(0,6)
+      val reduce = if (dim) glareFrames > 0 else glareFrames >= 4
+      camera?.let { cam ->
+        val state = cam.cameraInfo.exposureState
+        if (reduce != dim && state.isExposureCompensationSupported && state.exposureCompensationRange.lower < 0) {
+          dim = reduce
+          cam.cameraControl.setExposureCompensationIndex(if (dim) -1 else 0)
+        }
       }
-      misses = 0
-      worker.execute {
-        var title: Bitmap? = null
-        var footer: Bitmap? = null
-        try {
-          val detection = Vision.detect(frame)
-          title = detection?.get("title") as? Bitmap
-          val visual = detection?.get("name") as? String
-          footer = detection?.get("footer") as? Bitmap
-          val tokens = footer?.let { bitmap ->
-            runCatching { Tasks.await(reader.process(InputImage.fromBitmap(bitmap,0))).text }
-              .getOrNull()?.lowercase()?.split(Regex("[^a-z0-9]+"))?.filter { it.isNotEmpty() }
-              ?.map { it.trimStart('0') }?.toSet()
-          }.orEmpty()
-          val prints = (detection?.get("prints") as? List<*>)?.filterIsInstance<Map<*,*>>().orEmpty()
-          val verified = prints.filter { candidate ->
-            val set = candidate["set"].toString().lowercase()
-            val number = candidate["number"].toString().lowercase().trimStart('0')
-            set.length >= 3 && set in tokens && number.isNotEmpty() && number in tokens
-          }.map { it["id"].toString() }.distinct().singleOrNull()
-          val name = visual ?: title?.let { bitmap ->
-            Tasks.await(reader.process(InputImage.fromBitmap(bitmap,0))).text.lineSequence()
-              .map { line -> line.trim().trimEnd { !it.isLetter() } }
-              .firstOrNull { line -> line.length in 2..75 && line.count { c -> c.isLetter() } >= 2 }
-          }
-          main.execute {
-            if (!closed) {
-              repeats = if (name != null && name == previous) repeats+1 else 1
-              val consistent = verified != null && verified == previousPrint && previous == name
-              previousPrint = verified
-              previous = name
-              if (name != null && repeats >= (if (consistent) 2 else 3)) {
-                finish(mapOf("name" to name, "confirmed" to (if (consistent) verified else null),
-                  "candidates" to prints.map { it["id"].toString() }))
-              } else {
-                status.text = name ?: if (detection == null) instructions
-                  else if (it) "Tieni ferma la carta ed evita i riflessi" else "Hold steady and avoid glare"
-                // Count processing time towards the interval. Never queue stale frames.
-                val interval = if (name == null) 155L else 115L
-                val elapsed = android.os.SystemClock.uptimeMillis() - started
-                preview.postDelayed({ sample() }, (interval - elapsed).coerceAtLeast(32L))
-              }
-            }
-          }
-        } catch(e:Exception) { main.execute { finish(error=e) } }
-        finally { title?.recycle(); footer?.recycle(); frame.recycle() }
-      }
+      if (refocus) focus()
+      status.text = name ?: if (glareFrames >= 3) {
+        if (it) "Inclina appena la carta per spostare il riflesso" else "Tilt the card slightly to move the glare"
+      } else instructions
+    }
+
+    private fun sample(image:ImageProxy) {
+      val now = SystemClock.elapsedRealtime()
+      if (closed || now-lastFrame < 65) return
+      lastFrame = now
+      val detection = Vision.detect(image,memory,inGame)
+      val title = detection?.get("title") as? Bitmap
+      val footer = detection?.get("footer") as? Bitmap
+      try {
+        val visual = detection?.get("name") as? String
+        val prints = (detection?.get("prints") as? List<*>)?.filterIsInstance<Map<*,*>>().orEmpty()
+        if (visual == null) misses++ else misses = 0
+        fun read(bitmap:Bitmap) = runCatching {
+          Tasks.await(recognizer.value.process(InputImage.fromBitmap(bitmap,0))).text
+        }.getOrNull()
+        val name = visual ?: title?.takeIf { misses >= 3 }?.let { bitmap ->
+          read(bitmap)?.lineSequence()?.map { line -> line.trim().trimEnd { !it.isLetter() } }
+            ?.firstOrNull { line -> line.length in 2..75 && line.count { c -> c.isLetter() } >= 2 }
+        }
+        val footerText = if (footer != null && !inGame && visual != null) read(footer) else null
+        if (memory.changed && visual != null) votes.clearEvidence()
+        val result = votes.add(now,name,prints,footerText,inGame)
+        val glare = memory.glare
+        val refocus = misses >= 8
+        main.execute {
+          if (result != null) finish(result) else feedback(glare,name,refocus)
+        }
+      } finally { title?.recycle(); footer?.recycle() }
     }
 
     override fun onStop(owner:LifecycleOwner) = finish()
@@ -181,9 +222,10 @@ object CardVisionScanner {
       closed = true
       current = null
       host.lifecycle.removeObserver(this)
-      provider?.unbind(useCase)
+      analysis.clearAnalyzer()
+      provider?.unbind(useCase,analysis)
       dialog.dismiss()
-      worker.execute { reader.close() }
+      worker.execute { memory.close(); if (recognizer.isInitialized()) recognizer.value.close() }
       worker.shutdown()
       if (error == null) promise.resolve(name)
       else promise.reject("CAMERA_UNAVAILABLE","Cannot read camera",error)
