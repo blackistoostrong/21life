@@ -1,6 +1,6 @@
 import { withRequestDeadline } from '@/packages/data/request-deadline';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { balance, type BalanceData } from '@/packages/domain/table-balance';
+import { balance, recordedForecast, type BalanceData } from '@/packages/domain/table-balance';
 import type { LiveGameRecord } from '@/lib/live-game';
 
 
@@ -64,5 +64,5 @@ export async function loadComparison({account,group,live}:{account:string;group:
   const records = await fetchBalance(account,group,6000,signal).catch(() => null);
   const score = records?.observations?.[game.data.match_id]?.score;
   if (!records && !forecast.data) return null;
-  return {predicted:forecast.data?.prediction?.v5 ?? forecast.data?.prediction?.v4 ?? null,observed:score == null ? null : score*100};
+  return {predicted:recordedForecast(forecast.data?.prediction),provisional:forecast.data?.prediction?.provisional,observed:score == null ? null : score*100};
 }

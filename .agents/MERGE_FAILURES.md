@@ -251,3 +251,7 @@ Merge locale origin/Dev55be6cca nel candidato release/admin-navigation-productio
 ## 2026-12-27 — Simulazione locale 9.4
 
 La simulazione git merge-tree fra main 100b718a e il candidato 03c911fd rileva due conflitti. Nessun merge eseguito. Su GitHub la PR 327 è aperta verso Dev. Conservare entrambe le aggiunte di PROJECT_CHECKLIST, la raccomandazione 9.3.2 di main e le migrazioni successive. Generare nuovamente il manifest dai file del checkout verificando i checksum. Ripetere sullo SHA Dev definitivo.
+
+## 2026-12-28 — F-Droid 9.4.1, PR 334
+
+Il controllo version-parity del run 52359800866 ha bloccato la PR prima del merge. Il badge Android nel README indicava ancora 9.4.0. Aggiornato a 9.4.1. Includere il badge nei controlli anche quando si trasferiscono solo le modifiche condivise.

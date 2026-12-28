@@ -13,7 +13,6 @@ import { ArenaDeckRankingsPanel } from '@/components/arena/arena-deck-rankings-p
 import { ArenaMetaPanel } from '@/components/arena/arena-meta-panel';
 import { useArenaActiveGame } from '@/hooks/use-arena-active-game';
 import { useArenaMatchDetails } from '@/hooks/use-arena-match-details';
-import { BalanceCalibration } from '@/components/live-game/balance-calibration';
 import { TableVote } from '@/components/live-game/table-vote';
 import { MatchBalance } from '@/components/live-game/match-balance';
 import { ArenaMatchDetailsDialog } from '@/components/arena/arena-match-details-dialog';
@@ -573,7 +572,6 @@ export default function TablePage() {
             </div>
           </div>
 
-          <BalanceCalibration key={group.id} group={group.id} />
           <ArenaHistoryPanel season={season} history={history} seasonContext={seasonContext}
             matchDayGroups={matchDayGroups} expandedDayKeys={expandedDayKeys} toggleDayGroup={toggleDayGroup}
             onCreateMatch={() => {
