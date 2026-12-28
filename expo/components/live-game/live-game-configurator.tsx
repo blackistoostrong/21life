@@ -1,6 +1,6 @@
 import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { BalanceBar } from './balance-bar';
-import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
+import { tablePreview, alternative, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -178,6 +178,7 @@ export function LiveGameConfigurator({
   const isCustomLife = !lifePresets.includes(startingLife);
   const setupComplete = seats.length === playerCount
     && seats.every((seat) => Boolean(seat.participantKey && seat.deckId));
+  const table = tablePreview(seats, figures, italian);
   const assignedSeats = seats.filter((seat) => Boolean(seat.participantKey && seat.deckId)).length;
   useEffect(() => setCustomLife(String(startingLife)), [startingLife]);
   const currentSeat = editingSeat === null ? null : seats[editingSeat];
@@ -305,11 +306,11 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 3 && <View style={{gap: 8}}>
-        <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
-        <BalanceBar value={balance(seats, figures).v5} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
+        <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{table.summary}</Text>
+        <BalanceBar value={table.value} label={table.label} partial={table.partial} />
 
         {figures && <Text style={{color: colors.muted, fontSize: 13}}>{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</Text>}
-        {figures && balance(seats, figures).decks.map((deck,i) => {
+        {figures && table.decks.map((deck,i) => {
           if (!deck.deckId) return null;
           const {color, label} = deckIndicator(deck);
           const key = seats[i].participantKey;
