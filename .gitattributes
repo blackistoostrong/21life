@@ -58,3 +58,5 @@ supabase/migrations/20261210154758_recommend_v9_3_2_runtime_update.sql text eol=
 /supabase/migrations/20261222110000_individual_balance_votes.sql text eol=lf
 /supabase/migrations/20261227121000_balance_recent_history.sql -text whitespace=cr-at-eol
 /supabase/migrations/20261227124500_recommend_v9_4_0_runtime_update.sql text eol=lf
+
+/supabase/migrations/20261228163500_recommend_v9_4_1_runtime_update.sql text eol=lf

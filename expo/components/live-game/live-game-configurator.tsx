@@ -1,6 +1,6 @@
 import { ChoiceMenu } from '@/components/ui/choice-menu';
 import { BalanceBar } from './balance-bar';
-import { balance, alternative, summary, deckDetail, deckIndicator, type BalanceData } from '../../../packages/domain/table-balance';
+import { tablePreview, alternative, type BalanceData } from '../../../packages/domain/table-balance';
 import { Text } from '@/components/ui/text';
 import { OccasionalDeckForm } from '@/components/table/occasional-deck-form';
 import type { MemberDeck } from '@/lib/types/arena';
@@ -178,6 +178,7 @@ export function LiveGameConfigurator({
   const isCustomLife = !lifePresets.includes(startingLife);
   const setupComplete = seats.length === playerCount
     && seats.every((seat) => Boolean(seat.participantKey && seat.deckId));
+  const table = tablePreview(seats, figures, italian);
   const assignedSeats = seats.filter((seat) => Boolean(seat.participantKey && seat.deckId)).length;
   useEffect(() => setCustomLife(String(startingLife)), [startingLife]);
   const currentSeat = editingSeat === null ? null : seats[editingSeat];
@@ -305,25 +306,21 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 3 && <View style={{gap: 8}}>
-        <Text accessibilityLiveRegion="polite" style={{color: colors.foreground, fontWeight: '700'}}>{summary(seats, figures, italian)}</Text>
-        <BalanceBar value={balance(seats, figures).v5} label={italian ? "Equilibrio previsto" : "Predicted balance"} />
+        <BalanceBar hideLabel value={table.value} label={table.label} partial={table.partial} />
 
-        {figures && <Text style={{color: colors.muted, fontSize: 13}}>{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</Text>}
-        {figures && balance(seats, figures).decks.map((deck,i) => {
+        {figures && table.decks.map((deck,i) => {
           if (!deck.deckId) return null;
-          const {color, label} = deckIndicator(deck);
+          const score = deck.score;
           const key = seats[i].participantKey;
           const player = key ? participantByKey.get(key) : null;
           const name = player?.decks.find(entry => entry.id === deck.deckId)?.commander;
           return (
           <Pressable key={i} accessibilityRole="button" onPress={() => openSeat(i)} disabled={creatingDeck}
-            style={{minHeight: 48, paddingVertical: 8, gap: 4, borderTopColor: colors.border, borderTopWidth: 1}}>
+            style={{minHeight: 48, paddingVertical: 8, justifyContent: 'center', borderTopColor: colors.border, borderTopWidth: 1}}>
             <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-              <View style={{width: 4, height: 22, borderRadius: 2, backgroundColor: color}} />
               <Text style={{flex: 1, color: colors.foreground, fontWeight: '700'}}>{i+1} · {name ?? player?.name}</Text>
-              <Text style={{color, fontSize: 19, fontWeight: '700'}}>{label}</Text>
+              {score && <Text style={{color: score.color, fontSize: 19, fontWeight: '700', fontVariant:['tabular-nums']}}>{score.label}</Text>}
             </View>
-            <Text style={{color: colors.muted, marginLeft: 14, fontSize: 13, lineHeight: 19}}>{deckDetail(deck, italian)}</Text>
           </Pressable>); })}
       </View>}
       <View style={[styles.wizardActions, compact && styles.modalActionsStacked]}>
@@ -441,7 +438,7 @@ export function LiveGameConfigurator({
                     title={deck.name}
                     commander={deck.commander}
                     onPress={() => { if (!creatingDeck) setDraftDeck(deck.id); }}
-                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}${preview.label ? " " + preview.label : ""}`}
+                    accessibilityLabel={`${labels.chooseDeck}: ${deck.name}${preview ? " " + preview.score.label : ""}`}
                     style={draftDeck === deck.id ? styles.deckOptionActive : undefined}
                     trailing={<View style={{alignItems:"center",width:56}}>
                     <Ionicons
@@ -449,9 +446,9 @@ export function LiveGameConfigurator({
                       size={23}
                       color={draftDeck === deck.id ? colors.primaryLight : colors.muted}
                     />
-                    {preview.value !== null && <View style={{width:54}}>
-                      <BalanceBar compact label={italian ? "Equilibrio previsto" : "Predicted balance"} value={preview.value} />
-                      {preview.label && <Text style={{fontSize:12,textAlign:"center",color:colors.foreground}}>{preview.label}</Text>}
+                    {preview && <View style={{width:54,alignItems:"stretch"}}>
+                      <BalanceBar compact partial={preview.partial} label={italian ? "Equilibrio previsto" : "Predicted balance"} value={preview.value} />
+                      <Text style={{fontSize:15,fontWeight:"700",textAlign:"center",color:preview.score.color}}>{preview.score.label}</Text>
                     </View>}
                     </View>}
                   />

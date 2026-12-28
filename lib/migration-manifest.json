@@ -604,6 +604,11 @@
       "version": "20261227124500",
       "name": "20261227124500_recommend_v9_4_0_runtime_update.sql",
       "checksum": "75abc6ab8ffb1499bd28a015b31bac8a97c29ae8e3bb130ba6438cde63bfdbe9"
+    },
+    {
+      "version": "20261228163500",
+      "name": "20261228163500_recommend_v9_4_1_runtime_update.sql",
+      "checksum": "f8bd0d1147818178841feafab04e353cff271665fd73b9f5e2b1cd996774be8b"
     }
   ]
 }
