@@ -7,8 +7,8 @@ class CardVisorOCRModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("CardVisorOCR")
     if (CardVisionScanner.available) {
-      AsyncFunction("scanLive") { italian: Boolean, promise: expo.modules.kotlin.Promise ->
-        CardVisionScanner.scan(appContext.currentActivity, italian, promise)
+      AsyncFunction("scanLive") { italian: Boolean, inGame: Boolean, promise: expo.modules.kotlin.Promise ->
+        CardVisionScanner.scan(appContext.currentActivity, italian, inGame, promise)
       }
     }
   }

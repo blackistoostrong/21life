@@ -1,5 +1,6 @@
 package win.cardvisor.ocr
 
+import androidx.camera.core.ImageProxy
 import android.graphics.Bitmap
 import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
@@ -10,19 +11,43 @@ import kotlin.math.*
 internal object Vision {
   private val loaded by lazy { OpenCVLoader.initLocal() }
   // Upright, portrait cards. Use the largest plausible convex quadrilateral.
-  fun detect(bitmap: Bitmap): Map<String,Any>? {
+  fun detect(image:ImageProxy, memory:FrameMemory, inGame:Boolean): Map<String,Any?>? {
+    memory.begin()
     if (!loaded) return null
     val pool = mutableListOf<Mat>()
     fun <T:Mat> own(m:T):T { pool.add(m); return m }
     val contours = ArrayList<MatOfPoint>()
     try {
-      val src = own(Mat())
-      Utils.bitmapToMat(bitmap,src)
+      // CameraX YUV_420_888 luma is contiguous per row, with possible row padding.
+      val plane = image.planes[0]
+      val buffer = plane.buffer
+      val rect = image.cropRect
+      if (plane.pixelStride != 1 || rect.isEmpty) return null
+      val y = if (buffer.isDirect) {
+        own(Mat(image.height,image.width,CvType.CV_8UC1,buffer.slice(),plane.rowStride.toLong()))
+      } else {
+        val copy = own(Mat(image.height,image.width,CvType.CV_8UC1))
+        val row = ByteArray(image.width)
+        val start = buffer.position()
+        for (i in 0 until image.height) {
+          buffer.position(start+i*plane.rowStride)
+          buffer.get(row)
+          copy.put(i,0,row)
+        }
+        copy
+      }
+      val crop = own(y.submat(rect.top,rect.bottom,rect.left,rect.right))
+      val src = if (image.imageInfo.rotationDegrees == 0) crop else own(Mat()).also {
+        Core.rotate(crop,it,when(image.imageInfo.rotationDegrees){
+          90 -> Core.ROTATE_90_CLOCKWISE
+          180 -> Core.ROTATE_180
+          else -> Core.ROTATE_90_COUNTERCLOCKWISE
+        })
+      }
       val small = own(Mat())
       val scale = min(1.0,720.0/src.rows())
       Imgproc.resize(src,small,Size(),scale,scale,Imgproc.INTER_AREA)
-      val gray = own(Mat())
-      Imgproc.cvtColor(small,gray,Imgproc.COLOR_RGBA2GRAY)
+      val gray = small
       val edge = own(Mat())
       val blurred = own(Mat())
       Imgproc.GaussianBlur(gray,blurred,Size(5.0,5.0),0.0)
@@ -104,26 +129,30 @@ internal object Vision {
       // Retry inside a sleeve, then outside a visible inner frame. Stop at
       // the first unambiguous hit and use that same crop for edition OCR.
       val factors = if (detected == null) doubleArrayOf(1.0,.94,1.06)
-        else doubleArrayOf(1.0,.955,1.075)
+        else doubleArrayOf(1.0,.955,1.075,.91)
       for (factor in factors) {
         warp(sample,factor,0,0,756,1056,2.0/3)
         Imgproc.resize(sample,reduced,Size(252.0,352.0),0.0,0.0,Imgproc.INTER_AREA)
-        Imgproc.cvtColor(reduced,gray,Imgproc.COLOR_RGBA2GRAY)
+        val normalized = reduced
         if (factor == 1.0) {
-          Imgproc.Laplacian(gray,lap,CvType.CV_32F)
+          Imgproc.Laplacian(normalized,lap,CvType.CV_32F)
           Core.meanStdDev(lap,mean,sd)
           if (sd.toArray()[0] < 7) return null
-          Imgproc.threshold(gray,edge,249.0,255.0,Imgproc.THRESH_BINARY)
-          val art = own(edge.submat(48,194,18,234))
-          if (Core.countNonZero(art) > art.total() * .24) return null
         }
-        val hits = Fingerprints.live(gray)
+        val original = if (factor == 1.0) own(normalized.clone()) else normalized
+        val restored = factor == 1.0 && memory.inspect(normalized)
+        var hits = Fingerprints.live(original,memory.artGlare,memory.frameGlare)
+        if (restored) {
+          val repaired = Fingerprints.live(normalized)
+          if (repaired.isNotEmpty() && (hits.isEmpty() ||
+              (repaired.first()["cost"] as Int) < (hits.first()["cost"] as Int))) hits = repaired
+        }
         val first = hits.firstOrNull() ?: continue
         val cost = first["cost"] as Int
         val rival = hits.firstOrNull { it["name"] != first["name"] }?.get("cost") as? Int ?: 57
         val primary = detected != null && factor == 1.0
         if (cost <= (if (primary) 36 else 32) && rival-cost >= (if (primary) 6 else 8)) {
-          return mapOf("name" to first.getValue("name"), "footer" to strip(factor,true),
+          return mapOf("name" to first.getValue("name"), "footer" to if (inGame) null else strip(factor,true),
             "prints" to hits.filter { it["name"] == first["name"] })
         }
       }

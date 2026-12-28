@@ -43,7 +43,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const gameImages = !inGame || !card ? [] : card.image_uris?.normal ? [card.image_uris.normal]
     : (card.card_faces ?? []).flatMap(face => face.image_uris?.normal ? [face.image_uris.normal] : []);
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
-    ? requireOptionalNativeModule<{scanLive?: (italian: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
+    ? requireOptionalNativeModule<{scanLive?: (italian: boolean, inGame: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
     : null;
   const [scanState, setScanState] = useState<'idle' | 'busy' | 'blocked' | 'denied' | 'cameraError'>('idle');
 
@@ -55,7 +55,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
       const current = await picker.getCameraPermissionsAsync();
       const permission = current.granted ? current : await picker.requestCameraPermissionsAsync();
       if (!permission.granted) { setScanState(permission.canAskAgain ? 'denied' : 'blocked'); return; }
-      const scan = await nativeScanner.scanLive(it);
+      const scan = await nativeScanner.scanLive(it, inGame);
       if (scan) void view.search(scan.name, scan);
       setScanState('idle');
     } catch { setScanState('cameraError'); }
@@ -88,10 +88,14 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
     {!card && view.searchState === 'loading' && <Text accessibilityLiveRegion="polite">{view.searchLabel === 'prints' ? (it ? 'Ricerca edizioni…' : 'Finding printings…') : (it ? 'Ricerca in corso…' : 'Searching…')}</Text>}
     {!card && view.searchState === 'error' && <Button variant="outline" label={it ? 'Ricerca non disponibile · Riprova' : 'Search unavailable · Retry'} onPress={() => void view.retrySearch()} />}
     {!card && view.searchState === 'done' && !view.results.length && <Text>{it ? 'Nessuna carta trovata.' : 'No cards found.'}</Text>}
-    {!card && view.printSearch && <PrintChoices items={view.results} it={it} select={view.select} />}
-    {!card && !view.printSearch && view.results.map(item => <Button key={item.id} variant="outline" label={item.printed_name || item.name} onPress={() => view.select(item)} />)}
+    {!card && view.printSearch && <>
+      <PrintChoices items={view.results} it={it} select={view.select} languageChoice={view.languageChoice} />
+      {view.languageChoice && <Button variant="outline" label={it ? 'Mostra tutte le edizioni' : 'Show all printings'}
+        onPress={() => void view.allPrints()} />}
+    </>}
+    {!card && !view.printSearch && view.results.map(item => <Button key={item.id} variant="outline" label={it && item.printed_name || item.name} onPress={() => view.select(item)} />)}
     {card && <>
-      <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{card.printed_name || card.name}</Text>
+      <Text accessibilityRole="header" style={{fontSize: 20, fontWeight: '800'}}>{view.text?.title || card.name}</Text>
       {!inGame && <Text style={{color:colors.primary}}>{printingLabel(card)}</Text>}
       {!inGame && <Button variant="outline" label={it ? 'Cambia edizione' : 'Change printing'}
         onPress={() => void view.changePrint()} />}
@@ -105,7 +109,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
           style={{width:124,height:174,borderRadius:6}} />)}
       </View>}
       {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
-      {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
+      {view.tab === 'text' && view.text?.faces.map((face, index) => {
         const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <View key={face.name} style={{gap: 12, flexDirection: width >= 700 && !inGame ? 'row' : 'column'}}>
           {!inGame && image && <Image source={{uri: image, headers: getRemoteImageHeaders(image)}} cachePolicy="memory-disk" contentFit="contain" alt={face.printed_name || face.name}
@@ -113,7 +117,8 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
           <View style={{gap: 6, flexShrink: 1}}>
             <Text style={{fontWeight: '700'}}>{face.printed_name || face.name}</Text>
             <Text style={{color: colors.muted}}>{face.printed_type_line || face.type_line}</Text>
-            {card.lang === 'it' && face.printed_text && <><Text style={{fontWeight:'700'}}>{it ? 'Testo stampato italiano' : 'Italian printed text'}</Text><Text>{face.printed_text}</Text></>}
+            {face.printed_text && <><Text style={{fontWeight:'700'}}>{it ? 'Testo stampato italiano' : 'Italian printed text'}</Text><Text>{face.printed_text}</Text></>}
+            {it && !face.printed_text && !!face.oracle_text && <Text style={{color:colors.muted}}>{view.translating ? 'Cerco il testo italiano…' : 'Testo italiano non disponibile per questa stampa.'}</Text>}
             {!!face.oracle_text && <><Text style={{fontWeight:'700'}}>{it ? 'Oracle inglese' : 'English Oracle text'}</Text><Text>{face.oracle_text}</Text></>}
           </View>
         </View>;
@@ -124,7 +129,7 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
           label={it ? 'Ruling non disponibili · Riprova' : 'Rulings unavailable · Retry'} />}
         {view.rulingState === 'done' && !view.rulings.length && <Text>{it ? 'Nessun ruling per questa carta.' : 'No rulings for this card.'}</Text>}
         {view.rulings.map((item, index) => <View key={index} style={{gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.surfaceMuted}}>
-          <Text style={{color: colors.muted}}>{item.published_at} · {item.source}</Text><Text style={{lineHeight: 22}}>{item.comment}</Text>
+          <Text style={{color: colors.muted}}>{item.published_at} · {item.source} · EN</Text><Text style={{lineHeight: 22}}>{item.comment}</Text>
         </View>)}
       </>}
     </>}
@@ -158,13 +163,13 @@ function printingLabel(card: Card) {
   return card.set_name + ' · ' + card.set.toUpperCase() + ' #' + card.collector_number + ' · ' + card.lang.toUpperCase();
 }
 
-function PrintChoices({items, it, select}: {items: Card[]; it: boolean; select: (item:Card) => void}) {
+function PrintChoices({items, it, select, languageChoice}: {languageChoice:boolean; items: Card[]; it: boolean; select: (item:Card) => void}) {
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(8);
   const matches = items.filter(item => printingLabel(item).toLowerCase().includes(filter.trim().toLowerCase()));
   return <View style={{gap:10}}>
-    <Text style={{fontWeight:'700'}}>{it ? 'Conferma edizione e numero' : 'Confirm set and collector number'}</Text>
-    <Text style={{color:colors.muted}}>{items[0]?.printed_name || items[0]?.name}</Text>
+    <Text style={{fontWeight:'700'}}>{languageChoice ? (it ? 'Conferma la lingua della carta' : 'Confirm the card language') : (it ? 'Conferma edizione e numero' : 'Confirm set and collector number')}</Text>
+    <Text style={{color:colors.muted}}>{(it && items.find(item => item.lang === 'it')?.printed_name) || items[0]?.name}</Text>
     {items.length > 4 && <TextInput value={filter} onChangeText={value => {setFilter(value);setLimit(8);}}
       placeholder={it ? 'Nome, codice set o numero' : 'Set name, code or number'} placeholderTextColor={colors.muted}
       style={{color:colors.foreground, padding:12, borderWidth:1,borderColor:colors.border,borderRadius:12}} />}
@@ -176,7 +181,9 @@ function PrintChoices({items, it, select}: {items: Card[]; it: boolean; select: 
           padding:10,borderRadius:12,backgroundColor:pressed ? colors.selectionTint : colors.cardInset,minHeight:52})}>
         {uri && <Image source={{uri,headers:getRemoteImageHeaders(uri)}} contentFit="contain" style={{width:64,height:90}} />}
         <View style={{flex:1,gap:5}}>
-          <Text style={{fontWeight:'700'}}>{item.set_name}</Text>
+          <Text style={{fontWeight:'700'}}>{languageChoice
+            ? (item.lang === 'it' ? (it ? 'Italiano' : 'Italian') : (it ? 'Inglese' : 'English'))
+            : item.set_name}</Text>
           <Text style={{color:colors.primary}}>{item.set.toUpperCase()} #{item.collector_number} · {item.lang.toUpperCase()}</Text>
         </View>
       </Pressable>;
