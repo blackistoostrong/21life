@@ -36,6 +36,17 @@ import java.util.concurrent.Executors
 object CardVisionScanner {
   const val available = true
   private var current: Session? = null
+  private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
+
+  fun prepare(context:android.content.Context) {
+    if (IndexStore.tables.isNotEmpty() || !warming.compareAndSet(false,true)) return
+    val app = context.applicationContext
+    kotlin.concurrent.thread(name="CardVision catalog", priority=Thread.NORM_PRIORITY-1) {
+      try { IndexStore.load(app) }
+      catch (_:Exception) { /* Scan retries loading and can still use title OCR. */ }
+      finally { warming.set(false) }
+    }
+  }
 
   fun scan(activity: Activity?, italian: Boolean, inGame: Boolean, promise: Promise) {
     val host = activity as? ComponentActivity
@@ -120,7 +131,10 @@ object CardVisionScanner {
       dialog.setOnCancelListener { finish() }
       dialog.show()
       host.lifecycle.addObserver(this)
-      worker.execute { runCatching { IndexStore.load(host.applicationContext) } }
+      worker.execute {
+        if (IndexStore.tables.isEmpty()) runCatching { IndexStore.load(host.applicationContext) }
+        if (!inGame && !closed) runCatching { recognizer.value }
+      }
       val future = ProcessCameraProvider.getInstance(host)
       future.addListener({
         if (!closed) try {

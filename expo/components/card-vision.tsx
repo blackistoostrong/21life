@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { getRemoteImageHeaders } from '@/lib/remote-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { getApiBaseUrl, isFdroidBuild } from '@/lib/env';
 import { Linking, Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
@@ -43,8 +43,11 @@ export function CardVision({inGame = false, match}: {inGame?: boolean; match?: s
   const gameImages = !inGame || !card ? [] : card.image_uris?.normal ? [card.image_uris.normal]
     : (card.card_faces ?? []).flatMap(face => face.image_uris?.normal ? [face.image_uris.normal] : []);
   const nativeScanner = Platform.OS === 'android' && !isFdroidBuild()
-    ? requireOptionalNativeModule<{scanLive?: (italian: boolean, inGame: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
+    ? requireOptionalNativeModule<{prepare?: () => Promise<void>; scanLive?: (italian: boolean, inGame: boolean) => Promise<CardScan | null>}>('CardVisorOCR')
     : null;
+  useEffect(() => {
+    void nativeScanner?.prepare?.().catch(() => undefined);
+  }, [nativeScanner]);
   const [scanState, setScanState] = useState<'idle' | 'busy' | 'blocked' | 'denied' | 'cameraError'>('idle');
 
   async function scan() {
