@@ -54,11 +54,11 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
     {!card && view.printSearch && <PrintChoices items={view.results} it={language === 'it'} select={view.select} />}
     {!card && !view.printSearch && view.results.length > 0 && <ul className="grid gap-2 md:grid-cols-2">
       {view.results.map(item => <li key={item.id}><Button className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" variant="outline"
-        onClick={() => view.select(item)}>{item.printed_name || item.name}</Button></li>)}
+        onClick={() => view.select(item)}>{language === 'it' && item.printed_name || item.name}</Button></li>)}
     </ul>}
     {card && <article className="space-y-4">
       <Button variant="outline" onClick={view.back}>← {t({it:'Indietro',en:'Back'})}</Button>
-      <h2 className="text-xl font-semibold">{card.printed_name || card.name}</h2>
+      <h2 className="text-xl font-semibold">{view.text?.title || card.name}</h2>
       {!inGame && <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground">{printingLabel(card)}</p>
         <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={() => void view.changePrint()}>
@@ -72,14 +72,15 @@ export function CardVision({ inGame = false, match }: {inGame?: boolean; match?:
         {gameImages.map(uri => <img key={uri} src={uri} alt={card.name} className="h-44 w-32 rounded-lg object-contain" />)}
       </div>}
       {!inGame && view.tab === 'prices' && <CardPrices key={card.id} card={card} it={language === 'it'} />}
-      {view.tab === 'text' && (card.card_faces ?? [card]).map((face, index) => {
+      {view.tab === 'text' && view.text?.faces.map((face, index) => {
         const image = face.image_uris?.normal ?? (index === 0 ? card.image_uris?.normal : undefined);
         return <div key={face.name} className={inGame ? "space-y-2" : "grid gap-4 rounded-xl border border-border p-3 sm:grid-cols-[10rem_1fr]"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {!inGame && image && <img src={image} alt={face.printed_name || face.name} className="w-28 rounded-lg sm:w-full" />}
           <div className="space-y-2"><h3 className="font-bold">{face.printed_name || face.name}</h3>
             <p className="text-muted-foreground">{face.printed_type_line || face.type_line}</p>
-            {card.lang === 'it' && face.printed_text && <><p className="text-sm font-bold">{t({it:'Testo stampato italiano',en:'Italian printed text'})}</p><p className="whitespace-pre-line">{face.printed_text}</p></>}
+            {face.printed_text && <><p className="text-sm font-bold">{t({it:'Testo stampato italiano',en:'Italian printed text'})}</p><p className="whitespace-pre-line">{face.printed_text}</p></>}
+            {language === 'it' && !face.printed_text && !!face.oracle_text && <p className="text-muted-foreground">{view.translating ? 'Cerco il testo italiano…' : 'Testo italiano non disponibile per questa stampa.'}</p>}
             {face.oracle_text && <><p className="text-sm font-bold">{t({it:'Oracle inglese',en:'English Oracle text'})}</p><p className="whitespace-pre-line">{face.oracle_text}</p></>}
           </div>
         </div>;

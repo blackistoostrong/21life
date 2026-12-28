@@ -1,0 +1,1 @@
+CardVision now shows card text in the app language when available and improves price lookup. Table balance better accounts for differences between decks, even with limited game history. The bar shows how far each deck is from the average.

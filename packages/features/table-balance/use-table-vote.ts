@@ -1,8 +1,9 @@
+import { forecastLabel } from '../../domain/table-balance';
 import {useEffect, useState} from 'react';
 import type {FeedbackKey, createFeedbackQueue} from '../../data/table-feedback';
 
 export type Survey = FeedbackKey & {match?:string};
-type Comparison = {predicted:number|null; observed:number|null};
+type Comparison = {provisional?:boolean; predicted:number|null; observed:number|null};
 export function useTableVote({account,group,live,match}: Survey, it:boolean, feedback: ReturnType<typeof createFeedbackQueue>,
   load:(key:FeedbackKey, signal:AbortSignal) => Promise<Comparison | null>) {
   const [selected, select] = useState<number | null>(null);
@@ -47,8 +48,8 @@ export function useTableVote({account,group,live,match}: Survey, it:boolean, fee
   }, [account,group,id,live,load,reveal]);
   const data = result?.id === id ? result.data : undefined;
   const bars = !reveal || !data ? [] : [
-    {label:it ? 'Equilibrio previsto' : 'Predicted balance',value:data.predicted},
-    {label:it ? 'Contesa osservata β' : 'Observed contest β',value:data.observed,observed:true},
+    {label:forecastLabel(data.provisional,it),value:data.predicted},
+    {label:it ? 'Contesa osservata' : 'Observed contest',value:data.observed,observed:true},
   ].filter(bar => bar.value != null && Number.isFinite(bar.value));
   const note = !reveal || bars.length ? '' : data === undefined ? (it ? 'Caricamento…' : 'Loading…')
     : data ? (it ? 'Dati insufficienti per il confronto.' : 'Insufficient data for comparison.')

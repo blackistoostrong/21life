@@ -1,0 +1,1 @@
+CardVision mostra il testo nella lingua dell’app quando disponibile e migliora la ricerca dei prezzi. Il bilanciamento del tavolo valuta meglio le differenze tra i mazzi anche con poche partite. La barra mostra lo scostamento di ciascun mazzo dalla media.
