@@ -49,7 +49,7 @@ export function useTableVote({account,group,live,match}: Survey, it:boolean, fee
   const data = result?.id === id ? result.data : undefined;
   const bars = !reveal || !data ? [] : [
     {label:forecastLabel(data.provisional,it),value:data.predicted},
-    {label:it ? 'Contesa osservata β' : 'Observed contest β',value:data.observed,observed:true},
+    {label:it ? 'Contesa osservata' : 'Observed contest',value:data.observed,observed:true},
   ].filter(bar => bar.value != null && Number.isFinite(bar.value));
   const note = !reveal || bars.length ? '' : data === undefined ? (it ? 'Caricamento…' : 'Loading…')
     : data ? (it ? 'Dati insufficienti per il confronto.' : 'Insufficient data for comparison.')

@@ -26,7 +26,6 @@ import { GuestDialogHost } from '@/components/table/guest-dialog-host';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { AddGuestModal, type GuestModalMode } from '@/components/table/add-guest-modal';
 import { EditMatchModal } from '@/components/table/edit-match-modal';
-import { BalanceCalibration } from '@/components/live-game/balance-calibration';
 import { TableVote } from '@/components/live-game/table-vote';
 import { MatchDetailsModal } from '@/components/table/match-details-modal';
 import { ArenaInviteQrModal } from '@/components/table/arena-invite-qr-modal';
@@ -811,7 +810,6 @@ export default function TableScreen() {
               pentacolor: copy('pentacolor'),
             }}
           />
-          {user && <BalanceCalibration key={groupId} group={groupId} />}
           </ArenaAnalyticsStatus>
         ) : null}
 

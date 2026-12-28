@@ -28,9 +28,9 @@ describe('table balance without survey data',()=>{
     const seats = [{deckId:'a'},{deckId:'b'}];
     expect(balance(seats,data).v4).toBeNull();
     const preview = alternative(seats,data,1,'c');
-    expect(preview.value).toBeCloseTo(100-100/15);
-    expect(preview.label).toBeNull();
-    expect(alternative(seats,data,1,'unknown').value).toBeNull();
+    expect(preview?.value).toBeCloseTo(100-100/15);
+    expect(preview?.score.label).toBe('−3');
+    expect(alternative(seats,data,1,'unknown')).toBeNull();
     expect(seats[1].deckId).toBe('b');
   });
 });
@@ -159,10 +159,22 @@ describe('V6 coverage and partial previews', () => {
     expect(r.decks[3].delta).toBeNull();
     expect(tablePreview(ids,source,true).label).toContain('parziale');
     expect(tablePreview(ids,source,false).label).toContain('Partial');
-    expect(alternative(ids,source,3,'a').label).toBeNull();
+    expect(alternative(ids,source,3,'a')?.score.label).toBe('+1');
     for(const ids of [seats('c','y','x','x'),seats('c','y','missing'),seats('c','y','')]){
       expect(tablePreview(ids,source,true).value).toBeNull();
     }
+  });
+  it('displays the signed distance from the mean and excludes unscored decks',()=>{
+    const full=seats('c','c','c','y');
+    const view=tablePreview(full,source,true);
+    expect(view.decks.map(d=>d.score?.label)).toEqual(['−4','−4','−4','+12']);
+    expect(view.value).toBe(balance(full,source).v6);
+    expect(view).not.toHaveProperty('summary');
+    expect(view.decks[0]).not.toHaveProperty('sample');
+    expect(alternative(seats('c','c','c','c'),source,3,'y')?.score).toEqual(view.decks[3].score);
+    expect(tablePreview(seats('x','c','y'),source,false).decks.map(d=>d.score?.label)).toEqual([undefined,'−8','+8']);
+    expect(tablePreview(seats('c','c'),source,false).decks[0].score?.label).toBe('0');
+    expect(alternative(full,source,-1,'y')).toBeNull();
   });
   it('preserves complete V5 values and earlier snapshots',()=>{
     const r=balance(seats('c','a','y'),source);

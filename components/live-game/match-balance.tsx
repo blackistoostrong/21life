@@ -68,7 +68,7 @@ export function MatchBalance({match, group}: {match:string; group:string; author
   const score = detail?.score;
   const prediction = detail?.prediction;
   const predicted = recordedForecast(prediction);
-  const scoreLabel = it ? 'Contesa osservata β' : 'Observed contest β';
+  const scoreLabel = it ? 'Contesa osservata' : 'Observed contest';
   const voteLabel = it ? 'Il tuo voto' : 'Your rating';
   const errorLabel = it ? 'Dati non confermati. Riprova.' : 'Data unconfirmed. Retry.';
   return <section className="space-y-2 rounded-xl border border-border p-3">

@@ -80,29 +80,31 @@ export function recordedForecast(prediction?: Prediction | null) {
   return prediction?.v6 ?? prediction?.v5 ?? prediction?.v4 ?? null;
 }
 export function forecastLabel(provisional: boolean | undefined, it: boolean) {
-  if (provisional) return it ? 'Equilibrio stimato · storico breve' : 'Estimated balance · limited history';
+  if (provisional) return it ? 'Equilibrio stimato' : 'Estimated balance';
   return it ? 'Equilibrio previsto' : 'Predicted balance';
+}
+// The visible score compares a deck to the arithmetic mean of rated decks.
+// Keep the historical median-based diagnostics in the saved forecast untouched.
+function visibleScores(result: ReturnType<typeof balance>) {
+  const values = result.decks.flatMap(d => d.current ? [d.current.value] : []);
+  const mean = values.length >= 2 ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
+  return result.decks.map(({deckId, current}) => ({
+    deckId, score: current && mean != null ? signedScore(current.value - mean) : null,
+  }));
 }
 export function tablePreview(seats: readonly Seat[], data: BalanceData | null, it: boolean) {
   const result = balance(seats, data);
-  const {confidence, partial, coverage, total} = result;
-  const reliability = confidence == null ? '' : it
-    ? ' · Affidabilità ' + ({low:'bassa',medium:'media',high:'alta'})[confidence]
-    : ' · ' + ({low:'Low',medium:'Medium',high:'High'})[confidence] + ' confidence';
-  const label = partial != null
+  const partial = result.partial != null;
+  const label = partial
     ? (it ? 'Stima parziale · solo mazzi valutabili' : 'Partial estimate · rated decks only')
     : forecastLabel(result.provisional,it);
-  const summary = (it ? 'Equilibrio β · ' : 'Balance β · ') + (data
-    ? coverage + '/' + total + (it ? ' mazzi valutabili' : ' decks rated') + reliability
-    : (it ? 'Dati non disponibili' : 'Data unavailable'));
-  return {label, summary, decks:result.decks, value:result.v6 ?? partial, partial:partial != null};
+  return {label, decks:visibleScores(result), value:result.v6 ?? result.partial, partial};
 }
 export function alternative(seats: readonly Seat[], data: BalanceData | null, slot: number, deckId: string) {
-  const before = balance(seats, data).v6;
-  const after = balance(seats.map((s,i) => i === slot ? { deckId } : s), data).v6;
-  if (after === null || before === null) return {value: after, label: null};
-  const delta = Math.round(after) - Math.round(before);
-  return {value: after, label: 'Δ ' + (delta > 0 ? '+' : '') + delta};
+  if (slot < 0 || slot >= seats.length) return null;
+  const next = balance(seats.map((s,i) => i === slot ? { deckId } : s), data);
+  const score = visibleScores(next)[slot].score;
+  return score ? {score, value:next.v6 ?? next.partial, partial:next.partial != null} : null;
 }
 export function balanceColor(value: number, observed = false) {
   // V5 accounts for both spread and isolation of the leader. Observed contest has a separate scale.
@@ -113,25 +115,9 @@ export function balanceColor(value: number, observed = false) {
   // Fixed bands for observed contest only. Do not rescale the stored measure.
   return value >= 65 ? '#80e59f' : value >= 50 ? '#c1e86f' : value >= 35 ? '#f5d252' : value >= 20 ? '#ffac66' : '#ff8585';
 }
-export function deckDetail(d: ReturnType<typeof balance>['decks'][number], it: boolean) {
-  if (!d.sample) return it ? 'Dati non disponibili' : 'Data unavailable';
-  const { bracket, total, wins, n } = d.sample;
-  const warning = d.deviation > 0 ? (it ? 'Sopra il livello del tavolo' : 'Above table level') :
-    d.deviation < 0 ? (it ? 'Sotto il livello del tavolo' : 'Below table level') : '';
-  return [bracket ? 'B' + bracket : '', warning, total + (total === 1 ? (it ? ' partita' : ' game') : (it ? ' partite' : ' games')),
-    n ? Math.round(100*wins/n) + (it ? '% vittorie' : '% wins') : '',
-    !d.current ? (it ? 'Stima non disponibile' : 'No estimate') :
-    !n ? (it ? 'Stima basata sul bracket' : 'Bracket only') :
-    !d.v5 ? (it ? 'Storico breve · stima provvisoria' : 'Limited history · provisional estimate') :
-    (bracket ? 'Bracket ' + d.current.bracket.toFixed(1) + ' · ' : '') +
-      (it ? 'Storico ' : 'History ') + d.current.history.toFixed(1)
-  ].filter(Boolean).join(' · ');
-}
-
-export function deckIndicator(deck: ReturnType<typeof balance>['decks'][number]) {
-  if (deck.delta == null) return { color: '#abb8ae', label: '—' };
-  const points = Math.round(Math.abs(deck.delta));
+function signedScore(delta: number) {
+  const points = Math.round(Math.abs(delta));
   const color = points >= 15 ? '#ff8585' : points >= 10 ? '#ffac66' : points >= 5 ? '#f5d252' : '#81e89c';
-  const sign = points === 0 ? '' : deck.delta > 0 ? '+' : '−';
+  const sign = points === 0 ? '' : delta > 0 ? '+' : '−';
   return { color, label: sign + points };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { BalanceBar } from './balance-bar';
-import { tablePreview, alternative, deckDetail, deckIndicator, type BalanceData } from '@/packages/domain/table-balance';
+import { tablePreview, alternative, type BalanceData } from '@/packages/domain/table-balance';
 import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleDot, Heart, Loader2, RotateCcw, Search, Swords, UserRound, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/components/language-provider';
@@ -359,24 +359,21 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
             </section>
 
             {setupStep === 3 && <section className="space-y-2 py-3">
-              <p aria-live="polite" className="font-semibold">{table.summary}</p>
-        <BalanceBar value={table.value} label={table.label} partial={table.partial} />
+        <BalanceBar hideLabel value={table.value} label={table.label} partial={table.partial} />
 
-        {figures && <p className="text-sm text-muted-foreground">{italian ? 'Scarto dalla mediana dei mazzi valutati (punti)' : 'Difference from median deck rating (points)'}</p>}
         {figures && table.decks.map((deck,i) => {
           if (!deck.deckId) return null;
-          const {color, label} = deckIndicator(deck);
+          const score = deck.score;
           const player = participants.find(entry => entry.key === seats[i].participantKey);
           const name = player?.decks.find(entry => entry.id === deck.deckId)?.commander;
           return (
                 <button key={i} type="button" disabled={occasionalCreationBusy}
                   className="block min-h-12 w-full border-t border-border py-2 text-left text-sm"
                   onClick={() => {setSetupSeatIndex(i); setSetupDeckSearch('');}}>
-                  <span className="flex items-center gap-3 border-l-4 pl-2 font-semibold" style={{borderColor: color}}>
-                    <span className="flex-1">{i+1} · {name ?? player?.displayName}</span>
-                    <strong className="text-lg" style={{color}}>{label}</strong>
+                  <span className="flex items-center gap-3 font-semibold">
+                    <span className="min-w-0 flex-1 break-words">{i+1} · {name ?? player?.displayName}</span>
+                    {score && <strong className="shrink-0 text-lg tabular-nums" style={{color: score.color}}>{score.label}</strong>}
                   </span>
-                  <span className="block pl-3 text-muted-foreground">{deckDetail(deck, italian)}</span>
                 </button>); })}
             </section>}
             <div className="sticky bottom-0 z-20 -mx-4 -mb-4 flex flex-col-reverse gap-3 rounded-b-3xl border-t border-border bg-card/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur sm:-mx-7 sm:-mb-7 sm:flex-row sm:px-7 sm:pb-[max(1.75rem,env(safe-area-inset-bottom))]">
@@ -400,9 +397,9 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
 }
 
 function DeckPreview({preview,italian}:{preview:ReturnType<typeof alternative>;italian:boolean}) {
-  if (preview.value === null) return null;
+  if (!preview) return null;
   return <div className="flex items-center gap-2 px-2 pb-2 text-xs">
-    <div className="flex-1"><BalanceBar compact value={preview.value} label={italian ? 'Equilibrio previsto' : 'Predicted balance'} /></div>
-    {preview.label}
+    <div className="flex-1"><BalanceBar compact partial={preview.partial} value={preview.value} label={italian ? 'Equilibrio previsto' : 'Predicted balance'} /></div>
+    <strong className="text-sm tabular-nums" style={{color:preview.score.color}}>{preview.score.label}</strong>
   </div>;
 }
