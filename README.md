@@ -1,24 +1,30 @@
 <p align="center"><img src="public/logo-transparent.png" width="128" alt="21Life — the 21 die seal"></p>
 <h1 align="center">21Life</h1>
 <p align="center"><strong>Your Commander table. Your playgroup’s story.</strong></p>
-<p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/tree/Dev">Download Android</a> · <a href="https://21life.win">Website</a></p>
+<p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/releases/latest">Download Android</a> · <a href="https://21life.win">Website</a></p>
 <p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.4.1-b9f56a" alt="Android version 9.4.1"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
 
 21Life is a free, open-source companion for Commander nights. Put one phone or tablet in the middle of the table, play a game, and keep the result with your group. Player rankings, deck performance and your local meta grow from the same match history.
 
 Available on the web and Android. English and Italian are supported.
 
-## A look at 9.3
+## From deck choice to the leaderboard
 
 <p align="center">
-  <img src="docs/screenshots/android-home.png" width="32%" alt="Android: Playgroups home with quick access to three groups">
-  <img src="docs/screenshots/android-playgroup.png" width="32%" alt="Android: Playgroup details, season, Play Game and Record Match">
+  <img src="docs/screenshots/android-balance.png" width="31%" alt="Three decks with scores of −3, +1 and +1 relative to the table average">
+  <img src="docs/screenshots/android-quick-game.png" width="31%" alt="Four-player quick game with one seat at 19 life and three at 40">
+  <img src="docs/screenshots/android-rankings.png" width="31%" alt="Playgroup leaderboard showing wins and win rates over four games">
 </p>
-<p align="center"><em>Android · Your groups and your next game, one tap away.</em></p>
 
-![Web: a four-player live table with commander artwork and rotated life controls](docs/screenshots/web-live-table.png)
+**Before you play**, compare the decks at your table. The balance bar uses brackets and recent Playgroup results to estimate how closely the decks match. A score of zero is the table average.
 
-Screenshots show the actual 9.3 interface with demonstration accounts and matches. The web table rotates each seat toward its player.
+**During a game**, each player can read their life total from their own seat. **Afterwards**, check how your Playgroup’s recorded games changed the rankings.
+
+[Android 9.4.1 demo screenshots and artwork credits](docs/screenshots/README.md) · [Changelog](CHANGELOG.md)
+
+## Look up a card
+
+Search by name or scan a card with the Android camera. CardVision shows the card text, rulings and prices by printing. Confirm the set, language and finish before comparing prices. Cardmarket guide prices cover all languages. CardTrader offers exclude shipping. Card lookup requires a connection.
 
 ## At the table
 
@@ -55,7 +61,7 @@ In Italian, the same actions are **Gioca** and **Registra partita**.
 
 Install updates over your existing production app. Dev builds use a separate application and backend. Android release assets include integrity and dependency reports. F-Droid distribution is being prepared separately.
 
-See [what changed in 9.3.1](docs/releases/9.3.1.md).
+[Read the latest release notes](https://github.com/blackistoostrong/21life/releases/latest) · [Browse the changelog](CHANGELOG.md)
 
 ## Development
 
