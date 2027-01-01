@@ -259,3 +259,5 @@ Le note precedenti descrivono le fasi storiche; questa sezione indica lo stato c
 - [ ] 9.4.0 (90400) — PM 27 dicembre, via libera alla pubblicazione e ai prezzi in produzione. PR 327 integrata in Dev 41483a58. Confermare gli SHA definitivi, controlli remoti, backup e migrazioni, prezzi, web, artefatti firmati e raccomandazione finale. F-Droid rinviato.
 
 - [ ] 9.4.2 (90402) · PM 1 gennaio 2027. Dev 489b84b8 e main 33da4c8f riuniti senza conflitti con galleria e titolo fd077b52. Sincronizzazione 9.4.1 senza delta e tre controlli versione superati. Verificare classifica stagionale, CI e SHA finali, APK Dev e produzione, web, sito e asset. Avviso facoltativo solo dopo asset pubblici e autorizzazione DB.
+
+- [ ] 9.4.2 · CI pre-merge 340/341. Copertura Expo ripristinata con test nativi (910 passati, 3 esclusi in locale). E2E 53125716653 ha trovato la stagione 2027 correttamente vuota il 1 gennaio. La fixture demo mantiene ora le quattro partite nella stagione corrente. Nessun dato reale modificato.
