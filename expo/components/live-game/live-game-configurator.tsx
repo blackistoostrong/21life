@@ -306,7 +306,7 @@ export function LiveGameConfigurator({
       </View> : null}
 
       {step === 3 && <View style={{gap: 8}}>
-        <BalanceBar hideLabel value={table.value} label={table.label} partial={table.partial} />
+        <BalanceBar value={table.value} label={table.label} partial={table.partial} />
 
         {figures && table.decks.map((deck,i) => {
           if (!deck.deckId) return null;

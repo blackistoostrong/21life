@@ -1,6 +1,6 @@
 {
   "name": "phyrexian-arena-app",
-  "version": "9.4.1",
+  "version": "9.4.2",
   "private": true,
   "packageManager": "npm@11.16.0",
   "engines": {
@@ -13,7 +13,7 @@
     "metro-transform-worker": "0.84.5",
     "uuid": "11.1.1",
     "decode-uri-component": "0.5.1",
-    "node-forge": "1.4.3",
+    "node-forge": "1.7.0",
     "expo": {
       "@expo/cli": {
         "zod": "4.6.7"

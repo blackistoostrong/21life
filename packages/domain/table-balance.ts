@@ -96,8 +96,10 @@ export function tablePreview(seats: readonly Seat[], data: BalanceData | null, i
   const result = balance(seats, data);
   const partial = result.partial != null;
   const label = partial
-    ? (it ? 'Stima parziale · solo mazzi valutabili' : 'Partial estimate · rated decks only')
-    : forecastLabel(result.provisional,it);
+    ? (it ? 'Equilibrio tra i mazzi · stima parziale sui mazzi valutabili' : 'Deck balance · Partial estimate for rated decks only')
+    : result.provisional
+      ? (it ? 'Equilibrio tra i mazzi · stima iniziale' : 'Deck balance · Early estimate')
+      : (it ? 'Equilibrio tra i mazzi' : 'Deck balance');
   return {label, decks:visibleScores(result), value:result.v6 ?? result.partial, partial};
 }
 export function alternative(seats: readonly Seat[], data: BalanceData | null, slot: number, deckId: string) {
