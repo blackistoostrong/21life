@@ -4,7 +4,7 @@ AL TAVOLO
 Gestisci punti vita, danni da comandante, veleno e altri segnalini. Segna eliminazioni e risultato finale. Avvia una partita rapida locale o recupera una partita live quando la connessione si interrompe.
 
 PER IL TUO PLAYGROUP
-Riunisci giocatori e mazzi in un Playgroup. Consulta storico, classifiche, stagioni, premi e andamento dei colori. Leggi i risultati personali e dei mazzi nel contesto delle partite giocate e scegli se condividere una pagina pubblica del gruppo.
+Riunisci giocatori e mazzi in un Playgroup. Consulta storico, classifiche, stagioni, premi e andamento dei colori. In Stagioni precedenti trovi anche i dieci mazzi più giocati, contando i pareggi. Leggi i risultati personali e dei mazzi nel contesto delle partite giocate e scegli se condividere una pagina pubblica del gruppo.
 
 CARTE E BILANCIAMENTO
 Cerca una carta per nome per vedere illustrazione, testo e ruling. Nella sezione Carte trovi i prezzi di Cardmarket e CardTrader. Questa edizione esclude la scansione con fotocamera. Controlla il bilanciamento quando scegli i mazzi e valuta la partita anche in seguito dalle notifiche.
