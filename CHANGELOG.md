@@ -2,17 +2,23 @@
 
 [GitHub releases](https://github.com/blackistoostrong/21life/releases) · [README](README.md)
 
-## Unreleased · Prossima versione
+## [9.4.2](docs/releases/9.4.2.md)
 
 ### Italiano
 
-- Aggiornate le dipendenze web e Android per risolvere le segnalazioni di sicurezza su `node-forge`, `js-yaml` e `ws`.
-- Prima di avviare la partita, la barra «Equilibrio tra i mazzi» indica quando la stima è iniziale o si basa solo su alcuni mazzi.
+- Apri **Stagioni precedenti → Mazzi più giocati** per vedere i dieci mazzi con più partite nella stagione scelta. Contano anche i pareggi e i mazzi con meno di cinque partite.
+- Prima della partita, **Equilibrio tra i mazzi** identifica la barra e segnala le stime iniziali o parziali. Più la barra è piena, più i mazzi sono vicini per forza stimata.
+
+L’aggiornamento è facoltativo. La versione minima supportata resta invariata.
 
 ### English
 
-- Updated web and Android dependencies to address security advisories for `node-forge`, `js-yaml` and `ws`.
-- Before you start a game, the Deck balance bar now tells you when an estimate is preliminary or covers only some decks.
+- Open **Previous seasons → Most played decks** to see the ten decks played most often that season. Draws count, and decks with fewer than five games qualify.
+- During setup, **Deck balance** labels the bar and flags early or partial estimates. A fuller bar means the decks are closer in estimated strength.
+
+This update is optional. The minimum supported version is unchanged.
+
+**Security · Sicurezza** — Updated `node-forge`, `js-yaml` and `ws` in the web and Android dependency trees. Aggiornate le dipendenze web e Android.
 
 ## [9.4.1](docs/releases/9.4.1.md)
 

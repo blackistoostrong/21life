@@ -2,7 +2,7 @@
 <h1 align="center">21Life</h1>
 <p align="center"><strong>Your Commander table. Your playgroup’s story.</strong></p>
 <p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/releases/latest">Download Android</a> · <a href="https://21life.win">Website</a></p>
-<p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.4.1-b9f56a" alt="Android version 9.4.1"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
+<p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.4.2-b9f56a" alt="Android version 9.4.2"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
 
 21Life is a free, open-source companion for Commander nights. Put one phone or tablet in the middle of the table, play a game, and keep the result with your group. Player rankings, deck performance and your local meta grow from the same match history.
 
@@ -16,7 +16,7 @@ Available on the web and Android. English and Italian are supported.
 
 **How balanced are the decks?** A fuller bar means the decks are closer in estimated strength. The numbers below it show how far each deck sits above or below the table average. The estimate uses brackets and recent Playgroup results.
 
-Open a recorded match to see who won and which commanders faced off. Switch to the player leaderboard to compare win rates across the season.
+Open a recorded match to see who won and which commanders faced off. Switch to the player leaderboard to compare win rates across the season. Under **Previous seasons → Most played decks**, see the ten decks that saw the most play, including draws.
 
 [Android 9.4.1 demo screenshots and artwork credits](docs/screenshots/README.md) · [Changelog](CHANGELOG.md)
 
