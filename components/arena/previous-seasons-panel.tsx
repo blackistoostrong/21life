@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarClock, ChevronDown, Swords, Users } from 'lucide-react';
+import { CalendarClock, ChevronDown, Layers, Swords, Users } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useLanguage } from '@/components/language-provider';
@@ -14,7 +14,7 @@ import {
 } from '@/lib/arena-seasons';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
 
-type RankingView = 'players' | 'decks';
+type RankingView = 'players' | 'decks' | 'mostPlayed';
 
 export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchive[] }) {
   const { copy: t, language } = useLanguage();
@@ -27,7 +27,9 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
     [archives, selectedArchiveId],
   );
   const highlights = selectedArchive ? getArenaSeasonArchiveHighlights(selectedArchive) : null;
-  const entries = rankingView === 'players' ? highlights?.topPlayers ?? [] : highlights?.topDecks ?? [];
+  const mostPlayed = rankingView === 'mostPlayed';
+  const entries = (mostPlayed ? highlights?.mostPlayedDecks
+    : rankingView === 'players' ? highlights?.topPlayers : highlights?.topDecks) ?? [];
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="mt-5">
@@ -46,7 +48,7 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
               </span>
               <span className="block text-xs text-muted-foreground">
                 {archives.length > 0
-                  ? t({ it: `${archives.length} archiviate · classifiche con almeno 5 partite`, en: `${archives.length} archived · rankings with at least 5 games` })
+                  ? t({ it: `${archives.length} archiviate`, en: `${archives.length} archived` })
                   : t({ it: 'Nessuna stagione ancora archiviata', en: 'No archived seasons yet' })}
               </span>
             </span>
@@ -85,28 +87,30 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-background/35 p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-background/35 p-1">
                   {([
                     { value: 'players' as const, label: t({ it: 'Top 10 giocatori', en: 'Top 10 players' }), icon: Users },
                     { value: 'decks' as const, label: t({ it: 'Top 10 mazzi', en: 'Top 10 decks' }), icon: Swords },
+                    { value: 'mostPlayed' as const, label: t({ it: 'Mazzi più giocati', en: 'Most played decks' }), icon: Layers },
                   ]).map(({ value, label, icon: Icon }) => (
                     <button
                       key={value}
                       type="button"
+                      aria-pressed={rankingView === value}
                       onClick={() => setRankingView(value)}
-                      className={`flex min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs sm:flex-row sm:gap-2 sm:text-sm font-medium transition-colors ${
                         rankingView === value ? 'bg-emerald-500/15 text-emerald-300' : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{label}</span>
+                      <span className="text-balance">{label}</span>
                     </button>
                   ))}
                 </div>
 
                 {entries.length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">
-                    {t({ it: 'Nessun risultato raggiunge ancora il minimo di 5 partite.', en: 'No result has reached the 5-game minimum.' })}
+                    {mostPlayed ? t({ it: 'Nessun mazzo giocato in questa stagione.', en: 'No decks played this season.' }) : t({ it: 'Nessun risultato raggiunge ancora il minimo di 5 partite.', en: 'No result has reached the 5-game minimum.' })}
                   </p>
                 ) : (
                   <ol className="grid gap-2 lg:grid-cols-2">
@@ -115,10 +119,10 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                       const title = rankingView === 'players'
                         ? ('display_name' in entry ? entry.display_name : null)
                         : ('deck_name' in entry ? entry.deck_name : null);
-                      const subtitle = rankingView === 'decks' && 'commander' in entry ? entry.commander : null;
+                      const subtitle = rankingView !== 'players' && 'commander' in entry ? entry.commander : null;
                       return (
                         <li key={`${rankingView}-${title ?? index}-${index}`} className="relative overflow-hidden rounded-xl border border-border/60 bg-background/30 px-3 py-2.5">
-                          <span className="absolute inset-y-0 left-0 bg-emerald-500/10" style={{ width: `${record.winRate}%` }} />
+                          <span className="absolute inset-y-0 left-0 bg-emerald-500/10" style={{ width: `${mostPlayed ? 100 * record.gamesPlayed / Number(entries[0].games_played) : record.winRate}%` }} />
                           <div className="relative flex items-center gap-3">
                             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${
                               index < 3 ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200' : 'border-border/70 text-muted-foreground'
@@ -132,8 +136,8 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                               {subtitle ? <span className="block truncate text-xs text-muted-foreground">{subtitle}</span> : null}
                             </span>
                             <span className="shrink-0 text-right tabular-nums">
-                              <span className="block text-sm font-bold text-emerald-300">{formatWinRate(record)}</span>
-                              <span className="block text-[11px] text-muted-foreground">{formatMatchRecord(record)}</span>
+                              <span className="block text-sm font-bold text-emerald-300">{mostPlayed ? record.gamesPlayed : formatWinRate(record)}</span>
+                              <span className="block text-[11px] text-muted-foreground">{mostPlayed ? t({ it: record.gamesPlayed === 1 ? 'partita' : 'partite', en: record.gamesPlayed === 1 ? 'game' : 'games' }) : formatMatchRecord(record)}</span>
                             </span>
                           </div>
                         </li>
@@ -142,7 +146,7 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                   </ol>
                 )}
                 <p className="text-center text-[11px] text-muted-foreground">
-                  {t({ it: `Classifica per win rate · minimo ${ARENA_SEASON_RANKING_MIN_GAMES} partite`, en: `Ranked by win rate · minimum ${ARENA_SEASON_RANKING_MIN_GAMES} games` })}
+                  {mostPlayed ? t({ it: 'Top 10 per partite giocate', en: 'Top 10 by games played' }) : t({ it: `Classifica per win rate · minimo ${ARENA_SEASON_RANKING_MIN_GAMES} partite`, en: `Ranked by win rate · minimum ${ARENA_SEASON_RANKING_MIN_GAMES} games` })}
                 </p>
               </div>
             )}

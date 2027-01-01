@@ -551,6 +551,11 @@
       "checksum": "1618442036ec9cc4ce015bb744df12ccf84ebb1a73ef3f31b27d379450bb5afd"
     },
     {
+      "version": "20261210154758",
+      "name": "20261210154758_recommend_v9_3_2_runtime_update.sql",
+      "checksum": "6476281281b321f69c94c1f3f8b3d024b2efd42dc01ec51ed24671f84e1d8f1f"
+    },
+    {
       "version": "20261220123000",
       "name": "20261220123000_dev94_balance.sql",
       "checksum": "d04d274336509d80306d8f1249b99290953ee1b914623fc53cf813e420d76ed4"
@@ -579,6 +584,36 @@
       "version": "20261221183000",
       "name": "20261221183000_dev94_observation_version.sql",
       "checksum": "c378a712c97d412a2136a58d603f9fa1e766b95f6b6483e7c64a630c057d7207"
+    },
+    {
+      "version": "20261222103000",
+      "name": "20261222103000_dev94_balance_zero_totals.sql",
+      "checksum": "1287b604654868bb0c34cfe6647bb858fd8a711daebb53c8d06adc92fe219fa4"
+    },
+    {
+      "version": "20261222110000",
+      "name": "20261222110000_individual_balance_votes.sql",
+      "checksum": "63f59a0756fef83116f048974f416107d4f93dcc09dd58fbd6721319a3cad136"
+    },
+    {
+      "version": "20261227121000",
+      "name": "20261227121000_balance_recent_history.sql",
+      "checksum": "1d288710ab1aa1c4350bbddd03482795506d91aa9120b35fa7649a251a6d29ba"
+    },
+    {
+      "version": "20261227124500",
+      "name": "20261227124500_recommend_v9_4_0_runtime_update.sql",
+      "checksum": "75abc6ab8ffb1499bd28a015b31bac8a97c29ae8e3bb130ba6438cde63bfdbe9"
+    },
+    {
+      "version": "20261228163500",
+      "name": "20261228163500_recommend_v9_4_1_runtime_update.sql",
+      "checksum": "f8bd0d1147818178841feafab04e353cff271665fd73b9f5e2b1cd996774be8b"
+    },
+    {
+      "version": "20270101102500",
+      "name": "20270101102500_recommend_v9_4_2_runtime_update.sql",
+      "checksum": "c0ce701044a8f37648fe6eda7dcbe74f5b29cee23ccde4a65348dc9716a60505"
     }
   ]
 }

@@ -185,11 +185,14 @@ async function seedDemoTemplate(admin, demoUserId) {
   const ophidianDeck = guestDecks.find((deck) => deck.guest_id === ophidian.id);
   const venserDeck = guestDecks.find((deck) => deck.guest_id === venser.id);
   const now = Date.now();
+  // The demo group resets in January. Keep its four matches in this season even on January 1.
+  const seasonStart = Date.UTC(new Date(now).getUTCFullYear(), 0, 1);
+  const interval = Math.min(86_400_000, Math.floor((now - seasonStart) / 6));
   const matchSeeds = [
-    { played_at: new Date(now - 5 * 86400000).toISOString(), winner_id: demoUserId },
-    { played_at: new Date(now - 3 * 86400000).toISOString(), winner_guest_id: ophidian.id },
-    { played_at: new Date(now - 2 * 86400000).toISOString(), winner_id: demoUserId },
-    { played_at: new Date(now - 86400000).toISOString(), winner_guest_id: venser.id },
+    { played_at: new Date(now - 5 * interval).toISOString(), winner_id: demoUserId },
+    { played_at: new Date(now - 3 * interval).toISOString(), winner_guest_id: ophidian.id },
+    { played_at: new Date(now - 2 * interval).toISOString(), winner_id: demoUserId },
+    { played_at: new Date(now - interval).toISOString(), winner_guest_id: venser.id },
   ];
 
   for (const matchSeed of matchSeeds) {

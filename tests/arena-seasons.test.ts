@@ -89,10 +89,27 @@ describe('arena seasons', () => {
       },
     });
     expect(highlights.topPlayers.map((player) => player.display_name)).toEqual(['Eligible']);
+    expect(highlights.mostPlayedDecks.map((deck) => deck.deck_name)).toEqual(['Second', 'First', 'Too few']);
     expect(highlights.topDecks.map((deck) => deck.deck_name)).toEqual(['First', 'Second']);
     expect(getArenaSeasonRecord(highlights.topDecks[0])).toEqual({
       gamesPlayed: 5, wins: 4, losses: 1, draws: 0, decisiveGames: 5, winRate: 80,
     });
+  });
+
+  it('ranks the ten most played decks from the full archive, including draws and short records', () => {
+    const decks = [
+      { deck_name: 'Unused', games_played: 0 },
+      { deck_name: 'Zulu', games_played: 12, draws: 12, wins: 0 },
+      { deck_name: 'Alpha', games_played: 12, wins: 0 },
+      ...Array.from({ length: 10 }, (_, i) => ({ deck_name: String(i), games_played: 6, wins: 5 })),
+    ];
+    const { mostPlayedDecks } = getArenaSeasonArchiveHighlights({
+      id: 'archive', seasonStart: '2025-01-01', seasonEnd: '2026-01-01', resetMonth: 1,
+      archivedAt: '2026-01-01T00:00:00Z', summary: { decks },
+    });
+    expect(mostPlayedDecks).toHaveLength(10);
+    expect(mostPlayedDecks.slice(0, 2).map(d => d.deck_name)).toEqual(['Alpha', 'Zulu']);
+    expect(decks[0].deck_name).toBe('Unused');
   });
 
   it('maps disabled seasons to all-time mode and accepts pre-flag payloads', () => {

@@ -1,24 +1,28 @@
 <p align="center"><img src="public/logo-transparent.png" width="128" alt="21Life — the 21 die seal"></p>
 <h1 align="center">21Life</h1>
 <p align="center"><strong>Your Commander table. Your playgroup’s story.</strong></p>
-<p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/tree/Dev">Download Android</a> · <a href="https://21life.win">Website</a></p>
-<p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.4.1-b9f56a" alt="Android version 9.4.1"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
+<p align="center"><a href="https://app.21life.win">Open the web app</a> · <a href="https://github.com/blackistoostrong/21life/releases/latest">Download Android</a> · <a href="https://21life.win">Website</a></p>
+<p align="center"><a href="https://github.com/blackistoostrong/21life/releases/latest"><img src="https://img.shields.io/badge/Android-v9.4.2-b9f56a" alt="Android version 9.4.2"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b9f56a" alt="MIT license"></a></p>
 
 21Life is a free, open-source companion for Commander nights. Put one phone or tablet in the middle of the table, play a game, and keep the result with your group. Player rankings, deck performance and your local meta grow from the same match history.
 
 Available on the web and Android. English and Italian are supported.
 
-## A look at 9.3
+## From deck choice to the leaderboard
 
-<p align="center">
-  <img src="docs/screenshots/android-home.png" width="32%" alt="Android: Playgroups home with quick access to three groups">
-  <img src="docs/screenshots/android-playgroup.png" width="32%" alt="Android: Playgroup details, season, Play Game and Record Match">
-</p>
-<p align="center"><em>Android · Your groups and your next game, one tap away.</em></p>
+| Deck balance | Match result | Player leaderboard |
+| :---: | :---: | :---: |
+| ![Atraxa, Sliver Overlord and Urza with deck scores relative to the table average](docs/screenshots/android-balance.png) | ![Urza wins a three-player game against Sliver Overlord and Grand Arbiter Augustin IV](docs/screenshots/android-match.png) | ![Win rates and commander artwork for three players after four games](docs/screenshots/android-rankings.png) |
 
-![Web: a four-player live table with commander artwork and rotated life controls](docs/screenshots/web-live-table.png)
+**How balanced are the decks?** A fuller bar means the decks are closer in estimated strength. The numbers below it show how far each deck sits above or below the table average. The estimate uses brackets and recent Playgroup results.
 
-Screenshots show the actual 9.3 interface with demonstration accounts and matches. The web table rotates each seat toward its player.
+Open a recorded match to see who won and which commanders faced off. Switch to the player leaderboard to compare win rates across the season. Under **Previous seasons → Most played decks**, see the ten decks that saw the most play, including draws.
+
+[Android 9.4.1 demo screenshots and artwork credits](docs/screenshots/README.md) · [Changelog](CHANGELOG.md)
+
+## Look up a card
+
+Search by name or scan a card with the Android camera. CardVision shows the card text, rulings and prices by printing. Confirm the set, language and finish before comparing prices. Cardmarket guide prices cover all languages. CardTrader offers exclude shipping. Card lookup requires a connection.
 
 ## At the table
 
@@ -55,7 +59,7 @@ In Italian, the same actions are **Gioca** and **Registra partita**.
 
 Install updates over your existing production app. Dev builds use a separate application and backend. Android release assets include integrity and dependency reports. F-Droid distribution is being prepared separately.
 
-See [what changed in 9.3.1](docs/releases/9.3.1.md).
+[Read the latest release notes](https://github.com/blackistoostrong/21life/releases/latest) · [Browse the changelog](CHANGELOG.md)
 
 ## Development
 

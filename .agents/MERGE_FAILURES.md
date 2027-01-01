@@ -185,3 +185,11 @@ Local reproduction on the existing CI APK confirmed password focus was lost bene
 ## 2026-11-30 — PR285 equivalent emulator and warning overlay
 
 Run46391007933/head5ccb passed login and notifications but failed at the wizard after player-count selection. The earlier Android37/gesture local emulator differed from CI Android35/default/three-button navigation. Reproduced locally using the retained APK and the exact CI image. Count2 bounds extended into the Android navigation region, and the React Native warning banner intercepted lower wizard/tab taps. Expo Go filters that warning automatically, explaining earlier renderer passes. Recovery centers the selected count, conditionally closes the specific debug banner through its own accessible label/close region, and asserts selection plus wizard/tab transitions. Three consecutive complete local live/archive cores, SDK oracles and cleanup passed before the combined push. No app recompilation was used to diagnose or verify these fixes.
+
+## 2026-12-16 — promozione admin e navigazione su main
+
+Merge locale origin/Dev55be6cca nel candidato release/admin-navigation-production da origin/main21551a80: conflitto soltanto in PROJECT_CHECKLIST per append concorrenti (stato release9.3.2 e attività admin/UX). Nessun build, merge remoto o deploy avviato. Readback: nessuna PR ancora per questo branch, main21551a80 e Dev55be6cca invariati. Recupero: conservate entrambe le annotazioni; verificare zero file unmerged/marker, runtime web identico a Dev e file di rilascio/SQL111 di main preservati prima delle verifiche. Nessuna modifica applicativa risolta a mano e nessuna nuova migrazione.
+
+## 2026-12-27 — Simulazione locale 9.4
+
+La simulazione git merge-tree fra main 100b718a e il candidato 03c911fd rileva due conflitti. Nessun merge eseguito. Su GitHub la PR 327 è aperta verso Dev. Conservare entrambe le aggiunte di PROJECT_CHECKLIST, la raccomandazione 9.3.2 di main e le migrazioni successive. Generare nuovamente il manifest dai file del checkout verificando i checksum. Ripetere sullo SHA Dev definitivo.
