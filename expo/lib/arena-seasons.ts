@@ -69,7 +69,15 @@ export function getArenaSeasonArchiveHighlights(archive: ArenaSeasonArchive) {
     .sort((left, right) => byPerformance(left, right)
       || String(left.deck_name ?? '').localeCompare(String(right.deck_name ?? '')))
     .slice(0, 10);
+  // Frequency includes short seasons and draws, independent of win-rate eligibility.
+  const mostPlayedDecks = (archive.summary.decks ?? [])
+    .filter((deck) => Number(deck.games_played) > 0)
+    .sort((left, right) => Number(right.games_played) - Number(left.games_played)
+      || String(left.deck_name ?? '').localeCompare(String(right.deck_name ?? ''))
+      || String(left.commander ?? '').localeCompare(String(right.commander ?? '')))
+    .slice(0, 10);
   return {
+    mostPlayedDecks,
     topPlayers,
     topPlayer: topPlayers[0] ?? null,
     topDecks,

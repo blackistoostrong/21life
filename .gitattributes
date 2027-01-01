@@ -60,3 +60,4 @@ supabase/migrations/20261210154758_recommend_v9_3_2_runtime_update.sql text eol=
 /supabase/migrations/20261227124500_recommend_v9_4_0_runtime_update.sql text eol=lf
 
 /supabase/migrations/20261228163500_recommend_v9_4_1_runtime_update.sql text eol=lf
+/supabase/migrations/20270101102500_recommend_v9_4_2_runtime_update.sql text eol=lf

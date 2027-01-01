@@ -14,7 +14,7 @@ import {
 import { PhyrexianPanel } from '@/components/ui/phyrexian-panel';
 import { formatMatchRecord,formatWinRate } from '@/lib/win-rate';
 
-type RankingView = 'players' | 'decks';
+type RankingView = 'players' | 'decks' | 'mostPlayed';
 
 export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchive[] }) {
   const { language } = useLanguage();
@@ -28,7 +28,9 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
     [archives, selectedArchiveId],
   );
   const highlights = selectedArchive ? getArenaSeasonArchiveHighlights(selectedArchive) : null;
-  const entries = rankingView === 'players' ? highlights?.topPlayers ?? [] : highlights?.topDecks ?? [];
+  const mostPlayed = rankingView === 'mostPlayed';
+  const entries = (mostPlayed ? highlights?.mostPlayedDecks
+    : rankingView === 'players' ? highlights?.topPlayers : highlights?.topDecks) ?? [];
 
   return (
     <PhyrexianPanel style={styles.panel}>
@@ -45,7 +47,7 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
           <Text style={styles.title}>{text('Stagioni precedenti', 'Previous seasons')}</Text>
           <Text style={styles.hint}>
             {archives.length > 0
-              ? text(`${archives.length} archiviate · minimo 5 partite`, `${archives.length} archived · minimum 5 games`)
+              ? text(`${archives.length} archiviate`, `${archives.length} archived`)
               : text('Nessuna stagione ancora archiviata', 'No archived seasons yet')}
           </Text>
         </View>
@@ -85,12 +87,13 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                 {([
                   { value: 'players' as const, label: text('Top 10 giocatori', 'Top 10 players'), icon: 'people-outline' as const },
                   { value: 'decks' as const, label: text('Top 10 mazzi', 'Top 10 decks'), icon: 'flash-outline' as const },
+                  { value: 'mostPlayed' as const, label: text('Mazzi più giocati', 'Most played decks'), icon: 'layers-outline' as const },
                 ]).map((tab) => {
                   const active = rankingView === tab.value;
                   return (
-                    <Pressable key={tab.value} onPress={() => setRankingView(tab.value)} style={[styles.tab, active && styles.tabActive]}>
+                    <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} key={tab.value} onPress={() => setRankingView(tab.value)} style={[styles.tab, active && styles.tabActive]}>
                       <Ionicons name={tab.icon} size={16} color={active ? colors.primaryMuted : colors.muted} />
-                      <Text numberOfLines={1} style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
+                      <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
                     </Pressable>
                   );
                 })}
@@ -98,14 +101,14 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
 
               {entries.length === 0 ? (
                 <Text style={styles.empty}>
-                  {text('Nessun risultato raggiunge ancora il minimo di 5 partite.', 'No result has reached the 5-game minimum.')}
+                  {mostPlayed ? text('Nessun mazzo giocato in questa stagione.', 'No decks played this season.') : text('Nessun risultato raggiunge ancora il minimo di 5 partite.', 'No result has reached the 5-game minimum.')}
                 </Text>
               ) : entries.map((entry, index) => {
                 const record = getArenaSeasonRecord(entry);
                 const title = rankingView === 'players'
                   ? ('display_name' in entry ? entry.display_name : null)
                   : ('deck_name' in entry ? entry.deck_name : null);
-                const subtitle = rankingView === 'decks' && 'commander' in entry ? entry.commander : null;
+                const subtitle = rankingView !== 'players' && 'commander' in entry ? entry.commander : null;
                 return (
                   <View key={`${rankingView}-${title ?? index}-${index}`} style={styles.row}>
                     <View style={[styles.rank, index < 3 && styles.rankTop]}>
@@ -118,14 +121,14 @@ export function PreviousSeasonsPanel({ archives }: { archives: ArenaSeasonArchiv
                       {subtitle ? <Text numberOfLines={1} style={styles.rowSubtitle}>{subtitle}</Text> : null}
                     </View>
                     <View style={styles.record}>
-                      <Text style={styles.rate}>{formatWinRate(record)}</Text>
-                      <Text style={styles.wl}>{formatMatchRecord(record)}</Text>
+                      <Text style={styles.rate}>{mostPlayed ? record.gamesPlayed : formatWinRate(record)}</Text>
+                      <Text style={styles.wl}>{mostPlayed ? text(record.gamesPlayed === 1 ? 'partita' : 'partite', record.gamesPlayed === 1 ? 'game' : 'games') : formatMatchRecord(record)}</Text>
                     </View>
                   </View>
                 );
               })}
               <Text style={styles.footer}>
-                {text(
+                {mostPlayed ? text('Top 10 per partite giocate', 'Top 10 by games played') : text(
                   `Classifica per win rate · minimo ${ARENA_SEASON_RANKING_MIN_GAMES} partite`,
                   `Ranked by win rate · minimum ${ARENA_SEASON_RANKING_MIN_GAMES} games`,
                 )}
@@ -155,9 +158,9 @@ const styles = StyleSheet.create({
   seasonButtonTextActive: { color: colors.primaryMuted },
   summary: { color: colors.muted, fontSize: 11 },
   tabs: { flexDirection: 'row', gap: 4, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceMuted, padding: 4 },
-  tab: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 9 },
+  tab: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 9 },
   tabActive: { backgroundColor: colors.selectionTint },
-  tabText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
+  tabText: { textAlign: 'center', color: colors.muted, fontSize: 12, fontWeight: '600' },
   tabTextActive: { color: colors.primaryMuted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceMuted, padding: 10 },
   rank: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: colors.border },

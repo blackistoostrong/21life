@@ -359,7 +359,7 @@ export function WebTrackerWizard({ setup, groupId, presetControls, arenaName, on
             </section>
 
             {setupStep === 3 && <section className="space-y-2 py-3">
-        <BalanceBar hideLabel value={table.value} label={table.label} partial={table.partial} />
+        <BalanceBar value={table.value} label={table.label} partial={table.partial} />
 
         {figures && table.decks.map((deck,i) => {
           if (!deck.deckId) return null;
