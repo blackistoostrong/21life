@@ -7,12 +7,12 @@
 ### Italiano
 
 - Aggiornate le dipendenze web e Android per risolvere le segnalazioni di sicurezza su `node-forge`, `js-yaml` e `ws`.
-- Il README mostra come confrontare i mazzi, seguire i punti vita e leggere la classifica.
+- Prima di avviare la partita, la barra «Equilibrio tra i mazzi» indica quando la stima è iniziale o si basa solo su alcuni mazzi.
 
 ### English
 
 - Updated web and Android dependencies to address security advisories for `node-forge`, `js-yaml` and `ws`.
-- The README now illustrates deck balance, life tracking and player rankings.
+- Before you start a game, the Deck balance bar now tells you when an estimate is preliminary or covers only some decks.
 
 ## [9.4.1](docs/releases/9.4.1.md)
 

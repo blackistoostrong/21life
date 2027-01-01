@@ -10,15 +10,13 @@ Available on the web and Android. English and Italian are supported.
 
 ## From deck choice to the leaderboard
 
-<p align="center">
-  <img src="docs/screenshots/android-balance.png" width="31%" alt="Three decks with scores of −3, +1 and +1 relative to the table average">
-  <img src="docs/screenshots/android-quick-game.png" width="31%" alt="Four-player quick game with one seat at 19 life and three at 40">
-  <img src="docs/screenshots/android-rankings.png" width="31%" alt="Playgroup leaderboard showing wins and win rates over four games">
-</p>
+| Deck balance | Match result | Player leaderboard |
+| :---: | :---: | :---: |
+| ![Atraxa, Sliver Overlord and Urza with deck scores relative to the table average](docs/screenshots/android-balance.png) | ![Urza wins a three-player game against Sliver Overlord and Grand Arbiter Augustin IV](docs/screenshots/android-match.png) | ![Win rates and commander artwork for three players after four games](docs/screenshots/android-rankings.png) |
 
-**Before you play**, compare the decks at your table. The balance bar uses brackets and recent Playgroup results to estimate how closely the decks match. A score of zero is the table average.
+**How balanced are the decks?** A fuller bar means the decks are closer in estimated strength. The numbers below it show how far each deck sits above or below the table average. The estimate uses brackets and recent Playgroup results.
 
-**During a game**, each player can read their life total from their own seat. **Afterwards**, check how your Playgroup’s recorded games changed the rankings.
+Open a recorded match to see who won and which commanders faced off. Switch to the player leaderboard to compare win rates across the season.
 
 [Android 9.4.1 demo screenshots and artwork credits](docs/screenshots/README.md) · [Changelog](CHANGELOG.md)
 

@@ -5,7 +5,7 @@
 Original 1080 × 2400 Android captures from the 30 December 2026 demo session. These are separate examples using demo players and guests.
 
 - [Deck balance](android-balance.png) shows how each deck compares with the table average.
-- [Quick game](android-quick-game.png) shows a local four-player counter.
+- [Match result](android-match.png) shows the winning player and all three commanders.
 - [Player rankings](android-rankings.png) shows four recorded Playgroup matches.
 
 ## Earlier captures from 9.3
